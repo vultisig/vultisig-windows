@@ -10,7 +10,10 @@ vi.mock('@vultisig/lib-utils/sleep', () => ({
   sleep: async () => {},
 }))
 
-import { findTonGaslessTraceId } from './findTonGaslessTraceId'
+import {
+  findTonGaslessTraceId,
+  lookupTonGaslessTraceId,
+} from './findTonGaslessTraceId'
 
 // The wallet tx of the gasless send in issue #5318, as toncenter returns it.
 const bodyHash =
@@ -58,15 +61,6 @@ describe('findTonGaslessTraceId', () => {
     expect(queryUrlMock).toHaveBeenCalledTimes(3)
   })
 
-  it('stops after the attempts it is given', async () => {
-    queryUrlMock.mockResolvedValue({ transactions: [] })
-
-    await expect(
-      findTonGaslessTraceId({ by: 'body_hash', hash: bodyHash, attempts: 1 })
-    ).resolves.toBeUndefined()
-    expect(queryUrlMock).toHaveBeenCalledTimes(1)
-  })
-
   it('gives up after a bounded number of attempts', async () => {
     queryUrlMock.mockResolvedValue({ transactions: [] })
 
@@ -74,5 +68,38 @@ describe('findTonGaslessTraceId', () => {
       findTonGaslessTraceId({ by: 'body_hash', hash: bodyHash })
     ).resolves.toBeUndefined()
     expect(queryUrlMock).toHaveBeenCalledTimes(5)
+  })
+})
+
+describe('lookupTonGaslessTraceId', () => {
+  beforeEach(() => {
+    queryUrlMock.mockReset()
+  })
+
+  it('asks once and returns the trace id as hex', async () => {
+    queryUrlMock.mockResolvedValue({
+      transactions: [{ trace_id: traceIdBase64 }],
+    })
+
+    await expect(
+      lookupTonGaslessTraceId({ by: 'body_hash', hash: bodyHash })
+    ).resolves.toBe(traceIdHex)
+    expect(queryUrlMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('resolves to null when the indexer holds no such transaction', async () => {
+    queryUrlMock.mockResolvedValue({ transactions: [] })
+
+    await expect(
+      lookupTonGaslessTraceId({ by: 'body_hash', hash: bodyHash })
+    ).resolves.toBeNull()
+  })
+
+  it('throws when the indexer cannot be reached', async () => {
+    queryUrlMock.mockRejectedValue(new Error('network'))
+
+    await expect(
+      lookupTonGaslessTraceId({ by: 'body_hash', hash: bodyHash })
+    ).rejects.toThrow('network')
   })
 })
