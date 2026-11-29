@@ -20,11 +20,15 @@ const traceId =
 type TonSendInput = {
   status?: TransactionRecordStatus
   chain?: Chain
+  tokenId?: string
 }
+
+const usdtMaster = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'
 
 const tonSend = ({
   status = 'confirmed',
   chain = Chain.Ton,
+  tokenId = usdtMaster,
 }: TonSendInput = {}): SendTransactionRecord => ({
   id: 'send-1',
   vaultId: 'vault',
@@ -41,6 +45,7 @@ const tonSend = ({
     amount: '0.842097',
     token: 'USDT',
     tokenLogo: 'usdt',
+    tokenId,
     decimals: 6,
   },
 })
@@ -83,6 +88,14 @@ describe('withTonGaslessTraceHash', () => {
     const record = tonSend({ status: 'pending' })
 
     await expect(withTonGaslessTraceHash(record)).resolves.toBe(record)
+    expect(findTonGaslessTraceIdMock).not.toHaveBeenCalled()
+  })
+
+  it('leaves native TON sends alone, which the relay never carries', async () => {
+    const record = tonSend()
+    const native = { ...record, data: { ...record.data, tokenId: undefined } }
+
+    await expect(withTonGaslessTraceHash(native)).resolves.toBe(native)
     expect(findTonGaslessTraceIdMock).not.toHaveBeenCalled()
   })
 

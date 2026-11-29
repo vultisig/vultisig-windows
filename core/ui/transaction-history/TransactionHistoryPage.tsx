@@ -19,6 +19,7 @@ import { useLimitOrderTracking } from '../vault/swap/limit/tracking/useLimitOrde
 import { TransactionRecord } from './core'
 import { TransactionHistoryList } from './list/TransactionHistoryList'
 import { useHealFailedTransactions } from './status/useHealFailedTransactions'
+import { useRepairTonGaslessHashes } from './status/useRepairTonGaslessHashes'
 import { useResolveSwapFailureReasons } from './status/useResolveSwapFailureReasons'
 import { filterTransactionsBySearch } from './utils/filterTransactionsBySearch'
 import { isRecordOnChain } from './utils/isRecordOnChain'
@@ -77,6 +78,9 @@ const TransactionHistoryContent = ({
   // Heals sends an older client wrongly failed. Pending records need no sweep
   // here: `TransactionStatusWatcher` polls them app-wide, this page included.
   useHealFailedTransactions(records)
+  // Swaps a gasless TON send's body hash, which explorers don't index, for
+  // its trace once the indexer has it.
+  useRepairTonGaslessHashes(records)
   // Reads back why recently failed swaps reverted, so a slippage failure says
   // so instead of reading as a generic one.
   useResolveSwapFailureReasons(records)
