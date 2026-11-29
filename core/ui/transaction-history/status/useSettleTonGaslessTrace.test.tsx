@@ -44,7 +44,7 @@ describe('useSettleTonGaslessTrace', () => {
       traceId: gaslessTraceId,
     })
 
-    await settle()(record)
+    await expect(settle()(record)).resolves.toBe(false)
 
     const [{ previous, update }] = applyRecordUpdate.mock.calls[0]
     expect(previous).toBe(stored)
@@ -97,7 +97,9 @@ describe('useSettleTonGaslessTrace', () => {
   it('neither reads nor writes while the trace is not built', async () => {
     lookupTonGaslessTraceId.mockResolvedValue({ status: 'untraced' })
 
-    await settle()(gaslessSend('2026-11-29T10:29:00.000Z'))
+    await expect(
+      settle()(gaslessSend('2026-11-29T10:29:00.000Z'))
+    ).resolves.toBe(true)
 
     expect(getStoredRecord).not.toHaveBeenCalled()
     expect(applyRecordUpdate).not.toHaveBeenCalled()

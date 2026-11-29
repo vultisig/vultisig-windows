@@ -13,15 +13,17 @@ import { useApplyTransactionRecordUpdate } from './useApplyTransactionRecordUpda
  * replaces a record whole, so the stored record is read again once the
  * lookup is back: the write is skipped when another pass already settled it or
  * its hash changed, and otherwise lands on what is stored now, not on the
- * snapshot the lookup started from.
+ * snapshot the lookup started from. Resolves to whether the record is still
+ * unsettled, because the trace isn't built yet or the indexer couldn't be
+ * reached, so a caller can try again later.
  */
 export const useSettleTonGaslessTrace = () => {
   const applyRecordUpdate = useApplyTransactionRecordUpdate()
   const getStoredRecord = useGetStoredTransactionRecord()
 
-  return async (record: TransactionRecord) => {
+  return async (record: TransactionRecord): Promise<boolean> => {
     const update = await getTonGaslessTraceRecordUpdate(record)
-    if (!update) return
+    if (!update) return true
 
     const stored = await getStoredRecord(record.id)
     if (
@@ -29,7 +31,7 @@ export const useSettleTonGaslessTrace = () => {
       !isTonGaslessTraceCandidate(stored) ||
       stored.txHash !== record.txHash
     ) {
-      return
+      return false
     }
 
     applyRecordUpdate({
@@ -44,5 +46,7 @@ export const useSettleTonGaslessTrace = () => {
         },
       },
     })
+
+    return false
   }
 }

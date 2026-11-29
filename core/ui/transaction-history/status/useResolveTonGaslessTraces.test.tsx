@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { renderHook, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { applyRecordUpdate, getStoredRecord, lookupTonGaslessTraceId } =
   vi.hoisted(() => ({
@@ -26,15 +26,21 @@ import { gaslessSend, gaslessTraceId } from './tonGaslessTraceFixtures'
 import { useResolveTonGaslessTraces } from './useResolveTonGaslessTraces'
 
 const found = { status: 'found', traceId: gaslessTraceId }
+const untraced = { status: 'untraced' }
 
 describe('useResolveTonGaslessTraces', () => {
   beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
     applyRecordUpdate.mockReset()
     getStoredRecord.mockReset()
     lookupTonGaslessTraceId.mockReset()
     getStoredRecord.mockImplementation(async (id: string) =>
       gaslessSend(id.replace('send-', ''))
     )
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('stores the trace a later pass finds after confirmation could not reach the indexer', async () => {
@@ -92,7 +98,55 @@ describe('useResolveTonGaslessTraces', () => {
     expect(applyRecordUpdate).not.toHaveBeenCalled()
   })
 
-  it('checks each record once per mount', async () => {
+  it('retries while the page stays open until the trace is built', async () => {
+    lookupTonGaslessTraceId
+      .mockResolvedValueOnce(untraced)
+      .mockResolvedValue(found)
+
+    renderHook(() =>
+      useResolveTonGaslessTraces([gaslessSend('2026-11-29T10:29:00.000Z')])
+    )
+
+    await waitFor(() => expect(lookupTonGaslessTraceId).toHaveBeenCalled())
+    expect(applyRecordUpdate).not.toHaveBeenCalled()
+
+    await vi.runAllTimersAsync()
+
+    await waitFor(() => expect(applyRecordUpdate).toHaveBeenCalledTimes(1))
+    expect(lookupTonGaslessTraceId).toHaveBeenCalledTimes(2)
+    expect(applyRecordUpdate.mock.calls[0][0].update.txHash).toBe(
+      gaslessTraceId
+    )
+  })
+
+  it('gives up for this open after a few attempts', async () => {
+    lookupTonGaslessTraceId.mockResolvedValue(untraced)
+
+    renderHook(() =>
+      useResolveTonGaslessTraces([gaslessSend('2026-11-29T10:29:00.000Z')])
+    )
+
+    await vi.runAllTimersAsync()
+
+    expect(lookupTonGaslessTraceId).toHaveBeenCalledTimes(4)
+    expect(applyRecordUpdate).not.toHaveBeenCalled()
+  })
+
+  it('stops retrying once the page closes', async () => {
+    lookupTonGaslessTraceId.mockResolvedValue(untraced)
+
+    const { unmount } = renderHook(() =>
+      useResolveTonGaslessTraces([gaslessSend('2026-11-29T10:29:00.000Z')])
+    )
+
+    await waitFor(() => expect(lookupTonGaslessTraceId).toHaveBeenCalled())
+    unmount()
+    await vi.runAllTimersAsync()
+
+    expect(lookupTonGaslessTraceId).toHaveBeenCalledTimes(1)
+  })
+
+  it('starts one check per record per mount', async () => {
     lookupTonGaslessTraceId.mockRejectedValue(new Error('network'))
     const records = [gaslessSend('2026-11-29T10:29:00.000Z')]
 
