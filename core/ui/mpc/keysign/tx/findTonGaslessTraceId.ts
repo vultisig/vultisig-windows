@@ -4,8 +4,10 @@ import { attempt } from '@vultisig/lib-utils/attempt'
 import { queryUrl } from '@vultisig/lib-utils/query/queryUrl'
 import { sleep } from '@vultisig/lib-utils/sleep'
 
+type TonIndexedTransaction = { account: string; trace_id?: string | null }
+
 type TonTransactionsByMessageResponse = {
-  transactions?: { account: string; trace_id?: string | null }[]
+  transactions?: TonIndexedTransaction[]
 }
 
 /**
@@ -19,35 +21,41 @@ type TonGaslessTraceLookupInput =
 
 /**
  * What the indexer said about a hash: the trace of the transaction it matched,
- * that it matched none, or that it matched one whose trace it hasn't built
- * yet (it assembles traces after indexing transactions).
+ * that it matched none, that it matched one whose trace it hasn't built yet
+ * (it assembles traces after indexing transactions), or, for a body hash
+ * carried by more transactions than one lookup pages through, that the
+ * signing wallet's transaction wasn't among those listed. Only `notFound`
+ * rules a match out.
  */
 type TonGaslessTraceLookup =
   | { status: 'found'; traceId: string }
   | { status: 'notFound' }
   | { status: 'untraced' }
+  | { status: 'incomplete' }
 
 const maxAttempts = 5
 const retryDelayMs = 1000
-// Room for messages that copy the body to other accounts. Past it, the
-// wallet's own transaction may not be listed, which reads as no match.
-const bodyHashLookupLimit = 10
+// A body hash can be carried by copies on other accounts, so its matches are
+// paged through until the signing wallet's transaction or the end turns up.
+const bodyHashPageSize = 100
+const maxBodyHashPages = 5
 
-/**
- * Asks the indexer once for the trace of a relayed (gasless) TON transaction,
- * as hex, from the hash of its signed request body or of the relay's external
- * message. The trace id is the hash of the trace's root transaction (the relay
- * wallet's), which explorers resolve and the TON status lookup follows. A
- * body hash only matches a transaction on the signing wallet.
- * Throws when the indexer could not be asked.
- */
-export const lookupTonGaslessTraceId = async (
+type FetchTransactionsPageInput = {
   input: TonGaslessTraceLookupInput
-): Promise<TonGaslessTraceLookup> => {
+  limit: number
+  offset: number
+}
+
+const fetchTransactionsPage = async ({
+  input,
+  limit,
+  offset,
+}: FetchTransactionsPageInput) => {
   const params = new URLSearchParams({
     [input.by]: input.hash,
     direction: 'in',
-    limit: input.by === 'body_hash' ? String(bodyHashLookupLimit) : '1',
+    limit: String(limit),
+    offset: String(offset),
   })
 
   const { transactions = [] } =
@@ -55,18 +63,79 @@ export const lookupTonGaslessTraceId = async (
       `${rootApiUrl}/ton/v3/transactionsByMessage?${params}`
     )
 
-  const transaction =
-    input.by === 'body_hash'
-      ? transactions.find(({ account }) =>
-          Address.parse(account).equals(Address.parse(input.walletAddress))
-        )
-      : transactions[0]
+  return transactions
+}
 
-  if (!transaction) {
-    return { status: 'notFound' }
+type BodyHashMatch =
+  | { status: 'matched'; transaction: TonIndexedTransaction }
+  | { status: 'notFound' }
+  | { status: 'incomplete' }
+
+const findWalletTransaction = async (
+  input: Extract<TonGaslessTraceLookupInput, { by: 'body_hash' }>
+): Promise<BodyHashMatch> => {
+  const wallet = Address.parse(input.walletAddress)
+
+  for (let page = 0; page < maxBodyHashPages; page++) {
+    const transactions = await fetchTransactionsPage({
+      input,
+      limit: bodyHashPageSize,
+      offset: page * bodyHashPageSize,
+    })
+
+    const transaction = transactions.find(({ account }) =>
+      Address.parse(account).equals(wallet)
+    )
+
+    if (transaction) {
+      return { status: 'matched', transaction }
+    }
+
+    if (transactions.length < bodyHashPageSize) {
+      return { status: 'notFound' }
+    }
   }
 
-  const traceId = transaction.trace_id
+  return { status: 'incomplete' }
+}
+
+const findTransaction = async (
+  input: TonGaslessTraceLookupInput
+): Promise<BodyHashMatch> => {
+  if (input.by === 'body_hash') {
+    return findWalletTransaction(input)
+  }
+
+  const [transaction] = await fetchTransactionsPage({
+    input,
+    limit: 1,
+    offset: 0,
+  })
+
+  return transaction
+    ? { status: 'matched', transaction }
+    : { status: 'notFound' }
+}
+
+/**
+ * Asks the indexer for the trace of a relayed (gasless) TON transaction, as
+ * hex, from the hash of its signed request body or of the relay's external
+ * message. The trace id is the hash of the trace's root transaction (the relay
+ * wallet's), which explorers resolve and the TON status lookup follows. A
+ * body hash only matches a transaction on the signing wallet; its matches are
+ * paged through, a bounded number of requests.
+ * Throws when the indexer could not be asked.
+ */
+export const lookupTonGaslessTraceId = async (
+  input: TonGaslessTraceLookupInput
+): Promise<TonGaslessTraceLookup> => {
+  const match = await findTransaction(input)
+
+  if (match.status !== 'matched') {
+    return match
+  }
+
+  const traceId = match.transaction.trace_id
 
   return traceId
     ? {

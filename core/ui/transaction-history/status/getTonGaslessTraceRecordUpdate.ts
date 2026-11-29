@@ -28,7 +28,8 @@ export const isTonGaslessTraceCandidate = (
  * matching no transaction as a body. No match is final for a confirmed send:
  * the status lookup only confirms a body hash after the indexer matched it, so
  * the stored hash is a message hash or a trace id, not a body hash. A match
- * whose trace the indexer hasn't built yet, or a lookup that couldn't reach
+ * whose trace the indexer hasn't built yet, a body carried by more
+ * transactions than one lookup pages through, or a lookup that couldn't reach
  * it, leaves the record unchecked for a later pass to retry.
  */
 export const getTonGaslessTraceRecordUpdate = async (
@@ -57,7 +58,7 @@ export const getTonGaslessTraceRecordUpdate = async (
 
   const lookup = result.data
 
-  if (lookup.status === 'untraced') {
+  if (lookup.status === 'untraced' || lookup.status === 'incomplete') {
     return null
   }
 

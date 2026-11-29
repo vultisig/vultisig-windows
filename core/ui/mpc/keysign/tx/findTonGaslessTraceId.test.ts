@@ -28,6 +28,11 @@ const walletAccount =
 // The relay's highload wallet, which sent the wallet that message.
 const otherAccount =
   '0:147CB558F69A4D95D99F76A6D600E839172EECBF4C06D1A2695F430274FA956F'
+const copiesPage = (size: number) =>
+  Array.from({ length: size }, () => ({
+    account: otherAccount,
+    trace_id: 'b3RoZXI=',
+  }))
 const bodyLookup = { by: 'body_hash', hash: bodyHash, walletAddress } as const
 
 describe('findTonGaslessTraceId', () => {
@@ -135,7 +140,7 @@ describe('lookupTonGaslessTraceId', () => {
       status: 'found',
       traceId: traceIdHex,
     })
-    expect(queryUrlMock.mock.calls[0][0]).toContain('limit=10')
+    expect(queryUrlMock.mock.calls[0][0]).toContain('limit=100')
   })
 
   it('takes the match for an external message hash on any account', async () => {
@@ -146,7 +151,42 @@ describe('lookupTonGaslessTraceId', () => {
     await expect(
       lookupTonGaslessTraceId({ by: 'msg_hash', hash: 'message-hash' })
     ).resolves.toEqual({ status: 'found', traceId: traceIdHex })
-    expect(queryUrlMock.mock.calls[0][0]).toContain('limit=1')
+    expect(queryUrlMock.mock.calls[0][0]).toContain('limit=1&')
+  })
+
+  it("pages past a full page of copies to the wallet's transaction", async () => {
+    queryUrlMock
+      .mockResolvedValueOnce({ transactions: copiesPage(100) })
+      .mockResolvedValueOnce({
+        transactions: [{ account: walletAccount, trace_id: traceIdBase64 }],
+      })
+
+    await expect(lookupTonGaslessTraceId(bodyLookup)).resolves.toEqual({
+      status: 'found',
+      traceId: traceIdHex,
+    })
+    expect(queryUrlMock).toHaveBeenCalledTimes(2)
+    expect(queryUrlMock.mock.calls[1][0]).toContain('offset=100')
+  })
+
+  it('reports no match once the pages run out without the wallet', async () => {
+    queryUrlMock
+      .mockResolvedValueOnce({ transactions: copiesPage(100) })
+      .mockResolvedValueOnce({ transactions: copiesPage(3) })
+
+    await expect(lookupTonGaslessTraceId(bodyLookup)).resolves.toEqual({
+      status: 'notFound',
+    })
+    expect(queryUrlMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('reports an incomplete lookup when copies fill every page it reads', async () => {
+    queryUrlMock.mockResolvedValue({ transactions: copiesPage(100) })
+
+    await expect(lookupTonGaslessTraceId(bodyLookup)).resolves.toEqual({
+      status: 'incomplete',
+    })
+    expect(queryUrlMock).toHaveBeenCalledTimes(5)
   })
 
   it('throws when the indexer cannot be reached', async () => {

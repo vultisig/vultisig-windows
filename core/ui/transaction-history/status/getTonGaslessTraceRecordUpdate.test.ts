@@ -93,6 +93,12 @@ describe('getTonGaslessTraceRecordUpdate', () => {
     await expect(getTonGaslessTraceRecordUpdate(tonSend())).resolves.toBeNull()
   })
 
+  it('leaves the record unchecked when the lookup could not page through every match', async () => {
+    lookupTonGaslessTraceIdMock.mockResolvedValue({ status: 'incomplete' })
+
+    await expect(getTonGaslessTraceRecordUpdate(tonSend())).resolves.toBeNull()
+  })
+
   it('leaves the record unchecked when the indexer cannot be reached', async () => {
     lookupTonGaslessTraceIdMock.mockRejectedValue(new Error('network'))
 
