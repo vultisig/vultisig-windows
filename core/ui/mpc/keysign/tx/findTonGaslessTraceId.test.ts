@@ -49,16 +49,17 @@ describe('findTonGaslessTraceId', () => {
     expect(queryUrlMock.mock.calls[0][0]).toContain('msg_hash=message-hash')
   })
 
-  it('retries until the indexer has the transaction', async () => {
+  it('retries until the indexer has the trace', async () => {
     queryUrlMock
       .mockRejectedValueOnce(new Error('network'))
       .mockResolvedValueOnce({ transactions: [] })
+      .mockResolvedValueOnce({ transactions: [{ trace_id: null }] })
       .mockResolvedValue({ transactions: [{ trace_id: traceIdBase64 }] })
 
     await expect(
       findTonGaslessTraceId({ by: 'body_hash', hash: bodyHash })
     ).resolves.toBe(traceIdHex)
-    expect(queryUrlMock).toHaveBeenCalledTimes(3)
+    expect(queryUrlMock).toHaveBeenCalledTimes(4)
   })
 
   it('gives up after a bounded number of attempts', async () => {
@@ -83,16 +84,24 @@ describe('lookupTonGaslessTraceId', () => {
 
     await expect(
       lookupTonGaslessTraceId({ by: 'body_hash', hash: bodyHash })
-    ).resolves.toBe(traceIdHex)
+    ).resolves.toEqual({ status: 'found', traceId: traceIdHex })
     expect(queryUrlMock).toHaveBeenCalledTimes(1)
   })
 
-  it('resolves to null when the indexer holds no such transaction', async () => {
+  it('reports no match when the indexer holds no such transaction', async () => {
     queryUrlMock.mockResolvedValue({ transactions: [] })
 
     await expect(
       lookupTonGaslessTraceId({ by: 'body_hash', hash: bodyHash })
-    ).resolves.toBeNull()
+    ).resolves.toEqual({ status: 'notFound' })
+  })
+
+  it('reports a match whose trace is not built yet', async () => {
+    queryUrlMock.mockResolvedValue({ transactions: [{ trace_id: null }] })
+
+    await expect(
+      lookupTonGaslessTraceId({ by: 'body_hash', hash: bodyHash })
+    ).resolves.toEqual({ status: 'untraced' })
   })
 
   it('throws when the indexer cannot be reached', async () => {

@@ -1,17 +1,20 @@
 // @vitest-environment happy-dom
 import { renderHook, waitFor } from '@testing-library/react'
-import { Chain } from '@vultisig/core-chain/Chain'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { SendTransactionRecord } from '../core'
-
-const { applyRecordUpdate, lookupTonGaslessTraceId } = vi.hoisted(() => ({
-  applyRecordUpdate: vi.fn(),
-  lookupTonGaslessTraceId: vi.fn(),
-}))
+const { applyRecordUpdate, getStoredRecord, lookupTonGaslessTraceId } =
+  vi.hoisted(() => ({
+    applyRecordUpdate: vi.fn(),
+    getStoredRecord: vi.fn(),
+    lookupTonGaslessTraceId: vi.fn(),
+  }))
 
 vi.mock('./useApplyTransactionRecordUpdate', () => ({
   useApplyTransactionRecordUpdate: () => applyRecordUpdate,
+}))
+
+vi.mock('../../storage/transactionHistory', () => ({
+  useGetStoredTransactionRecord: () => getStoredRecord,
 }))
 
 vi.mock('../../mpc/keysign/tx/findTonGaslessTraceId', () => ({
@@ -19,67 +22,63 @@ vi.mock('../../mpc/keysign/tx/findTonGaslessTraceId', () => ({
 }))
 
 import { getTonGaslessTraceRecordUpdate } from './getTonGaslessTraceRecordUpdate'
+import { gaslessSend, gaslessTraceId } from './tonGaslessTraceFixtures'
 import { useResolveTonGaslessTraces } from './useResolveTonGaslessTraces'
 
-const bodyHash =
-  '1426cf514e8581a22d01373c2fbc0ffdf219769cbd6d1687f6cfe36b7d7f4973'
-const traceId =
-  'aed800c9b8ab4d0f6a13969a53f6079c32cbe47868d00c1fc340767237d5ee94'
-
-const gaslessSend = (timestamp: string): SendTransactionRecord => ({
-  id: `send-${timestamp}`,
-  vaultId: 'vault',
-  type: 'send',
-  status: 'confirmed',
-  chain: Chain.Ton,
-  timestamp,
-  txHash: bodyHash,
-  explorerUrl: `https://tonviewer.com/transaction/${bodyHash}`,
-  fiatValue: '',
-  data: {
-    fromAddress: 'UQCM1VGC',
-    toAddress: 'UQCM1VGC',
-    amount: '0.842097',
-    token: 'USDT',
-    tokenLogo: 'usdt',
-    tokenId: 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs',
-    decimals: 6,
-  },
-})
+const found = { status: 'found', traceId: gaslessTraceId }
 
 describe('useResolveTonGaslessTraces', () => {
   beforeEach(() => {
     applyRecordUpdate.mockReset()
+    getStoredRecord.mockReset()
     lookupTonGaslessTraceId.mockReset()
+    getStoredRecord.mockImplementation(async (id: string) =>
+      gaslessSend(id.replace('send-', ''))
+    )
   })
 
-  it('stores the trace a later pass finds after confirmation could not', async () => {
+  it('stores the trace a later pass finds after confirmation could not reach the indexer', async () => {
     const record = gaslessSend('2026-11-29T10:29:00.000Z')
 
-    // The poller's check at confirmation: the indexer was unreachable.
     lookupTonGaslessTraceId.mockRejectedValueOnce(new Error('network'))
     await expect(getTonGaslessTraceRecordUpdate(record)).resolves.toBeNull()
 
-    // A later history open: the indexer answers.
-    lookupTonGaslessTraceId.mockResolvedValue(traceId)
+    lookupTonGaslessTraceId.mockResolvedValue(found)
     renderHook(() => useResolveTonGaslessTraces([record]))
 
     await waitFor(() => expect(applyRecordUpdate).toHaveBeenCalledTimes(1))
-    const [{ previous, update }] = applyRecordUpdate.mock.calls[0]
-    expect(previous).toBe(record)
-    expect(update.txHash).toBe(traceId)
+    expect(applyRecordUpdate.mock.calls[0][0].update.txHash).toBe(
+      gaslessTraceId
+    )
+  })
+
+  it('stores the trace a later pass finds after confirmation saw no trace yet', async () => {
+    const record = gaslessSend('2026-11-29T10:29:00.000Z')
+
+    // At confirmation the indexer matched the body but hadn't built the trace.
+    lookupTonGaslessTraceId.mockResolvedValueOnce({ status: 'untraced' })
+    await expect(getTonGaslessTraceRecordUpdate(record)).resolves.toBeNull()
+
+    lookupTonGaslessTraceId.mockResolvedValue(found)
+    renderHook(() => useResolveTonGaslessTraces([record]))
+
+    await waitFor(() => expect(applyRecordUpdate).toHaveBeenCalledTimes(1))
+    const { update } = applyRecordUpdate.mock.calls[0][0]
+    expect(update.txHash).toBe(gaslessTraceId)
     expect(update.data.tonTraceCheckedAt).toEqual(expect.any(String))
   })
 
   it('repairs a send of any age that was never checked', async () => {
-    lookupTonGaslessTraceId.mockResolvedValue(traceId)
+    lookupTonGaslessTraceId.mockResolvedValue(found)
 
     renderHook(() =>
       useResolveTonGaslessTraces([gaslessSend('2020-01-01T00:00:00.000Z')])
     )
 
     await waitFor(() => expect(applyRecordUpdate).toHaveBeenCalledTimes(1))
-    expect(applyRecordUpdate.mock.calls[0][0].update.txHash).toBe(traceId)
+    expect(applyRecordUpdate.mock.calls[0][0].update.txHash).toBe(
+      gaslessTraceId
+    )
   })
 
   it('stores nothing while the indexer cannot be reached', async () => {
@@ -107,7 +106,7 @@ describe('useResolveTonGaslessTraces', () => {
     expect(lookupTonGaslessTraceId).toHaveBeenCalledTimes(1)
   })
 
-  it('skips records the indexer already answered for', () => {
+  it('skips records already settled', () => {
     const record = gaslessSend('2026-11-29T10:29:00.000Z')
 
     renderHook(() =>

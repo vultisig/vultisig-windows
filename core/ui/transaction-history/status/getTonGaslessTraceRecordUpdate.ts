@@ -21,14 +21,15 @@ export const isTonGaslessTraceCandidate = (
 
 /**
  * The update that settles a confirmed gasless (W5) TON send's hash, or null
- * when there is nothing to do yet. A send that still carries the signed body's
- * hash, which explorers don't index, gets the trace id instead; keysign stores
- * the body hash when the indexer hadn't caught up in time. Either way the
- * record is marked checked, so it is never asked about again: once a
- * transaction confirmed, the indexer holds it, and finding nothing for its hash
- * as a body means it isn't one (a direct send's message hash, or a trace id
- * already). Only a lookup that couldn't reach the indexer leaves the record
- * unchecked, for a later pass to retry.
+ * when there is nothing to store yet. A send that still carries the signed
+ * body's hash, which explorers don't index, gets the trace id instead; keysign
+ * stores the body hash when the indexer hadn't caught up in time. The record is
+ * marked checked once settled, so it is never asked about again: swapped, or
+ * matching no transaction as a body. No match is final for a confirmed send:
+ * the status lookup only confirms a body hash after the indexer matched it, so
+ * the stored hash is a message hash or a trace id, not a body hash. A match
+ * whose trace the indexer hasn't built yet, or a lookup that couldn't reach
+ * it, leaves the record unchecked for a later pass to retry.
  */
 export const getTonGaslessTraceRecordUpdate = async (
   record: TransactionRecord
@@ -49,19 +50,24 @@ export const getTonGaslessTraceRecordUpdate = async (
     ...record,
     data: { ...record.data, tonTraceCheckedAt: new Date().toISOString() },
   }
-  const traceId = result.data
 
-  if (!traceId || traceId === record.txHash) {
+  const lookup = result.data
+
+  if (lookup.status === 'untraced') {
+    return null
+  }
+
+  if (lookup.status === 'notFound' || lookup.traceId === record.txHash) {
     return checked
   }
 
   return {
     ...checked,
-    txHash: traceId,
+    txHash: lookup.traceId,
     explorerUrl: getBlockExplorerUrl({
       chain: Chain.Ton,
       entity: 'tx',
-      value: traceId,
+      value: lookup.traceId,
     }),
   }
 }

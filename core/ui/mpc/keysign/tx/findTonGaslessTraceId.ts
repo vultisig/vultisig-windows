@@ -12,6 +12,16 @@ type TonGaslessTraceLookupInput = {
   hash: string
 }
 
+/**
+ * What the indexer said about a hash: the trace of the transaction it matched,
+ * that it matched none, or that it matched one whose trace it hasn't built
+ * yet (it assembles traces after indexing transactions).
+ */
+type TonGaslessTraceLookup =
+  | { status: 'found'; traceId: string }
+  | { status: 'notFound' }
+  | { status: 'untraced' }
+
 const maxAttempts = 5
 const retryDelayMs = 1000
 
@@ -20,31 +30,41 @@ const retryDelayMs = 1000
  * as hex, from the hash of its signed request body or of the relay's external
  * message. The trace id is the hash of the trace's root transaction (the relay
  * wallet's), which explorers resolve and the TON status lookup follows.
- * Resolves to null when the indexer answered and holds no such transaction;
- * throws when it could not be asked.
+ * Throws when the indexer could not be asked.
  */
 export const lookupTonGaslessTraceId = async ({
   by,
   hash,
-}: TonGaslessTraceLookupInput): Promise<string | null> => {
+}: TonGaslessTraceLookupInput): Promise<TonGaslessTraceLookup> => {
   const params = new URLSearchParams({
     [by]: hash,
     direction: 'in',
     limit: '1',
   })
 
-  const response = await queryUrl<TonTransactionsByMessageResponse>(
-    `${rootApiUrl}/ton/v3/transactionsByMessage?${params}`
-  )
-  const traceId = response.transactions?.[0]?.trace_id
+  const { transactions = [] } =
+    await queryUrl<TonTransactionsByMessageResponse>(
+      `${rootApiUrl}/ton/v3/transactionsByMessage?${params}`
+    )
 
-  return traceId ? Buffer.from(traceId, 'base64').toString('hex') : null
+  if (transactions.length === 0) {
+    return { status: 'notFound' }
+  }
+
+  const traceId = transactions[0].trace_id
+
+  return traceId
+    ? {
+        status: 'found',
+        traceId: Buffer.from(traceId, 'base64').toString('hex'),
+      }
+    : { status: 'untraced' }
 }
 
 /**
  * {@link lookupTonGaslessTraceId}, polled briefly, since the indexer can lag
- * the relay. Resolves to undefined when nothing is indexed in that window;
- * never throws, a failed lookup counting as nothing indexed.
+ * the relay. Resolves to undefined when no trace turns up in that window;
+ * never throws, a failed lookup counting as nothing found.
  *
  * Stand-in until vultisig/vultisig-sdk#2650 returns the resolved hash from
  * the SDK's status lookup.
@@ -57,10 +77,10 @@ export const findTonGaslessTraceId = async (
       await sleep(retryDelayMs)
     }
 
-    const result = await attempt(() => lookupTonGaslessTraceId(input))
+    const { data } = await attempt(() => lookupTonGaslessTraceId(input))
 
-    if ('data' in result && result.data) {
-      return result.data
+    if (data?.status === 'found') {
+      return data.traceId
     }
   }
 

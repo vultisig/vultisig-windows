@@ -15,7 +15,6 @@ import {
   getArrivalTrackedSwap,
   getSwapArrivalRecordUpdate,
 } from './getSwapArrivalRecordUpdate'
-import { getTonGaslessTraceRecordUpdate } from './getTonGaslessTraceRecordUpdate'
 import { getTxStatusRecordUpdate } from './getTxStatusRecordUpdate'
 import { isChainPollable } from './pendingRecord'
 import { getStatusPollingInterval } from './staleTransaction'
@@ -25,6 +24,7 @@ import {
   withSwapFailureReason,
 } from './swapFailureReasonUpdate'
 import { useApplyTransactionRecordUpdate } from './useApplyTransactionRecordUpdate'
+import { useSettleTonGaslessTrace } from './useSettleTonGaslessTrace'
 
 /**
  * Polls chain status for a single pending transaction and updates its record
@@ -38,6 +38,7 @@ import { useApplyTransactionRecordUpdate } from './useApplyTransactionRecordUpda
  */
 export const useTransactionStatusPolling = (record: TransactionRecord) => {
   const applyRecordUpdate = useApplyTransactionRecordUpdate()
+  const settleTonGaslessTrace = useSettleTonGaslessTrace()
   const vaultAddresses = useCurrentVaultAddresses()
   const isPending = isChainPollable(record)
   const recordRef = useRef(record)
@@ -105,10 +106,7 @@ export const useTransactionStatusPolling = (record: TransactionRecord) => {
         })
 
         // Confirmation is stored first, so a slow indexer never holds it up.
-        const traceUpdate = await getTonGaslessTraceRecordUpdate(update)
-        if (traceUpdate) {
-          applyRecordUpdate({ previous: update, update: traceUpdate })
-        }
+        await settleTonGaslessTrace(update)
       }
 
       return result

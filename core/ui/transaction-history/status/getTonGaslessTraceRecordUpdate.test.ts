@@ -59,7 +59,7 @@ describe('getTonGaslessTraceRecordUpdate', () => {
   })
 
   it('swaps a body hash for its trace id and marks the record checked', async () => {
-    lookupTonGaslessTraceIdMock.mockResolvedValue(traceId)
+    lookupTonGaslessTraceIdMock.mockResolvedValue({ status: 'found', traceId })
 
     const update = await getTonGaslessTraceRecordUpdate(tonSend())
 
@@ -74,12 +74,18 @@ describe('getTonGaslessTraceRecordUpdate', () => {
   })
 
   it('only marks the record checked when its hash is no body hash', async () => {
-    lookupTonGaslessTraceIdMock.mockResolvedValue(null)
+    lookupTonGaslessTraceIdMock.mockResolvedValue({ status: 'notFound' })
 
     const update = await getTonGaslessTraceRecordUpdate(tonSend())
 
     expect(update?.txHash).toBe(bodyHash)
     expect(update?.data.tonTraceCheckedAt).toEqual(expect.any(String))
+  })
+
+  it('leaves the record unchecked while its trace is not built', async () => {
+    lookupTonGaslessTraceIdMock.mockResolvedValue({ status: 'untraced' })
+
+    await expect(getTonGaslessTraceRecordUpdate(tonSend())).resolves.toBeNull()
   })
 
   it('leaves the record unchecked when the indexer cannot be reached', async () => {
