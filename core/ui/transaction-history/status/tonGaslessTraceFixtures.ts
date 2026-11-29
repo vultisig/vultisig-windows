@@ -20,7 +20,7 @@ export const gaslessSend = (timestamp: string): SendTransactionRecord => ({
   explorerUrl: `https://tonviewer.com/transaction/${gaslessBodyHash}`,
   fiatValue: '',
   data: {
-    fromAddress: 'UQCM1VGC',
+    fromAddress: 'UQAY2mWGg4yn7Swg5-pCKBb4sGCRDzLu-Czxn5hI-ND6-vJ6',
     toAddress: 'UQCM1VGC',
     amount: '0.842097',
     token: 'USDT',

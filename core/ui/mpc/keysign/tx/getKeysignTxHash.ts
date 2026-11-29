@@ -1,6 +1,7 @@
 import { Chain } from '@vultisig/core-chain/Chain'
 import { isTonGaslessRequest } from '@vultisig/core-chain/chains/ton/gasless/request'
 import { Tx } from '@vultisig/core-chain/tx'
+import { shouldBePresent } from '@vultisig/lib-utils/assert/shouldBePresent'
 
 import { findTonGaslessTraceId } from './findTonGaslessTraceId'
 import { getTonRelayMessageHash } from './getTonRelayMessageHash'
@@ -9,6 +10,8 @@ type GetKeysignTxHashInput = {
   chain: Chain
   tx: Tx
   broadcastTxHash?: string
+  /** The signing wallet; a gasless TON body lookup only matches its transaction. */
+  walletAddress?: string
 }
 
 const isTonGaslessTx = ({
@@ -33,6 +36,7 @@ export const getKeysignTxHash = async ({
   chain,
   tx,
   broadcastTxHash,
+  walletAddress,
 }: GetKeysignTxHashInput): Promise<string> => {
   if (!isTonGaslessTx({ chain, tx })) {
     return tx.hash
@@ -53,6 +57,10 @@ export const getKeysignTxHash = async ({
   }
 
   return (
-    (await findTonGaslessTraceId({ by: 'body_hash', hash: tx.hash })) ?? tx.hash
+    (await findTonGaslessTraceId({
+      by: 'body_hash',
+      hash: tx.hash,
+      walletAddress: shouldBePresent(walletAddress, 'walletAddress'),
+    })) ?? tx.hash
   )
 }

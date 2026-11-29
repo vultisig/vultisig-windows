@@ -66,11 +66,13 @@ describe('getKeysignTxHash', () => {
         chain: Chain.Ton,
         tx: tonTx('gasless-boc'),
         broadcastTxHash: 'garbage',
+        walletAddress: 'wallet',
       })
     ).resolves.toBe('trace-id')
     expect(findTonGaslessTraceIdMock).toHaveBeenCalledWith({
       by: 'body_hash',
       hash: 'body-hash',
+      walletAddress: 'wallet',
     })
   })
 
@@ -82,11 +84,13 @@ describe('getKeysignTxHash', () => {
         chain: Chain.Ton,
         tx: tonTx('gasless-boc'),
         broadcastTxHash: 'body-hash',
+        walletAddress: 'wallet',
       })
     ).resolves.toBe('trace-id')
     expect(findTonGaslessTraceIdMock).toHaveBeenCalledWith({
       by: 'body_hash',
       hash: 'body-hash',
+      walletAddress: 'wallet',
     })
   })
 
@@ -94,7 +98,11 @@ describe('getKeysignTxHash', () => {
     findTonGaslessTraceIdMock.mockResolvedValue('trace-id')
 
     await expect(
-      getKeysignTxHash({ chain: Chain.Ton, tx: tonTx('gasless-boc') })
+      getKeysignTxHash({
+        chain: Chain.Ton,
+        tx: tonTx('gasless-boc'),
+        walletAddress: 'wallet',
+      })
     ).resolves.toBe('trace-id')
   })
 
@@ -106,6 +114,7 @@ describe('getKeysignTxHash', () => {
         chain: Chain.Ton,
         tx: tonTx('gasless-boc'),
         broadcastTxHash: 'body-hash',
+        walletAddress: 'wallet',
       })
     ).resolves.toBe('body-hash')
   })

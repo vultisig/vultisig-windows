@@ -17,6 +17,7 @@ const bodyHash =
   '1426cf514e8581a22d01373c2fbc0ffdf219769cbd6d1687f6cfe36b7d7f4973'
 const traceId =
   'aed800c9b8ab4d0f6a13969a53f6079c32cbe47868d00c1fc340767237d5ee94'
+const walletAddress = 'UQAY2mWGg4yn7Swg5-pCKBb4sGCRDzLu-Czxn5hI-ND6-vJ6'
 const usdtMaster = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'
 
 type TonSendInput = {
@@ -42,7 +43,7 @@ const tonSend = ({
   explorerUrl: `https://tonviewer.com/transaction/${bodyHash}`,
   fiatValue: '',
   data: {
-    fromAddress: 'UQCM1VGC',
+    fromAddress: walletAddress,
     toAddress: 'UQCM1VGC',
     amount: '0.842097',
     token: 'USDT',
@@ -70,6 +71,7 @@ describe('getTonGaslessTraceRecordUpdate', () => {
     expect(lookupTonGaslessTraceIdMock).toHaveBeenCalledWith({
       by: 'body_hash',
       hash: bodyHash,
+      walletAddress,
     })
   })
 
@@ -79,6 +81,9 @@ describe('getTonGaslessTraceRecordUpdate', () => {
     const update = await getTonGaslessTraceRecordUpdate(tonSend())
 
     expect(update?.txHash).toBe(bodyHash)
+    expect(update?.explorerUrl).toBe(
+      `https://tonviewer.com/transaction/${bodyHash}`
+    )
     expect(update?.data.tonTraceCheckedAt).toEqual(expect.any(String))
   })
 

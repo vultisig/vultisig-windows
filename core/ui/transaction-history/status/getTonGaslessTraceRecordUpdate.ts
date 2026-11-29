@@ -39,7 +39,11 @@ export const getTonGaslessTraceRecordUpdate = async (
   }
 
   const result = await attempt(() =>
-    lookupTonGaslessTraceId({ by: 'body_hash', hash: record.txHash })
+    lookupTonGaslessTraceId({
+      by: 'body_hash',
+      hash: record.txHash,
+      walletAddress: record.data.fromAddress,
+    })
   )
 
   if ('error' in result) {

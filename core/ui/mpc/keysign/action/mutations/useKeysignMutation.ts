@@ -401,6 +401,7 @@ export const useKeysignMutation = ({
                       chain,
                       tx,
                       broadcastTxHash: broadcastTxHashes[index],
+                      walletAddress: payload.coin?.address,
                     }),
                   }))
                 ),
