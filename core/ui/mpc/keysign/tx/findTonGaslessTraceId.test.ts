@@ -58,6 +58,15 @@ describe('findTonGaslessTraceId', () => {
     expect(queryUrlMock).toHaveBeenCalledTimes(3)
   })
 
+  it('stops after the attempts it is given', async () => {
+    queryUrlMock.mockResolvedValue({ transactions: [] })
+
+    await expect(
+      findTonGaslessTraceId({ by: 'body_hash', hash: bodyHash, attempts: 1 })
+    ).resolves.toBeUndefined()
+    expect(queryUrlMock).toHaveBeenCalledTimes(1)
+  })
+
   it('gives up after a bounded number of attempts', async () => {
     queryUrlMock.mockResolvedValue({ transactions: [] })
 

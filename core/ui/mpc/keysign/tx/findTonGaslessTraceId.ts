@@ -10,9 +10,11 @@ type TonTransactionsByMessageResponse = {
 type FindTonGaslessTraceIdInput = {
   by: 'body_hash' | 'msg_hash'
   hash: string
+  /** Lookups before giving up, a second apart; 5 unless set. */
+  attempts?: number
 }
 
-const maxAttempts = 5
+const defaultAttempts = 5
 const retryDelayMs = 1000
 
 /**
@@ -20,7 +22,8 @@ const retryDelayMs = 1000
  * hash of its signed request body or of the relay's external message. The
  * trace id is the hash of the trace's root transaction (the relay wallet's),
  * which explorers resolve and the TON status lookup follows. Polls briefly, since the indexer can lag the relay;
- * resolves to undefined when nothing is indexed in that window.
+ * resolves to undefined when nothing is indexed in that window. Never throws:
+ * a failed lookup counts as nothing indexed.
  *
  * Stand-in until vultisig/vultisig-sdk#2650 returns the resolved hash from
  * the SDK's status lookup.
@@ -28,6 +31,7 @@ const retryDelayMs = 1000
 export const findTonGaslessTraceId = async ({
   by,
   hash,
+  attempts = defaultAttempts,
 }: FindTonGaslessTraceIdInput): Promise<string | undefined> => {
   const params = new URLSearchParams({
     [by]: hash,
@@ -36,7 +40,7 @@ export const findTonGaslessTraceId = async ({
   })
   const url = `${rootApiUrl}/ton/v3/transactionsByMessage?${params}`
 
-  for (let index = 0; index < maxAttempts; index++) {
+  for (let index = 0; index < attempts; index++) {
     if (index > 0) {
       await sleep(retryDelayMs)
     }

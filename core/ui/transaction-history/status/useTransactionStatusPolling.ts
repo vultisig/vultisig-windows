@@ -24,6 +24,7 @@ import {
   withSwapFailureReason,
 } from './swapFailureReasonUpdate'
 import { useApplyTransactionRecordUpdate } from './useApplyTransactionRecordUpdate'
+import { withTonGaslessTraceHash } from './withTonGaslessTraceHash'
 
 /**
  * Polls chain status for a single pending transaction and updates its record
@@ -100,7 +101,7 @@ export const useTransactionStatusPolling = (record: TransactionRecord) => {
                 record: update,
                 reason: await readSwapFailureReason(update),
               })
-            : update,
+            : await withTonGaslessTraceHash(update),
         })
       }
 
