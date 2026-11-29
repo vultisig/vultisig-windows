@@ -3,6 +3,7 @@ import { isTonGaslessRequest } from '@vultisig/core-chain/chains/ton/gasless/req
 import { Tx } from '@vultisig/core-chain/tx'
 
 import { findTonGaslessTraceId } from './findTonGaslessTraceId'
+import { getTonRelayMessageHash } from './getTonRelayMessageHash'
 
 type GetKeysignTxHashInput = {
   chain: Chain
@@ -20,12 +21,13 @@ const isTonGaslessTx = ({
   isTonGaslessRequest(data.encoded)
 
 /**
- * The hash to show and record for a broadcast tx. Gasless TON (W5) never
- * keeps the compiled body hash, which explorers don't index: it gets the
- * relay's reported hash, or, when the broadcast fell back to the body hash
- * (the relay reported none, or another device's request reached it first),
- * the trace id the indexer finds for that body. Everything else keeps its
- * compiled hash.
+ * The hash to show and record for a broadcast tx. Gasless TON (W5) gets the
+ * trace id of the relayed transaction, the same on every device of the
+ * session: found from the relay's external message when this device's request
+ * reached the relay, or from the signed body otherwise (another device's
+ * request got there first, or the relay reported nothing). Until the indexer
+ * has it, that message hash or the body hash stands in. Everything else keeps
+ * its compiled hash.
  */
 export const getKeysignTxHash = async ({
   chain,
@@ -36,9 +38,21 @@ export const getKeysignTxHash = async ({
     return tx.hash
   }
 
-  if (broadcastTxHash && broadcastTxHash !== tx.hash) {
-    return broadcastTxHash
+  const relayMessageHash =
+    broadcastTxHash && broadcastTxHash !== tx.hash
+      ? getTonRelayMessageHash(broadcastTxHash)
+      : undefined
+
+  if (relayMessageHash) {
+    return (
+      (await findTonGaslessTraceId({
+        by: 'msg_hash',
+        hash: relayMessageHash,
+      })) ?? relayMessageHash
+    )
   }
 
-  return (await findTonGaslessTraceId(tx.hash)) ?? tx.hash
+  return (
+    (await findTonGaslessTraceId({ by: 'body_hash', hash: tx.hash })) ?? tx.hash
+  )
 }

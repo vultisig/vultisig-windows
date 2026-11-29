@@ -29,8 +29,21 @@ describe('findTonGaslessTraceId', () => {
       transactions: [{ trace_id: traceIdBase64 }],
     })
 
-    await expect(findTonGaslessTraceId(bodyHash)).resolves.toBe(traceIdHex)
+    await expect(
+      findTonGaslessTraceId({ by: 'body_hash', hash: bodyHash })
+    ).resolves.toBe(traceIdHex)
     expect(queryUrlMock.mock.calls[0][0]).toContain(`body_hash=${bodyHash}`)
+  })
+
+  it('looks up by external message hash', async () => {
+    queryUrlMock.mockResolvedValue({
+      transactions: [{ trace_id: traceIdBase64 }],
+    })
+
+    await expect(
+      findTonGaslessTraceId({ by: 'msg_hash', hash: 'message-hash' })
+    ).resolves.toBe(traceIdHex)
+    expect(queryUrlMock.mock.calls[0][0]).toContain('msg_hash=message-hash')
   })
 
   it('retries until the indexer has the transaction', async () => {
@@ -39,14 +52,18 @@ describe('findTonGaslessTraceId', () => {
       .mockResolvedValueOnce({ transactions: [] })
       .mockResolvedValue({ transactions: [{ trace_id: traceIdBase64 }] })
 
-    await expect(findTonGaslessTraceId(bodyHash)).resolves.toBe(traceIdHex)
+    await expect(
+      findTonGaslessTraceId({ by: 'body_hash', hash: bodyHash })
+    ).resolves.toBe(traceIdHex)
     expect(queryUrlMock).toHaveBeenCalledTimes(3)
   })
 
   it('gives up after a bounded number of attempts', async () => {
     queryUrlMock.mockResolvedValue({ transactions: [] })
 
-    await expect(findTonGaslessTraceId(bodyHash)).resolves.toBeUndefined()
+    await expect(
+      findTonGaslessTraceId({ by: 'body_hash', hash: bodyHash })
+    ).resolves.toBeUndefined()
     expect(queryUrlMock).toHaveBeenCalledTimes(5)
   })
 })

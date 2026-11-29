@@ -10,8 +10,12 @@ vi.mock('@vultisig/core-chain/chains/ton/gasless/request', () => ({
 }))
 
 vi.mock('./findTonGaslessTraceId', () => ({
-  findTonGaslessTraceId: (bodyHash: string) =>
-    findTonGaslessTraceIdMock(bodyHash),
+  findTonGaslessTraceId: (input: unknown) => findTonGaslessTraceIdMock(input),
+}))
+
+vi.mock('./getTonRelayMessageHash', () => ({
+  getTonRelayMessageHash: (external: string) =>
+    external === 'external-boc' ? 'external-message-hash' : undefined,
 }))
 
 import { getKeysignTxHash } from './getKeysignTxHash'
@@ -26,15 +30,48 @@ describe('getKeysignTxHash', () => {
     findTonGaslessTraceIdMock.mockReset()
   })
 
-  it('uses the relay hash for a gasless TON request', async () => {
+  it('looks up the trace from the external message the relay reported', async () => {
+    findTonGaslessTraceIdMock.mockResolvedValue('trace-id')
+
     await expect(
       getKeysignTxHash({
         chain: Chain.Ton,
         tx: tonTx('gasless-boc'),
-        broadcastTxHash: 'external-hash',
+        broadcastTxHash: 'external-boc',
       })
-    ).resolves.toBe('external-hash')
-    expect(findTonGaslessTraceIdMock).not.toHaveBeenCalled()
+    ).resolves.toBe('trace-id')
+    expect(findTonGaslessTraceIdMock).toHaveBeenCalledWith({
+      by: 'msg_hash',
+      hash: 'external-message-hash',
+    })
+  })
+
+  it('keeps the external message hash when the trace is not indexed', async () => {
+    findTonGaslessTraceIdMock.mockResolvedValue(undefined)
+
+    await expect(
+      getKeysignTxHash({
+        chain: Chain.Ton,
+        tx: tonTx('gasless-boc'),
+        broadcastTxHash: 'external-boc',
+      })
+    ).resolves.toBe('external-message-hash')
+  })
+
+  it('falls back to the body when the relay reply is unreadable', async () => {
+    findTonGaslessTraceIdMock.mockResolvedValue('trace-id')
+
+    await expect(
+      getKeysignTxHash({
+        chain: Chain.Ton,
+        tx: tonTx('gasless-boc'),
+        broadcastTxHash: 'garbage',
+      })
+    ).resolves.toBe('trace-id')
+    expect(findTonGaslessTraceIdMock).toHaveBeenCalledWith({
+      by: 'body_hash',
+      hash: 'body-hash',
+    })
   })
 
   it('looks up the trace when a gasless broadcast fell back to the body hash', async () => {
@@ -47,7 +84,10 @@ describe('getKeysignTxHash', () => {
         broadcastTxHash: 'body-hash',
       })
     ).resolves.toBe('trace-id')
-    expect(findTonGaslessTraceIdMock).toHaveBeenCalledWith('body-hash')
+    expect(findTonGaslessTraceIdMock).toHaveBeenCalledWith({
+      by: 'body_hash',
+      hash: 'body-hash',
+    })
   })
 
   it('looks up the trace when a gasless broadcast reported no hash', async () => {
