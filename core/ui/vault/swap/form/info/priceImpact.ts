@@ -5,9 +5,9 @@ const bpsPerUnit = 10_000
 const percentFractionDigits = 2
 
 // Bands mirror iOS `SwapCryptoLogic.priceImpactColor`, applied to the
-// display-oriented impact: better than -1% is good, better than -3% average.
-const goodThreshold = -0.01
-const averageThreshold = -0.03
+// displayed percentage: better than -1% is good, better than -3% average.
+const goodThresholdPercent = -1
+const averageThresholdPercent = -3
 
 export type PriceImpactLevel = 'good' | 'average' | 'high'
 
@@ -21,44 +21,47 @@ export type PriceImpactDisplay = {
  * Fractional price impact of a quote (`0.0133` == 1.33% of output lost), or
  * `undefined` when the provider does not report one.
  *
- * Native quotes carry it as `fees.slippage_bps`, the level THORChain and
- * MayaChain send it at. General quotes only expose it for providers that
- * publish it — the EVM aggregators do not, so their row is hidden rather than
- * filled with the total-fee bps, which is a different figure that merely looks
- * like slippage.
+ * Native quotes carry it as `fees.slippage_bps` (positive == cost). General
+ * quotes (SwapKit) report `priceImpactFraction` as `outUSD / inUSD - 1`
+ * (negative == cost), so negate once here to match the positive-is-cost
+ * convention expected by {@link formatPriceImpact}.
  */
 export const getSwapPriceImpact = (
   quote: SwapQuoteResult
 ): number | undefined =>
   matchRecordUnion<SwapQuoteResult, number | undefined>(quote, {
     native: ({ fees: { slippage_bps: slippageBps } }) =>
-      slippageBps === undefined ? undefined : slippageBps / bpsPerUnit,
-    general: ({ priceImpactFraction }) => priceImpactFraction,
+      slippageBps === undefined || !Number.isFinite(slippageBps)
+        ? undefined
+        : slippageBps / bpsPerUnit,
+    general: ({ priceImpactFraction }) =>
+      priceImpactFraction === undefined || !Number.isFinite(priceImpactFraction)
+        ? undefined
+        : -priceImpactFraction,
   })
 
 /**
  * Formats a fractional price impact as a signed percentage and its quality
  * tier. The provider reports impact as a cost, so the value is negated for
- * display and given an explicit sign — a swap that gains the user output reads
- * `+0.39%`, one that costs them reads `-1.33%`.
+ * display — a swap that gains the user output reads `+0.39%`, zero reads
+ * `0.00%`, and one that costs them reads `-1.33%`.
  */
 export const formatPriceImpact = (
   impact: number | undefined
 ): PriceImpactDisplay | undefined => {
-  if (impact === undefined) return undefined
+  if (impact === undefined || !Number.isFinite(impact)) return undefined
 
   const displayImpact = -impact
-  const percentValue = Number(
-    (displayImpact * 100).toFixed(percentFractionDigits)
-  )
-  const sign = percentValue < 0 ? '' : '+'
+  const rounded = Number((displayImpact * 100).toFixed(percentFractionDigits))
+  const percentValue = rounded === 0 ? 0 : rounded
+  const sign = percentValue > 0 ? '+' : ''
 
   return {
     percent: `${sign}${percentValue.toFixed(percentFractionDigits)}%`,
     level:
-      displayImpact > goodThreshold
+      percentValue > goodThresholdPercent
         ? 'good'
-        : displayImpact > averageThreshold
+        : percentValue > averageThresholdPercent
           ? 'average'
           : 'high',
   }
