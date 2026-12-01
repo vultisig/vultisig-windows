@@ -1,5 +1,6 @@
 import { blocksPerYear, blockTimeSec } from '../config'
 import { getCurrentHeight } from './getCurrentHeight'
+import { getThornameEarnings, ThornameEarnings } from './getThornameEarnings'
 import {
   getUserThorchainNameDetails,
   NameDetails,
@@ -9,7 +10,7 @@ import { getUserThorchainNames } from './getUserThorchainNames'
 export type ValidThorchainNameDetails = NameDetails & {
   remainingBlocks: number
   remainingYears: number
-  collectedRune: number
+  earnings: ThornameEarnings | null
   expiresOn: Date
 }
 
@@ -31,7 +32,7 @@ export const fetchUserValidName = async (
 
   const remainingBlocks = valid.expire_block_height - currentHeight
   const remainingYears = remainingBlocks / blocksPerYear
-  const collectedRune = parseFloat(valid.affiliate_collector_rune)
+  const earnings = await getThornameEarnings(valid).catch(() => null)
   const expiresOn = new Date(
     Date.now() + remainingBlocks * blockTimeSec * 1_000
   )
@@ -40,7 +41,7 @@ export const fetchUserValidName = async (
     ...valid,
     remainingBlocks,
     remainingYears,
-    collectedRune,
+    earnings,
     expiresOn,
   }
 }

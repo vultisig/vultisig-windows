@@ -34,11 +34,7 @@ type Props = {
 
 /** My Referral for a vault with a code: rewards, the code, its expiry and the way to edit it. */
 export const ManageExistingReferral = ({
-  nameDetails: {
-    name,
-    collectedRune,
-    expiresOn,
-  } = {} as ValidThorchainNameDetails,
+  nameDetails: { name, earnings, expiresOn } = {} as ValidThorchainNameDetails,
   onEditFriendReferral,
   onEditReferral,
 }: Props) => {
@@ -66,7 +62,9 @@ export const ManageExistingReferral = ({
             {t('collected_rewards')}
           </SettingsBaselineText>
           <FieldValue>
-            {formatAmount(collectedRune, { ticker: 'RUNE' })}
+            {earnings
+              ? formatAmount(earnings.amount, { ticker: earnings.ticker })
+              : '-'}
           </FieldValue>
         </VStack>
         <ReferralsThorchainLogoWrapper>
