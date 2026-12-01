@@ -6,6 +6,7 @@ import { CopiesFilledIcon } from '@lib/ui/icons/CopiesFilledIcon'
 import { TrophyIcon } from '@lib/ui/icons/TrophyIcon'
 import { Image } from '@lib/ui/image/Image'
 import { VStack } from '@lib/ui/layout/Stack'
+import { MatchQuery } from '@lib/ui/query/components/MatchQuery'
 import { Text } from '@lib/ui/text'
 import { formatAmount } from '@vultisig/lib-utils/formatAmount'
 import { useTranslation } from 'react-i18next'
@@ -14,6 +15,7 @@ import styled from 'styled-components'
 
 import { useAssertCurrentVaultId } from '../../../../storage/currentVaultId'
 import { useFriendReferralQuery } from '../../../../storage/referrals'
+import { useThornameEarningsQuery } from '../queries/useThornameEarningsQuery'
 import { ValidThorchainNameDetails } from '../services/getUserValidThorchainName'
 import { formatReferralDateExpiration } from '../utils/formatReferralDateExpiration'
 import { AddFriendsReferralPrompt } from './AddFriendsReferralPrompt'
@@ -34,13 +36,18 @@ type Props = {
 
 /** My Referral for a vault with a code: rewards, the code, its expiry and the way to edit it. */
 export const ManageExistingReferral = ({
-  nameDetails: { name, earnings, expiresOn } = {} as ValidThorchainNameDetails,
+  nameDetails: {
+    name,
+    preferred_asset,
+    expiresOn,
+  } = {} as ValidThorchainNameDetails,
   onEditFriendReferral,
   onEditReferral,
 }: Props) => {
   const [, copyToClipboard] = useCopyToClipboard()
   const { t } = useTranslation()
   const vaultId = useAssertCurrentVaultId()
+  const earningsQuery = useThornameEarningsQuery({ name, preferred_asset })
   const { data: friendsReferralCode } = useFriendReferralQuery(vaultId)
 
   return (
@@ -62,9 +69,12 @@ export const ManageExistingReferral = ({
             {t('collected_rewards')}
           </SettingsBaselineText>
           <FieldValue>
-            {earnings
-              ? formatAmount(earnings.amount, { ticker: earnings.ticker })
-              : '-'}
+            <MatchQuery
+              value={earningsQuery}
+              pending={() => t('loading')}
+              error={() => '-'}
+              success={({ amount, ticker }) => formatAmount(amount, { ticker })}
+            />
           </FieldValue>
         </VStack>
         <ReferralsThorchainLogoWrapper>

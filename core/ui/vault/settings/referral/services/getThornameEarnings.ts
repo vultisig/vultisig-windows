@@ -10,7 +10,7 @@ type AffiliateHistory = { meta: { volume: string } }
 
 type Pool = { balance_asset: string; balance_rune: string }
 
-export type ThornameEarnings = { amount: number; ticker: string }
+type ThornameEarnings = { amount: number; ticker: string }
 
 const getAssetTicker = (asset: string) =>
   asset.split('.')[1]?.split('-')[0] ?? asset
