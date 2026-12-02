@@ -90,7 +90,7 @@
     "@bufbuild/protobuf": "^2.13.0",
     "@vultisig/mpc-types": "0.4.0",
     "@vultisig/mpc-wasm": "0.1.9",
-    "tar": "8.0.4",
+    "tar": "7.5.24",
     "cross-spawn": "7.1.0",
     "proxy-addr": ">=2.0.8",
     "source-map-js": ">=1.2.2",
