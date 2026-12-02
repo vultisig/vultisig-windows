@@ -60,14 +60,13 @@ export const DefiTonBalanceBanner = () => {
   const isLoading =
     !!tonAddress && (positionQuery.isPending || priceQuery.isPending)
 
-  const stakedUi = positionQuery.data
-    ? Number(
-        fromChainAmount(
-          positionQuery.data.stakedAmount,
-          chainFeeCoin[Chain.Ton].decimals
-        )
-      )
-    : 0
+  const stakedAmount = (positionQuery.data ?? []).reduce(
+    (total, position) => total + position.stakedAmount,
+    0n
+  )
+  const stakedUi = Number(
+    fromChainAmount(stakedAmount, chainFeeCoin[Chain.Ton].decimals)
+  )
   const totalFiat = price !== undefined ? stakedUi * price : 0
 
   return (

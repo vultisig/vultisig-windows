@@ -1667,6 +1667,8 @@ export const en = {
   ton_unstake_unsupported_pool:
     'This pool implementation is not supported for unstaking.',
   ton_withdrawal_pending: 'Withdrawal pending — unlocks {{date}}',
+  ton_withdrawal_ready:
+    'Withdrawal ready — send "Withdraw" again to claim your funds.',
   value: 'Value',
   vault: 'Vault',
   vaultCheckUpdatePage: {
