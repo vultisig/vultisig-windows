@@ -46,8 +46,29 @@ describe('getSwapPriceImpact', () => {
     expect(getSwapPriceImpact(nativeQuote(133))).toBeCloseTo(0.0133, 10)
   })
 
-  it('reads a general quote from the impact its provider published', () => {
-    expect(getSwapPriceImpact(generalQuote(-0.0039))).toBe(-0.0039)
+  it('negates a SwapKit general quote so losses stay negative on display', () => {
+    expect(getSwapPriceImpact(generalQuote(-0.0039))).toBeCloseTo(0.0039, 10)
+    expect(formatPriceImpact(getSwapPriceImpact(generalQuote(-0.05)))).toEqual({
+      percent: '-5.00%',
+      level: 'high',
+    })
+    expect(formatPriceImpact(getSwapPriceImpact(generalQuote(0.0039)))).toEqual(
+      {
+        percent: '+0.39%',
+        level: 'good',
+      }
+    )
+  })
+
+  it('drops non-finite impact values from native and general quotes', () => {
+    expect(getSwapPriceImpact(nativeQuote(Number.NaN))).toBeUndefined()
+    expect(
+      getSwapPriceImpact(nativeQuote(Number.POSITIVE_INFINITY))
+    ).toBeUndefined()
+    expect(getSwapPriceImpact(generalQuote(Number.NaN))).toBeUndefined()
+    expect(
+      getSwapPriceImpact(generalQuote(Number.NEGATIVE_INFINITY))
+    ).toBeUndefined()
   })
 
   it('renders the row for a THORChain quote, which reports slippage in fees', () => {
@@ -105,7 +126,31 @@ describe('formatPriceImpact', () => {
     expect(formatPriceImpact(0.03)?.level).toBe('high')
   })
 
-  it('renders nothing when there is no impact to report', () => {
+  it('renders zero without a leading plus sign', () => {
+    expect(formatPriceImpact(0)).toEqual({
+      percent: '0.00%',
+      level: 'good',
+    })
+    expect(formatPriceImpact(0.00004)).toEqual({
+      percent: '0.00%',
+      level: 'good',
+    })
+  })
+
+  it('grades rounded percentages consistently with their displayed value', () => {
+    expect(formatPriceImpact(0.00999)).toEqual({
+      percent: '-1.00%',
+      level: 'average',
+    })
+    expect(formatPriceImpact(0.02999)).toEqual({
+      percent: '-3.00%',
+      level: 'high',
+    })
+  })
+
+  it('renders nothing when there is no impact to report or it is non-finite', () => {
     expect(formatPriceImpact(undefined)).toBeUndefined()
+    expect(formatPriceImpact(Number.NaN)).toBeUndefined()
+    expect(formatPriceImpact(Number.POSITIVE_INFINITY)).toBeUndefined()
   })
 })

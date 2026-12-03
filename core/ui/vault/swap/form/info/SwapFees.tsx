@@ -47,6 +47,7 @@ export const SwapFees: FC<SwapFeesProps> = ({ RowComponent, swapQuote }) => {
 
   return (
     <>
+      <SwapPriceImpactRow renderRow={renderRow} quote={swapQuote.quote} />
       <RowComponent>
         <span>{t('total_fee')}</span>
         <MatchQuery
@@ -103,10 +104,6 @@ export const SwapFees: FC<SwapFeesProps> = ({ RowComponent, swapQuote }) => {
                       renderRow={renderRow}
                       fees={fees}
                       disclosure={disclosure}
-                    />
-                    <SwapPriceImpactRow
-                      renderRow={renderRow}
-                      quote={swapQuote.quote}
                     />
                   </>
                 )}

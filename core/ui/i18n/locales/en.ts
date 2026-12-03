@@ -848,7 +848,7 @@ export const en = {
   price_impact_average: 'Average',
   price_range: 'Price Range',
   price_impact_good: 'Good',
-  price_impact_high: 'High Impact',
+  price_impact_high: 'High',
   primary_type: 'Primary type',
   prioritize_vultisig: 'Prioritize {{productName}}',
   prioritize_vultisig_description: 'Show {{productName}} first when you swap',

@@ -59,10 +59,9 @@ type SwapReviewFeesProps = {
 }
 
 /**
- * The cost of the swap on its review sheet: provider and slippage up front,
- * then the total, which unfolds into the same breakdown the approval card
- * showed — network, the product's cut, protocol, discounts, price impact and
- * the maximum total.
+ * The cost of the swap on its review sheet: provider, slippage and price impact
+ * up front, then the total, which unfolds into the fee breakdown — network, the
+ * product's cut, protocol, discounts and the maximum total.
  */
 export const SwapReviewFees = ({ swapQuote }: SwapReviewFeesProps) => {
   const { t } = useTranslation()
@@ -111,6 +110,10 @@ export const SwapReviewFees = ({ swapQuote }: SwapReviewFeesProps) => {
         valueColor="shyExtra"
         value={formatSlippage(slippage, t('auto'))}
       />
+      <SwapPriceImpactRow
+        renderRow={renderBreakdownRow}
+        quote={swapQuote.quote}
+      />
       <TotalToggle
         onClick={() => setIsExpanded(prev => !prev)}
         aria-expanded={isExpanded}
@@ -157,10 +160,6 @@ export const SwapReviewFees = ({ swapQuote }: SwapReviewFeesProps) => {
                 />
               </>
             )}
-          />
-          <SwapPriceImpactRow
-            renderRow={renderBreakdownRow}
-            quote={swapQuote.quote}
           />
           {renderBreakdownRow({ label: t('max_total_fee'), value: total })}
         </Breakdown>
