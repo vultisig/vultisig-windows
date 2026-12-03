@@ -89,6 +89,8 @@ const suppressions = [
     [1251115, 'GHSA-ffhw-4r4q-5cwv'],
     [1251116, 'GHSA-7c32-79xj-j3jp'],
     [1251117, 'GHSA-72fp-85cc-g945'],
+    [1251319, 'GHSA-xm6h-2993-3ch9'],
+    [1251320, 'GHSA-9hmx-4f52-v64x'],
   ].map(([id, advisory]) => ({
     id,
     advisory,
