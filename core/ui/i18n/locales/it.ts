@@ -1685,6 +1685,8 @@ export const it = {
   ton_unstake_unsupported_pool:
     'Questa implementazione pool non è supportata per lo sblocco in staking.',
   ton_withdrawal_pending: 'Prelievo in sospeso — sblocca {{date}}',
+  ton_withdrawal_ready:
+    'Prelievo pronto: invia di nuovo "Withdraw" per riscuotere i tuoi fondi.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'La rete ha rifiutato questa transazione',
   broadcast_error_description:
