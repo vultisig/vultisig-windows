@@ -12,9 +12,9 @@ export type TonStakePosition = {
   poolImplementation?: string
   poolName?: string
   /**
-   * Funds still attributed to this pool: active stake, pending deposit, pending
-   * withdraw, and ready withdraw. Ready-only positions stay visible so the
-   * second Withdraw command is reachable.
+   * Funds still attributed to this pool: active stake (or TF pending withdraw
+   * when amount is cleared), pending deposit, and ready withdraw. Ready-only
+   * positions stay visible so the second Withdraw command is reachable.
    */
   stakedAmount: bigint
   /** APY as a percentage (e.g. `13.27`), or undefined when unavailable. */
@@ -47,13 +47,17 @@ type ResolveTonStakePositionsInput = {
  * Total nanotons still attributed to a nominator pool position, including
  * in-flight and ready withdrawals. Positions with only `readyWithdraw` must
  * stay visible so Whales-style second Withdraw commands remain reachable.
+ *
+ * Whales keeps `pendingWithdraw` inside `amount` until the cycle settles, so
+ * adding both would double-count. TF moves the whole balance into
+ * `pendingWithdraw` and zeroes `amount`, so fall back to `pendingWithdraw`
+ * only when `amount` is empty.
  */
 export const tonStakePositionBalance = (
   position: TonNominatorPosition
 ): bigint =>
-  position.amount +
+  (position.amount > 0n ? position.amount : position.pendingWithdraw) +
   position.pendingDeposit +
-  position.pendingWithdraw +
   position.readyWithdraw
 
 /**

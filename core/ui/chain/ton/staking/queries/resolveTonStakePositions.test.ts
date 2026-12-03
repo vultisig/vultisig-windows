@@ -31,7 +31,7 @@ const position = ({
 })
 
 describe('tonStakePositionBalance', () => {
-  it('includes ready and pending withdrawals so claimable funds stay countable', () => {
+  it('counts Whales amount once when pending withdraw is still inside balance', () => {
     expect(
       tonStakePositionBalance(
         position({
@@ -42,7 +42,19 @@ describe('tonStakePositionBalance', () => {
           readyWithdraw: 4n,
         })
       )
-    ).toBe(10n)
+    ).toBe(7n)
+  })
+
+  it('counts TF pending withdraw when amount has already been cleared', () => {
+    expect(
+      tonStakePositionBalance(
+        position({
+          pool: poolSmall,
+          amount: 0n,
+          pendingWithdraw: 4n,
+        })
+      )
+    ).toBe(4n)
   })
 })
 
@@ -87,7 +99,7 @@ describe('resolveTonStakePositions', () => {
     expect(resolved.withdrawalReady).toBe(true)
     expect(resolved.withdrawalPending).toBe(false)
     expect(resolved.withdrawalUnlockTime).toBeUndefined()
-    expect(resolved.stakedAmount).toBe(15n)
+    expect(resolved.stakedAmount).toBe(13n)
   })
 
   it('keeps a pending-only withdrawal locked until the cycle ends', () => {
