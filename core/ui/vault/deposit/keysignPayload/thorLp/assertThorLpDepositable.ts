@@ -1,11 +1,10 @@
-import { getCurrentHeight } from '@core/ui/vault/settings/referral/services/getCurrentHeight'
 import { Chain } from '@vultisig/core-chain/Chain'
 import {
   getThorchainLpHaltStatus,
+  getThorchainLpHaltStatusAll,
   getThorchainLpPoolPauseStatus,
 } from '@vultisig/core-chain/chains/cosmos/thor/lp/halts'
 import { getThorchainLpPositionFromThornode } from '@vultisig/core-chain/chains/cosmos/thor/lp/position'
-import { getThorchainMimir } from '@vultisig/core-chain/chains/cosmos/thor/lp/validation'
 import { AccountCoin } from '@vultisig/core-chain/coin/AccountCoin'
 import { match } from '@vultisig/lib-utils/match'
 
@@ -17,55 +16,24 @@ type AssertThorLpDepositableInput = {
   pairedAddress: string | undefined
 }
 
-const nodePauseKey = 'NODEPAUSECHAINGLOBAL'
-
-/** thornode's IsChainHalted and IsLPPaused for `chain`: all that blocks a withdraw (handler_withdraw.go). */
-const getLpWithdrawPauseKeys = (chain: string) => [
-  'PAUSELP',
-  `PAUSELP${chain}`,
-  'HALTCHAINGLOBAL',
-  nodePauseKey,
-  `HALT${chain}CHAIN`,
-  `SOLVENCYHALT${chain}CHAIN`,
-]
-
-/** An add also stops on IsTradingHalt, where THOR.TCY has its own trading halt. */
-const getThorPoolDepositPauseKeys = (pool: string) => [
-  ...getLpWithdrawPauseKeys('THOR'),
-  'HALTTRADING',
-  pool === 'THOR.TCY' ? 'HALTTCYTRADING' : 'HALTTHORTRADING',
-]
-
-// thornode pauses chains until NodePauseChainGlobal's height and halts
-// everything else from its key's height on (keeper_halt.go).
-const isAnyHaltActive = async (keys: string[]) => {
-  const [mimir, height] = await Promise.all([
-    getThorchainMimir(),
-    getCurrentHeight(),
-  ])
-  if (!(height > 0)) throw new Error('No THORChain block height')
-  return keys.some(key => {
-    const value = mimir[key] ?? 0
-    return key === nodePauseKey ? value >= height : value > 0 && value <= height
-  })
-}
-
 const getPoolChain = (pool: string) => {
   const [chain, asset] = pool.toUpperCase().split('.')
   if (!chain || !asset) throw new Error(`${pool} is not a THORChain pool`)
   return chain
 }
 
-// THORChain's own pools (THOR.TCY, THOR.RUJI) have no inbound address, so
-// their halts come from mimir directly.
+// THORChain's own pools (THOR.TCY, THOR.RUJI) have no inbound address, and an
+// add to them is a native MsgDeposit that fails for at most its fee if
+// THORChain refuses it, so nothing is read for them.
 const isPoolDepositable = async (pool: string) => {
   const chain = getPoolChain(pool)
-  if (chain !== 'THOR') {
-    return (await getThorchainLpHaltStatus(chain)).depositable
-  }
-  return !(await isAnyHaltActive(
-    getThorPoolDepositPauseKeys(pool.toUpperCase())
-  ))
+  if (chain === 'THOR') return true
+
+  const [haltStatus, poolPause] = await Promise.all([
+    getThorchainLpHaltStatus(chain),
+    getThorchainLpPoolPauseStatus(pool.toUpperCase()),
+  ])
+  return haltStatus.depositable && !poolPause.paused
 }
 
 /**
@@ -78,11 +46,7 @@ export const assertThorLpDepositable = async ({
   pool,
   pairedAddress,
 }: AssertThorLpDepositableInput) => {
-  const [isDepositable, poolPause] = await Promise.all([
-    isPoolDepositable(pool),
-    getThorchainLpPoolPauseStatus(pool.toUpperCase()),
-  ])
-  if (!isDepositable || poolPause.paused) {
+  if (!(await isPoolDepositable(pool))) {
     throw new Error(`LP deposits are currently paused for ${pool} on THORChain`)
   }
 
@@ -125,9 +89,21 @@ export const assertThorLpDepositable = async ({
   if (refusal) throw new Error(refusal)
 }
 
-/** Refuses a THORChain LP withdraw while the pool's chain is halted or its LP actions are paused. */
+/**
+ * Refuses a THORChain LP withdraw while THORChain has paused LP actions on the
+ * pool's chain (thornode's IsLPPaused). Any other refusal fails the native
+ * withdraw for at most its fee, so it is not checked, and a failed read lets
+ * the withdraw through. THORChain's own pools have no inbound entry and pass.
+ */
 export const assertThorLpWithdrawable = async (pool: string) => {
-  if (await isAnyHaltActive(getLpWithdrawPauseKeys(getPoolChain(pool)))) {
+  // Not getPoolChain: a malformed pool id must not refuse a withdraw.
+  const chain = pool.split('.')[0].toUpperCase()
+  const statuses = await getThorchainLpHaltStatusAll().catch(error => {
+    console.warn('THORChain LP withdraw check skipped', error)
+    return []
+  })
+  const status = statuses.find(s => s.chain.toUpperCase() === chain)
+  if (status?.raw.chain_lp_actions_paused) {
     throw new Error(
       `LP withdrawals are currently paused for ${pool} on THORChain`
     )
