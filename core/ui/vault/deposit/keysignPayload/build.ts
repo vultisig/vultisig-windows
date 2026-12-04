@@ -1,6 +1,7 @@
 import { create } from '@bufbuild/protobuf'
 import { toIssuedCurrencyTicker } from '@core/ui/chain/coin/ripple/toIssuedCurrencyTicker'
 import { getSolanaStakingFee } from '@core/ui/chain/solana/staking/getSolanaStakingFee'
+import { rescaleChainAmount } from '@core/ui/chain/utils/rescaleChainAmount'
 import { fetchRujiLiquidUnbondInputs } from '@core/ui/defi/chain/queries/services/thorchainStake/rujiStakeService'
 import { buildQBTCDirectPayload } from '@core/ui/qbtc/dapp/buildQBTCDirectPayload'
 import { QbtcDappMessage } from '@core/ui/qbtc/dapp/encodeAnyMessage'
@@ -92,7 +93,14 @@ import {
 } from './cosmosStaking/encodeStakingMsgs'
 import { scaleCosmosStakingFee } from './cosmosStaking/scaleCosmosStakingFee'
 import { applyMayaLpInbound } from './mayaLp/applyMayaLpInbound'
+import {
+  assertThorLpDepositable,
+  assertThorLpWithdrawable,
+} from './thorLp/assertThorLpDepositable'
 import { applyGovVoteSignData } from './vote/applyGovVoteSignData'
+
+/** thornode keeps every pool asset amount at 1e8, whatever the coin's own decimals. */
+const thorchainPoolAssetDecimals = 8
 
 export type BuildDepositKeysignPayloadInput = {
   coin: AccountCoin
@@ -240,6 +248,20 @@ export const buildDepositKeysignPayload = async ({
     toAmount: hasAmount && amountUnits ? amountUnits : '0',
   })
 
+  if (action === 'add_thor_lp') {
+    await assertThorLpDepositable({
+      coin,
+      pool: shouldBePresent(asOptionalString(depositData['pool']), 'Pool'),
+      pairedAddress: asOptionalString(depositData['pairedAddress']),
+    })
+  }
+
+  if (action === 'remove_thor_lp') {
+    await assertThorLpWithdrawable(
+      shouldBePresent(asOptionalString(depositData['pool']), 'Pool')
+    )
+  }
+
   if (isNonThorChainLp) {
     const inboundAddresses = await getThorchainInboundAddress()
     const chainCode = shouldBePresent(
@@ -253,12 +275,16 @@ export const buildDepositKeysignPayload = async ({
       `THORChain inbound address for ${coin.chain}`
     )
 
-    if (inbound.halted) {
-      throw new Error(`${coin.chain} chain is currently halted on THORChain`)
-    }
-    if (inbound.chain_lp_actions_paused) {
+    // Halts and pauses are refused above; thornode keeps amounts at 1e8 and
+    // its observers ignore an inbound under the chain's dust threshold.
+    const dustUnits = rescaleChainAmount({
+      amount: BigInt(inbound.dust_threshold || '0'),
+      fromDecimals: thorchainPoolAssetDecimals,
+      toDecimals: coin.decimals,
+    })
+    if (BigInt(amountUnits ?? '0') < dustUnits) {
       throw new Error(
-        `LP actions are currently paused for ${coin.chain} on THORChain`
+        `The amount is below THORChain's ${chainCode} minimum, which it would not credit`
       )
     }
 
@@ -520,13 +546,14 @@ export const buildDepositKeysignPayload = async ({
     return keysignPayload
   }
 
+  // A withdraw carries no RUNE: thornode gives any it carries to the reserve
+  // (handler_withdraw.go).
   if (action === 'remove_thor_lp') {
-    const dustAmount = toChainAmount(0.02, coin.decimals).toString()
     keysignPayload = create(KeysignPayloadSchema, {
       ...keysignPayload,
       contractPayload: { case: undefined },
       toAddress: '',
-      toAmount: dustAmount,
+      toAmount: '0',
     })
     return keysignPayload
   }
