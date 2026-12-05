@@ -1516,6 +1516,7 @@ export const hr = {
   sui_dependencies: 'Ovisnosti',
   sui_elements: 'Elementi',
   sui_funds_withdrawal_from_allowance: 'Do {{amount}} iz dopuštenja',
+  sui_base_units: '{{amount}} osnovnih jedinica',
   sui_funds_withdrawal_from_sender: 'Do {{amount}} od pošiljatelja',
   sui_funds_withdrawal_from_sponsor: 'Do {{amount}} od sponzora',
   sui_gas_budget: 'Gas budžet',

@@ -1518,6 +1518,7 @@ export const es = {
   sui_dependencies: 'Dependencias',
   sui_elements: 'Elementos',
   sui_funds_withdrawal_from_allowance: 'Hasta {{amount}} de asignación',
+  sui_base_units: '{{amount}} unidades base',
   sui_funds_withdrawal_from_sender: 'Hasta {{amount}} del remitente',
   sui_funds_withdrawal_from_sponsor: 'Hasta {{amount}} del patrocinador',
   sui_gas_budget: 'Presupuesto de gas',

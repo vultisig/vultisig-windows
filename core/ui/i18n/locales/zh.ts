@@ -1399,6 +1399,7 @@ export const zh = {
   sui_dependencies: '依赖关系',
   sui_elements: '元素',
   sui_funds_withdrawal_from_allowance: '来自授权额度，最多 {{amount}}',
+  sui_base_units: '{{amount}} 基础单位',
   sui_funds_withdrawal_from_sender: '来自发送方，最多 {{amount}}',
   sui_funds_withdrawal_from_sponsor: '来自赞助方，最多 {{amount}}',
   sui_gas_budget: 'Gas 预算',

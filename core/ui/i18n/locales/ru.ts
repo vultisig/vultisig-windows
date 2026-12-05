@@ -1513,6 +1513,7 @@ export const ru = {
   sui_dependencies: 'Зависимости',
   sui_elements: 'Элементы',
   sui_funds_withdrawal_from_allowance: 'До {{amount}} из лимита',
+  sui_base_units: '{{amount}} базовых единиц',
   sui_funds_withdrawal_from_sender: 'До {{amount}} от отправителя',
   sui_funds_withdrawal_from_sponsor: 'До {{amount}} от спонсора',
   sui_gas_budget: 'Газовый бюджет',

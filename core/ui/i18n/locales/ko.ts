@@ -1473,6 +1473,7 @@ export const ko = {
   sui_dependencies: '종속성',
   sui_elements: '요소',
   sui_funds_withdrawal_from_allowance: '허용 한도에서 최대 {{amount}}',
+  sui_base_units: '{{amount}} 기본 단위',
   sui_funds_withdrawal_from_sender: '보내는 사람에게서 최대 {{amount}}',
   sui_funds_withdrawal_from_sponsor: '스폰서에게서 최대 {{amount}}',
   sui_gas_budget: '가스 예산',

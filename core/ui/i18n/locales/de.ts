@@ -1533,6 +1533,7 @@ export const de = {
   sui_dependencies: 'Abhängigkeiten',
   sui_elements: 'Elemente',
   sui_funds_withdrawal_from_allowance: 'Bis zu {{amount}} aus Freigabe',
+  sui_base_units: '{{amount}} Basiseinheiten',
   sui_funds_withdrawal_from_sender: 'Bis zu {{amount}} vom Absender',
   sui_funds_withdrawal_from_sponsor: 'Bis zu {{amount}} vom Sponsor',
   sui_gas_budget: 'Gas-Budget',

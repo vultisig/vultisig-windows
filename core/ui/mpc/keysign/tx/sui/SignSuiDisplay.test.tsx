@@ -95,7 +95,9 @@ describe('SignSuiDisplay address-balance send', () => {
       screen.getByText('[0] sui_input_funds_withdrawal · USDC')
     ).toBeTruthy()
     expect(
-      screen.getByText('sui_funds_withdrawal_from_sponsor(1000000)')
+      screen.getByText(
+        'sui_funds_withdrawal_from_sponsor(sui_base_units(1000000))'
+      )
     ).toBeTruthy()
     expect(screen.getByText(usdcType)).toBeTruthy()
   })
@@ -122,6 +124,8 @@ describe('SignSuiDisplay address-balance send', () => {
   it('renders a withdrawal typed as a primitive instead of crashing', () => {
     show(addressBalanceSend('u64', '5', { kind: 'Sender' }))
 
-    expect(screen.getByText('sui_funds_withdrawal_from_sender(5)')).toBeTruthy()
+    expect(
+      screen.getByText('sui_funds_withdrawal_from_sender(sui_base_units(5))')
+    ).toBeTruthy()
   })
 })

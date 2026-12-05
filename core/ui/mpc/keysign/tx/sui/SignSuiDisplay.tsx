@@ -233,7 +233,7 @@ const InputRow: FC<InputRowProps> = ({ input, index, hint, objectInfo }) => {
     const isNativeSui = input.coinType === suiCoinType
     const amount = isNativeSui
       ? formatSuiAmount(input.maxAmount)
-      : input.maxAmount
+      : t('sui_base_units', { amount: input.maxAmount })
     const sourceText =
       input.withdrawFrom.kind === 'Sender'
         ? t('sui_funds_withdrawal_from_sender', { amount })

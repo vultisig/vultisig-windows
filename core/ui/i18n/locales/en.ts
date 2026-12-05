@@ -1263,6 +1263,7 @@ export const en = {
   sui_dependencies: 'Dependencies',
   sui_elements: 'Elements',
   sui_funds_withdrawal_from_allowance: 'Up to {{amount}} from allowance',
+  sui_base_units: '{{amount}} base units',
   sui_funds_withdrawal_from_sender: 'Up to {{amount}} from sender',
   sui_funds_withdrawal_from_sponsor: 'Up to {{amount}} from sponsor',
   sui_gas_budget: 'Gas budget',

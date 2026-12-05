@@ -1504,6 +1504,7 @@ export const nl = {
   sui_dependencies: 'Afhankelijkheden',
   sui_elements: 'Elementen',
   sui_funds_withdrawal_from_allowance: 'Tot {{amount}} uit machtiging',
+  sui_base_units: '{{amount}} basiseenheden',
   sui_funds_withdrawal_from_sender: 'Tot {{amount}} van afzender',
   sui_funds_withdrawal_from_sponsor: 'Tot {{amount}} van sponsor',
   sui_gas_budget: 'Gasbudget',
