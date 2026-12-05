@@ -28,7 +28,25 @@ export type SuiObjectInput =
       mutable: boolean
     }
 
-export type SuiPtbInput = SuiPureInput | SuiObjectInput
+/** SIP-58 `CallArg::FundsWithdrawal`: a reservation against an address balance. */
+export type SuiFundsWithdrawalSource =
+  | { kind: 'Sender' }
+  | { kind: 'Sponsor' }
+  | { kind: 'SenderAllowance'; funder: string; allowance: string }
+
+export type SuiFundsWithdrawalInput = {
+  kind: 'fundsWithdrawal'
+  /** Upper bound withdrawn, in base units of `coinType`. */
+  maxAmount: string
+  /** `T` of the withdrawn `Balance<T>`, e.g. `0x…02::sui::SUI`. */
+  coinType: string
+  withdrawFrom: SuiFundsWithdrawalSource
+}
+
+export type SuiPtbInput =
+  | SuiPureInput
+  | SuiObjectInput
+  | SuiFundsWithdrawalInput
 
 export type SuiArgument =
   | { kind: 'GasCoin' }
