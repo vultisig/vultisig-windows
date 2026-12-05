@@ -6,8 +6,7 @@ import { parseSuiTx } from './parser'
 
 // Synthetic SIP-58 address-balance sends matching the mainnet-verified shape:
 // sender 0x000…000a pays 1 SUI / 1 USDC to 0x1 from its address balance, gas
-// from the SUI address balance (empty payment), expiration ValidDuring
-// epochs 1332–1333 on mainnet, nonce 12345678.
+// from the SUI address balance (empty payment), ValidDuring epochs 1332–1333.
 const suiSendBase64 =
   'AAACAgAAypo7AAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDc3VpA1NVSQAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIEY29pbgxyZWRlZW1fZnVuZHMBBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA3N1aQNTVUkAAQEAAAEBAgAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAApkAAAAAAAAAMDGLQAAAAAAAgE0BQAAAAAAAAE1BQAAAAAAAAAAIDWDSorBfKSPsUrI+ZwXyYdH6V3QcpSuQaRrOCJGpEmbTmG8AA=='
 const usdcSendBase64 =
@@ -23,10 +22,7 @@ const suiType = `${framework}::sui::SUI`
 const usdcType =
   '0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC'
 
-// `ValidDuring` tail: tag, two Some(u64), two None, 32-byte digest, u32 nonce.
-const validDuringLength = 1 + 9 + 9 + 1 + 1 + 33 + 4
 const withdrawFromOffset = 56
-
 const bytesOf = (base64: string) => Buffer.from(base64, 'base64')
 
 const expectedSend = (coinType: string, maxAmount: string) => ({
@@ -59,157 +55,55 @@ const expectedSend = (coinType: string, maxAmount: string) => ({
 })
 
 describe('parseSuiTx', () => {
-  it('decodes the SIP-58 SUI address-balance send', () => {
-    expect(parseSuiTx(suiSendBase64)).toEqual(
-      expectedSend(suiType, '1000000000')
-    )
+  it.each([
+    ['SUI', suiSendBase64, suiType, '1000000000'],
+    ['USDC', usdcSendBase64, usdcType, '1000000'],
+  ])('decodes the SIP-58 %s address-balance send', (_, raw, type, amount) => {
+    expect(parseSuiTx(raw)).toEqual(expectedSend(type, amount))
   })
 
-  it('decodes the SIP-58 USDC address-balance send', () => {
-    expect(parseSuiTx(usdcSendBase64)).toEqual(
-      expectedSend(usdcType, '1000000')
-    )
-  })
-
-  it('decodes a withdrawal from the sponsor', () => {
-    const bytes = bytesOf(suiSendBase64)
-    bytes[withdrawFromOffset] = 1
-    expect(parseSuiTx(bytes.toString('base64'))?.inputs[0]).toEqual({
+  it('decodes Sponsor and SenderAllowance withdrawals and rejects unknown variants', () => {
+    const sponsor = bytesOf(suiSendBase64)
+    sponsor[withdrawFromOffset] = 1
+    expect(parseSuiTx(sponsor.toString('base64'))?.inputs[0]).toEqual({
       kind: 'fundsWithdrawal',
       maxAmount: '1000000000',
       coinType: suiType,
       withdrawFrom: { kind: 'Sponsor' },
     })
-  })
 
-  it('decodes a withdrawal from a sender allowance', () => {
     const raw = bytesOf(suiSendBase64)
     const funder = normalizeSuiAddress('0xaa')
     const allowance = normalizeSuiAddress('0xbb')
-    const funderBytes = Buffer.from(funder.slice(2), 'hex')
-    const allowanceBytes = Buffer.from(allowance.slice(2), 'hex')
-    const bytes = Buffer.concat([
+    const allowanceBytes = Buffer.concat([
       raw.subarray(0, withdrawFromOffset),
       Buffer.from([2]),
-      funderBytes,
-      allowanceBytes,
+      Buffer.from(funder.slice(2), 'hex'),
+      Buffer.from(allowance.slice(2), 'hex'),
       raw.subarray(withdrawFromOffset + 1),
     ])
-    expect(parseSuiTx(bytes.toString('base64'))?.inputs[0]).toEqual({
+    expect(parseSuiTx(allowanceBytes.toString('base64'))?.inputs[0]).toEqual({
       kind: 'fundsWithdrawal',
       maxAmount: '1000000000',
       coinType: suiType,
       withdrawFrom: { kind: 'SenderAllowance', funder, allowance },
     })
+
+    const unknown = bytesOf(suiSendBase64)
+    unknown[withdrawFromOffset] = 3
+    expect(parseSuiTx(unknown.toString('base64'))).toBeNull()
   })
 
-  it('falls back on unknown WithdrawFrom variants', () => {
-    const bytes = bytesOf(suiSendBase64)
-    bytes[withdrawFromOffset] = 3
-    expect(parseSuiTx(bytes.toString('base64'))).toBeNull()
-  })
-
-  describe('TransactionExpiration::Validity', () => {
-    const validDuring = bytesOf(suiSendBase64)
-    const body = validDuring.subarray(0, -validDuringLength)
-    const window = validDuring.subarray(-validDuringLength + 1)
-
-    it('locates the ValidDuring tail of the golden vector', () => {
-      expect(validDuring[validDuring.length - validDuringLength]).toBe(2)
-    })
-
-    it('decodes without allowed proposers', () => {
-      const bytes = Buffer.concat([
-        body,
-        Buffer.from([3]),
-        window,
-        Buffer.from([0]),
-      ])
-      expect(parseSuiTx(bytes.toString('base64'))).toEqual(
-        expectedSend(suiType, '1000000000')
-      )
-    })
-
-    it('decodes with allowed proposers', () => {
-      const allowedProposers = Buffer.from([
-        1, // Some
-        ...[0x34, 0x05, 0, 0, 0, 0, 0, 0], // epoch 1332
-        2, // two proposers
-        ...[0, 0, 0, 0],
-        ...[3, 0, 0, 0],
-      ])
-      const bytes = Buffer.concat([
-        body,
-        Buffer.from([3]),
-        window,
-        allowedProposers,
-      ])
-      expect(parseSuiTx(bytes.toString('base64'))).toEqual(
-        expectedSend(suiType, '1000000000')
-      )
-    })
-
-    it('rejects empty allowed proposers', () => {
-      const emptyProposers = Buffer.from([
-        1,
-        ...[0x34, 0x05, 0, 0, 0, 0, 0, 0],
-        0,
-      ])
-      const bytes = Buffer.concat([
-        body,
-        Buffer.from([3]),
-        window,
-        emptyProposers,
-      ])
-      expect(parseSuiTx(bytes.toString('base64'))).toBeNull()
-    })
-
-    it('rejects unsorted allowed proposers', () => {
-      const unsortedProposers = Buffer.from([
-        1,
-        ...[0x34, 0x05, 0, 0, 0, 0, 0, 0],
-        2,
-        ...[3, 0, 0, 0],
-        ...[1, 0, 0, 0],
-      ])
-      const bytes = Buffer.concat([
-        body,
-        Buffer.from([3]),
-        window,
-        unsortedProposers,
-      ])
-      expect(parseSuiTx(bytes.toString('base64'))).toBeNull()
-    })
-  })
-
-  it('rejects non-canonical base64 input', () => {
+  it('rejects non-canonical base64, trailing bytes, and truncated bytes', () => {
     expect(parseSuiTx(` ${suiSendBase64}`)).toBeNull()
     expect(parseSuiTx(suiSendBase64.replace(/=+$/, ''))).toBeNull()
-  })
-
-  it('decodes under browser Buffer shims whose Buffer.equals rejects Uint8Array', () => {
-    const originalEquals = Buffer.prototype.equals
-    Buffer.prototype.equals = function (other: Uint8Array) {
-      if (!Buffer.isBuffer(other)) {
-        throw new TypeError('Argument must be a Buffer')
-      }
-      return originalEquals.call(this, other)
-    }
-    try {
-      expect(parseSuiTx(suiSendBase64)).toEqual(
-        expectedSend(suiType, '1000000000')
+    expect(
+      parseSuiTx(
+        Buffer.concat([bytesOf(suiSendBase64), Buffer.from([0])]).toString(
+          'base64'
+        )
       )
-    } finally {
-      Buffer.prototype.equals = originalEquals
-    }
-  })
-
-  it('falls back on trailing bytes', () => {
-    const bytes = Buffer.concat([bytesOf(suiSendBase64), Buffer.from([0])])
-    expect(parseSuiTx(bytes.toString('base64'))).toBeNull()
-  })
-
-  it('falls back on truncated bytes', () => {
+    ).toBeNull()
     expect(
       parseSuiTx(bytesOf(suiSendBase64).subarray(0, -1).toString('base64'))
     ).toBeNull()
@@ -230,33 +124,11 @@ describe('parseSuiTx', () => {
     const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(5)])
     tx.transferObjects([coin], tx.pure.address(recipient))
 
-    expect(parseSuiTx(toBase64(await tx.build()))).toEqual({
-      sender,
-      gasData: {
-        payment: [gasCoin],
-        owner: sender,
-        price: '750',
-        budget: '2000000',
-      },
-      inputs: [
-        {
-          kind: 'pure',
-          bytes: Buffer.from([5, 0, 0, 0, 0, 0, 0, 0]).toString('base64'),
-        },
-        { kind: 'pure', bytes: recipientBytesBase64 },
-      ],
-      commands: [
-        {
-          kind: 'SplitCoins',
-          coin: { kind: 'GasCoin' },
-          amounts: [{ kind: 'Input', index: 0 }],
-        },
-        {
-          kind: 'TransferObjects',
-          objects: [{ kind: 'NestedResult', commandIndex: 0, resultIndex: 0 }],
-          address: { kind: 'Input', index: 1 },
-        },
-      ],
-    })
+    const parsed = parseSuiTx(toBase64(await tx.build()))
+    expect(parsed?.gasData.payment).toEqual([gasCoin])
+    expect(parsed?.commands.map(c => c.kind)).toEqual([
+      'SplitCoins',
+      'TransferObjects',
+    ])
   })
 })

@@ -195,6 +195,12 @@ const CommandRow: FC<CommandRowProps> = ({
   }
 }
 
+const withdrawalSourceKey = {
+  Sender: 'sui_funds_withdrawal_from_sender',
+  Sponsor: 'sui_funds_withdrawal_from_sponsor',
+  SenderAllowance: 'sui_funds_withdrawal_from_allowance',
+} as const
+
 type InputRowProps = {
   input: SuiPtbInput
   index: number
@@ -234,12 +240,9 @@ const InputRow: FC<InputRowProps> = ({ input, index, hint, objectInfo }) => {
     const amount = isNativeSui
       ? formatSuiAmount(input.maxAmount)
       : t('sui_base_units', { amount: input.maxAmount })
-    const sourceText =
-      input.withdrawFrom.kind === 'Sender'
-        ? t('sui_funds_withdrawal_from_sender', { amount })
-        : input.withdrawFrom.kind === 'Sponsor'
-          ? t('sui_funds_withdrawal_from_sponsor', { amount })
-          : t('sui_funds_withdrawal_from_allowance', { amount })
+    const sourceText = t(withdrawalSourceKey[input.withdrawFrom.kind], {
+      amount,
+    })
     return (
       <VStack gap={2}>
         <Text size={13} weight={500} color="contrast">

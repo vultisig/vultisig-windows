@@ -207,33 +207,9 @@ const normalizeCommand = (command: ParsedCommand): SuiCommand => {
   }
 }
 
-const canonicalBase64Pattern = /^[A-Za-z0-9+/]*={0,2}$/
-
 // Browser Buffer shims reject plain Uint8Array in Buffer.prototype.equals.
 const bytesEqual = (a: Uint8Array, b: Uint8Array): boolean =>
   a.length === b.length && a.every((byte, index) => byte === b[index])
-
-const hasValidAllowedProposers = (
-  expiration: ParsedTransactionData['V1']['expiration']
-): boolean => {
-  if (expiration.$kind !== 'Validity') {
-    return true
-  }
-  const allowed = expiration.Validity.allowedProposers
-  if (!allowed) {
-    return true
-  }
-  const { proposers } = allowed
-  if (proposers.length === 0) {
-    return false
-  }
-  for (let i = 1; i < proposers.length; i += 1) {
-    if (proposers[i] <= proposers[i - 1]) {
-      return false
-    }
-  }
-  return true
-}
 
 /**
  * Decode a base64 Sui PTB (`TransactionData` BCS) into a typed `SuiTxData` for
@@ -246,11 +222,7 @@ export const parseSuiTx = (
   transactionBytesBase64: string
 ): SuiTxData | null => {
   const result = attempt(() => {
-    if (
-      transactionBytesBase64.length === 0 ||
-      transactionBytesBase64.length % 4 !== 0 ||
-      !canonicalBase64Pattern.test(transactionBytesBase64)
-    ) {
+    if (!transactionBytesBase64) {
       return null
     }
     const bytes = Buffer.from(transactionBytesBase64, 'base64')
@@ -263,9 +235,6 @@ export const parseSuiTx = (
       return null
     }
     const v1 = decoded.V1
-    if (!hasValidAllowedProposers(v1.expiration)) {
-      return null
-    }
     const kind = v1.kind
     if (kind.$kind !== 'ProgrammableTransaction') {
       return null
