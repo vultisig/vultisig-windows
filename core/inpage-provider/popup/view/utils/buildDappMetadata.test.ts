@@ -43,8 +43,8 @@ let publicKey: PublicKey
 
 beforeAll(async () => {
   walletCore = await initWasm()
-  const privateKey = walletCore.PrivateKey.createWithData(
-    new Uint8Array(32).fill(1)
+  const privateKey = shouldBePresent(
+    walletCore.PrivateKey.createWithData(new Uint8Array(32).fill(1))
   )
   publicKey = privateKey.getPublicKeySecp256k1(true)
   privateKey.delete()
