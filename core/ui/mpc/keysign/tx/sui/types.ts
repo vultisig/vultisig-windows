@@ -29,7 +29,7 @@ export type SuiObjectInput =
     }
 
 /** SIP-58 `CallArg::FundsWithdrawal`: a reservation against an address balance. */
-export type SuiFundsWithdrawalSource =
+type SuiFundsWithdrawalSource =
   | { kind: 'Sender' }
   | { kind: 'Sponsor' }
   | { kind: 'SenderAllowance'; funder: string; allowance: string }
