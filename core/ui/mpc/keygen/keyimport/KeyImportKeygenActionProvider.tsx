@@ -27,6 +27,7 @@ import { Schnorr } from '@vultisig/core-mpc/schnorr/schnorrKeygen'
 import { clampThenUniformScalar } from '@vultisig/core-mpc/utils/ed25519ScalarClamp'
 import { Vault, VaultKeyShares } from '@vultisig/core-mpc/vault/Vault'
 import { without } from '@vultisig/lib-utils/array/without'
+import { shouldBePresent } from '@vultisig/lib-utils/assert/shouldBePresent'
 import { getLastItemOrder } from '@vultisig/lib-utils/order/getLastItemOrder'
 import { useCallback } from 'react'
 
@@ -142,13 +143,19 @@ export const KeyImportKeygenActionProvider = ({ children }: ChildrenProp) => {
       if (isInitiatingDevice && isStationTerraRoot) {
         rootEcdsaPrivateKeyHex = keyImportInput.privateKeyHex
       } else if (isInitiatingDevice && hdWallet) {
-        const masterKey = hdWallet.getMasterKey(walletCore.Curve.secp256k1)
+        const masterKey = shouldBePresent(
+          hdWallet.getMasterKey(walletCore.Curve.secp256k1),
+          'ECDSA master key'
+        )
         rootEcdsaPrivateKeyHex = Buffer.from(masterKey.data()).toString('hex')
       }
 
       let rootEddsaPrivateKeyHex: string | undefined
       if (isInitiatingDevice && includeEddsaRoot && hdWallet) {
-        const masterKey = hdWallet.getMasterKey(walletCore.Curve.ed25519)
+        const masterKey = shouldBePresent(
+          hdWallet.getMasterKey(walletCore.Curve.ed25519),
+          'EdDSA master key'
+        )
         const masterKeyData = new Uint8Array(masterKey.data())
         const clampedKey = clampThenUniformScalar(masterKeyData)
         rootEddsaPrivateKeyHex = Buffer.from(clampedKey).toString('hex')
