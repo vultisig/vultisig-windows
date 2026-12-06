@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const queryUrlMock = vi.hoisted(() => vi.fn())
 
 vi.mock('@vultisig/lib-utils/query/queryUrl', () => ({
-  queryUrl: (url: string) => queryUrlMock(url),
+  queryUrl: (url: string, options: unknown) => queryUrlMock(url, options),
 }))
 
 vi.mock('@vultisig/lib-utils/sleep', () => ({
@@ -28,12 +28,17 @@ const walletAccount =
 // The relay's highload wallet, which sent the wallet that message.
 const otherAccount =
   '0:147CB558F69A4D95D99F76A6D600E839172EECBF4C06D1A2695F430274FA956F'
+// How toncenter describes the relay's delivery of the signed request.
+const relayedRequest = { opcode: '0x73696e74' }
+// A direct send's external message, copied into an internal message's body:
+// its first bits are the `ext_in_msg_info$10` tag.
+const externalMessageCopy = { opcode: '0x880031b4' }
 const copiesPage = (size: number) =>
   Array.from({ length: size }, () => ({
     account: otherAccount,
     trace_id: 'b3RoZXI=',
   }))
-const bodyLookup = { by: 'body_hash', hash: bodyHash, walletAddress } as const
+const bodyLookup = { hash: bodyHash, walletAddress }
 
 describe('findTonGaslessTraceId', () => {
   beforeEach(() => {
@@ -42,44 +47,62 @@ describe('findTonGaslessTraceId', () => {
 
   it('returns the trace id as hex, looked up by body hash', async () => {
     queryUrlMock.mockResolvedValue({
-      transactions: [{ account: walletAccount, trace_id: traceIdBase64 }],
+      transactions: [
+        {
+          account: walletAccount,
+          in_msg: relayedRequest,
+          trace_id: traceIdBase64,
+        },
+      ],
     })
 
     await expect(findTonGaslessTraceId(bodyLookup)).resolves.toBe(traceIdHex)
     expect(queryUrlMock.mock.calls[0][0]).toContain(`body_hash=${bodyHash}`)
   })
 
-  it('looks up by external message hash', async () => {
+  it('cuts each request short, since keysign waits on it', async () => {
     queryUrlMock.mockResolvedValue({
-      transactions: [{ account: walletAccount, trace_id: traceIdBase64 }],
+      transactions: [
+        {
+          account: walletAccount,
+          in_msg: relayedRequest,
+          trace_id: traceIdBase64,
+        },
+      ],
     })
 
-    await expect(
-      findTonGaslessTraceId({ by: 'msg_hash', hash: 'message-hash' })
-    ).resolves.toBe(traceIdHex)
-    expect(queryUrlMock.mock.calls[0][0]).toContain('msg_hash=message-hash')
+    await findTonGaslessTraceId(bodyLookup)
+
+    expect(queryUrlMock.mock.calls[0][1]).toEqual({ timeoutMs: 3000 })
   })
 
   it('retries until the indexer has the trace', async () => {
     queryUrlMock
       .mockRejectedValueOnce(new Error('network'))
-      .mockResolvedValueOnce({ transactions: [] })
       .mockResolvedValueOnce({
-        transactions: [{ account: walletAccount, trace_id: null }],
+        transactions: [
+          { account: walletAccount, in_msg: relayedRequest, trace_id: null },
+        ],
       })
       .mockResolvedValue({
-        transactions: [{ account: walletAccount, trace_id: traceIdBase64 }],
+        transactions: [
+          {
+            account: walletAccount,
+            in_msg: relayedRequest,
+            trace_id: traceIdBase64,
+          },
+        ],
       })
 
     await expect(findTonGaslessTraceId(bodyLookup)).resolves.toBe(traceIdHex)
-    expect(queryUrlMock).toHaveBeenCalledTimes(4)
+    expect(queryUrlMock).toHaveBeenCalledTimes(3)
   })
 
   it('gives up after a bounded number of attempts', async () => {
     queryUrlMock.mockResolvedValue({ transactions: [] })
 
     await expect(findTonGaslessTraceId(bodyLookup)).resolves.toBeUndefined()
-    expect(queryUrlMock).toHaveBeenCalledTimes(5)
+    expect(queryUrlMock).toHaveBeenCalledTimes(3)
   })
 })
 
@@ -90,7 +113,13 @@ describe('lookupTonGaslessTraceId', () => {
 
   it('asks once and returns the trace id as hex', async () => {
     queryUrlMock.mockResolvedValue({
-      transactions: [{ account: walletAccount, trace_id: traceIdBase64 }],
+      transactions: [
+        {
+          account: walletAccount,
+          in_msg: relayedRequest,
+          trace_id: traceIdBase64,
+        },
+      ],
     })
 
     await expect(lookupTonGaslessTraceId(bodyLookup)).resolves.toEqual({
@@ -98,6 +127,7 @@ describe('lookupTonGaslessTraceId', () => {
       traceId: traceIdHex,
     })
     expect(queryUrlMock).toHaveBeenCalledTimes(1)
+    expect(queryUrlMock.mock.calls[0][1]).toEqual({ timeoutMs: undefined })
   })
 
   it('reports no match when the indexer holds no such transaction', async () => {
@@ -110,7 +140,9 @@ describe('lookupTonGaslessTraceId', () => {
 
   it('reports a match whose trace is not built yet', async () => {
     queryUrlMock.mockResolvedValue({
-      transactions: [{ account: walletAccount, trace_id: null }],
+      transactions: [
+        { account: walletAccount, in_msg: relayedRequest, trace_id: null },
+      ],
     })
 
     await expect(lookupTonGaslessTraceId(bodyLookup)).resolves.toEqual({
@@ -128,11 +160,54 @@ describe('lookupTonGaslessTraceId', () => {
     })
   })
 
+  it('ignores a copy on the wallet that is not a relayed request', async () => {
+    queryUrlMock.mockResolvedValue({
+      transactions: [
+        {
+          account: walletAccount,
+          in_msg: externalMessageCopy,
+          trace_id: 'b3RoZXI=',
+        },
+        { account: walletAccount, in_msg: null, trace_id: 'b3RoZXI=' },
+      ],
+    })
+
+    await expect(lookupTonGaslessTraceId(bodyLookup)).resolves.toEqual({
+      status: 'notFound',
+    })
+  })
+
+  it('picks the relayed request among copies on the wallet', async () => {
+    queryUrlMock.mockResolvedValue({
+      transactions: [
+        {
+          account: walletAccount,
+          in_msg: externalMessageCopy,
+          trace_id: 'b3RoZXI=',
+        },
+        {
+          account: walletAccount,
+          in_msg: { opcode: '0x73696E74' },
+          trace_id: traceIdBase64,
+        },
+      ],
+    })
+
+    await expect(lookupTonGaslessTraceId(bodyLookup)).resolves.toEqual({
+      status: 'found',
+      traceId: traceIdHex,
+    })
+  })
+
   it("picks the wallet's own transaction among copies of its body", async () => {
     queryUrlMock.mockResolvedValue({
       transactions: [
         { account: otherAccount, trace_id: 'b3RoZXI=' },
-        { account: walletAccount, trace_id: traceIdBase64 },
+        {
+          account: walletAccount,
+          in_msg: relayedRequest,
+          trace_id: traceIdBase64,
+        },
       ],
     })
 
@@ -143,22 +218,17 @@ describe('lookupTonGaslessTraceId', () => {
     expect(queryUrlMock.mock.calls[0][0]).toContain('limit=100')
   })
 
-  it('takes the match for an external message hash on any account', async () => {
-    queryUrlMock.mockResolvedValue({
-      transactions: [{ account: otherAccount, trace_id: traceIdBase64 }],
-    })
-
-    await expect(
-      lookupTonGaslessTraceId({ by: 'msg_hash', hash: 'message-hash' })
-    ).resolves.toEqual({ status: 'found', traceId: traceIdHex })
-    expect(queryUrlMock.mock.calls[0][0]).toContain('limit=1&')
-  })
-
   it("pages past a full page of copies to the wallet's transaction", async () => {
     queryUrlMock
       .mockResolvedValueOnce({ transactions: copiesPage(100) })
       .mockResolvedValueOnce({
-        transactions: [{ account: walletAccount, trace_id: traceIdBase64 }],
+        transactions: [
+          {
+            account: walletAccount,
+            in_msg: relayedRequest,
+            trace_id: traceIdBase64,
+          },
+        ],
       })
 
     await expect(lookupTonGaslessTraceId(bodyLookup)).resolves.toEqual({

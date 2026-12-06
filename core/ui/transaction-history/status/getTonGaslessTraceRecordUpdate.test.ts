@@ -69,7 +69,6 @@ describe('getTonGaslessTraceRecordUpdate', () => {
     expect(update?.status).toBe('confirmed')
     expect(update?.data.tonTraceCheckedAt).toEqual(expect.any(String))
     expect(lookupTonGaslessTraceIdMock).toHaveBeenCalledWith({
-      by: 'body_hash',
       hash: bodyHash,
       walletAddress,
     })

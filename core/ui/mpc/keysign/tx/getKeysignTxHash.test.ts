@@ -30,25 +30,7 @@ describe('getKeysignTxHash', () => {
     findTonGaslessTraceIdMock.mockReset()
   })
 
-  it('looks up the trace from the external message the relay reported', async () => {
-    findTonGaslessTraceIdMock.mockResolvedValue('trace-id')
-
-    await expect(
-      getKeysignTxHash({
-        chain: Chain.Ton,
-        tx: tonTx('gasless-boc'),
-        broadcastTxHash: 'external-boc',
-      })
-    ).resolves.toBe('trace-id')
-    expect(findTonGaslessTraceIdMock).toHaveBeenCalledWith({
-      by: 'msg_hash',
-      hash: 'external-message-hash',
-    })
-  })
-
-  it('keeps the external message hash when the trace is not indexed', async () => {
-    findTonGaslessTraceIdMock.mockResolvedValue(undefined)
-
+  it("uses the relay's external message hash without waiting on the indexer", async () => {
     await expect(
       getKeysignTxHash({
         chain: Chain.Ton,
@@ -56,6 +38,7 @@ describe('getKeysignTxHash', () => {
         broadcastTxHash: 'external-boc',
       })
     ).resolves.toBe('external-message-hash')
+    expect(findTonGaslessTraceIdMock).not.toHaveBeenCalled()
   })
 
   it('falls back to the body when the relay reply is unreadable', async () => {
@@ -70,7 +53,6 @@ describe('getKeysignTxHash', () => {
       })
     ).resolves.toBe('trace-id')
     expect(findTonGaslessTraceIdMock).toHaveBeenCalledWith({
-      by: 'body_hash',
       hash: 'body-hash',
       walletAddress: 'wallet',
     })
@@ -88,7 +70,6 @@ describe('getKeysignTxHash', () => {
       })
     ).resolves.toBe('trace-id')
     expect(findTonGaslessTraceIdMock).toHaveBeenCalledWith({
-      by: 'body_hash',
       hash: 'body-hash',
       walletAddress: 'wallet',
     })
