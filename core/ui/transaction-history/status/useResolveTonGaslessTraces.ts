@@ -1,3 +1,5 @@
+import { attempt, withFallback } from '@vultisig/lib-utils/attempt'
+import { chainPromises } from '@vultisig/lib-utils/promise/chainPromises'
 import { sleep } from '@vultisig/lib-utils/sleep'
 import { useEffect, useRef } from 'react'
 
@@ -5,7 +7,7 @@ import { TransactionRecord } from '../core'
 import { isTonGaslessTraceCandidate } from './getTonGaslessTraceRecordUpdate'
 import { useSettleTonGaslessTrace } from './useSettleTonGaslessTrace'
 
-const maxAttempts = 4
+const maxRounds = 4
 const retryDelayMs = 15_000
 
 /**
@@ -15,8 +17,12 @@ const retryDelayMs = 15_000
  * whatever the status poller's check at confirmation could not settle, at any
  * age: a record leaves the candidates once settled, so each costs one settling
  * lookup in its lifetime. A record left unsettled, because its trace isn't
- * built yet or the indexer couldn't be reached, is asked about again a few
- * times while the page stays open, and on any later open after that.
+ * built yet or the indexer couldn't be reached, is asked about again in a few
+ * later rounds while the page stays open, and on any later open after that.
+ *
+ * Lookups run one at a time. Every TON jetton send saved before this check
+ * existed is a candidate once, so a vault with a long TON history should not
+ * open its way into a burst of parallel calls, nor retry them all at once.
  */
 export const useResolveTonGaslessTraces = (records: TransactionRecord[]) => {
   const settleTonGaslessTrace = useSettleTonGaslessTrace()
@@ -39,20 +45,33 @@ export const useResolveTonGaslessTraces = (records: TransactionRecord[]) => {
 
     if (candidates.length === 0) return
 
-    const settleWithRetries = async (record: TransactionRecord) => {
-      for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        if (attempt > 0) {
+    candidates.forEach(record => checkedIdsRef.current.add(record.id))
+
+    const settleInRounds = async () => {
+      let unsettled = candidates
+
+      for (let round = 0; round < maxRounds && unsettled.length > 0; round++) {
+        if (round > 0) {
           await sleep(retryDelayMs)
         }
 
-        if (!isMountedRef.current) return
+        // A record that fails to settle stays for the next round rather than
+        // stopping the queue for the ones after it.
+        const isUnsettled = await chainPromises(
+          unsettled.map(
+            record => async () =>
+              isMountedRef.current &&
+              withFallback(
+                attempt(() => settleTonGaslessTrace(record)),
+                true
+              )
+          )
+        )
 
-        const isUnsettled = await settleTonGaslessTrace(record)
-        if (!isUnsettled) return
+        unsettled = unsettled.filter((_, index) => isUnsettled[index])
       }
     }
 
-    candidates.forEach(record => checkedIdsRef.current.add(record.id))
-    candidates.forEach(record => void settleWithRetries(record))
+    void settleInRounds()
   }, [records, settleTonGaslessTrace])
 }

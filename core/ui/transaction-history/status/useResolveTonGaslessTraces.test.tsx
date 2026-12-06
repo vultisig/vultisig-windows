@@ -146,6 +146,75 @@ describe('useResolveTonGaslessTraces', () => {
     expect(lookupTonGaslessTraceId).toHaveBeenCalledTimes(1)
   })
 
+  it('asks about one record at a time', async () => {
+    const pendingLookups: Array<() => void> = []
+    lookupTonGaslessTraceId.mockImplementation(
+      () =>
+        new Promise(resolve => {
+          pendingLookups.push(() => resolve(found))
+        })
+    )
+
+    renderHook(() =>
+      useResolveTonGaslessTraces([
+        gaslessSend('2026-11-29T10:29:00.000Z'),
+        gaslessSend('2026-11-29T10:30:00.000Z'),
+        gaslessSend('2026-11-29T10:31:00.000Z'),
+      ])
+    )
+
+    for (const callCount of [1, 2, 3]) {
+      await waitFor(() =>
+        expect(lookupTonGaslessTraceId).toHaveBeenCalledTimes(callCount)
+      )
+      await vi.advanceTimersByTimeAsync(0)
+      expect(lookupTonGaslessTraceId).toHaveBeenCalledTimes(callCount)
+      pendingLookups[callCount - 1]()
+    }
+
+    await waitFor(() => expect(applyRecordUpdate).toHaveBeenCalledTimes(3))
+  })
+
+  it('asks again in later rounds only about records left unsettled', async () => {
+    lookupTonGaslessTraceId
+      .mockResolvedValueOnce(found)
+      .mockResolvedValue(untraced)
+
+    renderHook(() =>
+      useResolveTonGaslessTraces([
+        gaslessSend('2026-11-29T10:29:00.000Z'),
+        gaslessSend('2026-11-29T10:30:00.000Z'),
+      ])
+    )
+
+    await vi.runAllTimersAsync()
+
+    // One lookup settles the first record; the second is asked in all 4 rounds.
+    expect(lookupTonGaslessTraceId).toHaveBeenCalledTimes(5)
+    expect(applyRecordUpdate).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps going past a record that fails to settle', async () => {
+    lookupTonGaslessTraceId.mockResolvedValue(found)
+    getStoredRecord.mockRejectedValueOnce(new Error('storage'))
+
+    renderHook(() =>
+      useResolveTonGaslessTraces([
+        gaslessSend('2026-11-29T10:29:00.000Z'),
+        gaslessSend('2026-11-29T10:30:00.000Z'),
+      ])
+    )
+
+    await waitFor(() => expect(applyRecordUpdate).toHaveBeenCalledTimes(1))
+    expect(applyRecordUpdate.mock.calls[0][0].update.id).toBe(
+      'send-2026-11-29T10:30:00.000Z'
+    )
+
+    // The record that failed is settled in the next round.
+    await vi.runAllTimersAsync()
+    expect(applyRecordUpdate).toHaveBeenCalledTimes(2)
+  })
+
   it('starts one check per record per mount', async () => {
     lookupTonGaslessTraceId.mockRejectedValue(new Error('network'))
     const records = [gaslessSend('2026-11-29T10:29:00.000Z')]
