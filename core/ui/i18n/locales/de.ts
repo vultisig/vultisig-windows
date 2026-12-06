@@ -2171,6 +2171,6 @@ export const de = {
     '{{count}} Inputs werden signiert. Das dauert länger als üblich.',
   bitcoin_input_signing: 'Dieses Gerät wird die Transaktion signieren.',
   output_script: 'Bitcoin-Ausgabeskript',
-  transaction_inputs: 'Eingaben',
-  transaction_outputs: 'Ausgaben',
+  transaction_inputs: 'Bitcoin-Eingaben',
+  transaction_outputs: 'Bitcoin-Ausgaben',
 }

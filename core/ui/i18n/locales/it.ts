@@ -2156,6 +2156,6 @@ export const it = {
     'Firma di {{count}} input in corso. Richiede più tempo del solito.',
   bitcoin_input_signing: 'Questo dispositivo firmerà la transazione',
   output_script: 'Script di output Bitcoin',
-  transaction_inputs: 'Input',
-  transaction_outputs: 'Risultati',
+  transaction_inputs: 'Input Bitcoin',
+  transaction_outputs: 'output di Bitcoin',
 }

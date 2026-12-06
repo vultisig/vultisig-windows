@@ -2084,6 +2084,6 @@ export const ko = {
     '입력 {{count}}개에 서명하는 중입니다. 평소보다 시간이 더 걸립니다.',
   bitcoin_input_signing: '이 장치가 거래에 서명할 것입니다.',
   output_script: '비트코인 출력 스크립트',
-  transaction_inputs: '입력값',
-  transaction_outputs: '출력',
+  transaction_inputs: '비트코인 입력',
+  transaction_outputs: '비트코인 출력',
 }

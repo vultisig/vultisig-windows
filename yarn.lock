@@ -687,6 +687,7 @@ __metadata:
     react-i18next: "npm:^16.5.8"
     react-qr-code: "npm:^2.2.0"
     react-use: "npm:^17.6.0"
+    react-virtuoso: "npm:^4.18.7"
     storybook: "npm:10.6.3"
     stream-browserify: "npm:3.0.0"
     styled-components: "npm:6.4.4"

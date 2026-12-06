@@ -513,6 +513,7 @@ export const SendTxOverview = ({
                         <ListItem description={address} title={t('from')} />
                         <ListItem description={chain} title={t('network')} />
                       </List>
+                      <MemoSection memo={keysignPayload.memo} chain={chain} />
                       <NetworkFeeSection
                         keysignPayload={keysignPayload}
                         transactionPayload={transactionPayload}

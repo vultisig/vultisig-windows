@@ -2142,6 +2142,6 @@ export const ru = {
     'Подписывается {{count}} входа. Это занимает больше времени, чем обычно.',
   bitcoin_input_signing: 'Это устройство подпишет транзакцию.',
   output_script: 'скрипт вывода биткоинов',
-  transaction_inputs: 'Входные данные',
-  transaction_outputs: 'Выходы',
+  transaction_inputs: 'Входные данные биткоина',
+  transaction_outputs: 'Выходы биткоина',
 }

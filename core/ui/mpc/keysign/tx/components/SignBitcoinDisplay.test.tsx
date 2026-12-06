@@ -11,6 +11,7 @@ import {
 } from '@vultisig/core-mpc/types/vultisig/keysign/v1/wasm_execute_contract_payload_pb'
 import { shouldBePresent } from '@vultisig/lib-utils/assert/shouldBePresent'
 import { payments, Psbt } from 'bitcoinjs-lib'
+import { VirtuosoMockContext } from 'react-virtuoso'
 import { ThemeProvider } from 'styled-components'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -30,7 +31,11 @@ const output = (scriptPubKey: string, amount: bigint) =>
 const show = (signBitcoin: SignBitcoin) =>
   render(
     <ThemeProvider theme={darkTheme}>
-      <SignBitcoinDisplay signBitcoin={signBitcoin} />
+      <VirtuosoMockContext.Provider
+        value={{ viewportHeight: 360, itemHeight: 64 }}
+      >
+        <SignBitcoinDisplay signBitcoin={signBitcoin} />
+      </VirtuosoMockContext.Provider>
     </ThemeProvider>
   )
 
@@ -178,5 +183,35 @@ describe('Bitcoin approval output visibility', () => {
     )
     expect(screen.getByText('-0.00001 BTC')).toBeDefined()
     expect(screen.getByText('transaction_not_fully_summarized')).toBeDefined()
+  })
+
+  it('keeps all 100 outputs mounted below the virtualization threshold', () => {
+    show(
+      create(SignBitcoinSchema, {
+        outputs: Array.from({ length: 100 }, () => output(merchantScript, 1n)),
+      })
+    )
+    expect(screen.getAllByRole('button')).toHaveLength(100)
+  })
+
+  it('bounds mounted rows for large input and output lists without changing totals', async () => {
+    show(
+      create(SignBitcoinSchema, {
+        inputs: Array.from({ length: 101 }, (_, index) => ({
+          hash: 'aa'.repeat(32),
+          index,
+          amount: 2000n,
+        })),
+        outputs: Array.from({ length: 101 }, () =>
+          output(merchantScript, 1000n)
+        ),
+      })
+    )
+    const rows = await screen.findAllByRole('button')
+    expect(rows.length).toBeGreaterThan(0)
+    expect(rows.length).toBeLessThan(202)
+    expect(screen.getByText('transaction_inputs (101)')).toBeDefined()
+    expect(screen.getByText('transaction_outputs (101)')).toBeDefined()
+    expect(screen.getByText('0.00101 BTC')).toBeDefined()
   })
 })

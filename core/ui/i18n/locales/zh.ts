@@ -1972,6 +1972,6 @@ export const zh = {
   keysign_many_inputs_other: '正在签名{{count}}个输入。这比平时耗时更长。',
   bitcoin_input_signing: '此设备将对交易进行签名。',
   output_script: '比特币输出脚本',
-  transaction_inputs: '输入',
-  transaction_outputs: '输出',
+  transaction_inputs: '比特币输入',
+  transaction_outputs: '比特币输出',
 }

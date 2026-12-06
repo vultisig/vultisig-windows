@@ -10,6 +10,7 @@ import { address, networks } from 'bitcoinjs-lib'
 import { formatUnits } from 'ethers'
 import { useTranslation } from 'react-i18next'
 
+import { SignBitcoinTransactionList } from './SignBitcoinTransactionList'
 import { SignBitcoinTransactionRow } from './SignBitcoinTransactionRow'
 
 const readOutputAddress = (scriptPubKey: string): string | undefined => {
@@ -64,65 +65,73 @@ export const SignBitcoinDisplay = ({
             <Text size={14} weight={500}>
               {t('transaction_inputs')} ({signBitcoin.inputs.length})
             </Text>
-            {signBitcoin.inputs.map((input, index) => (
-              <SignBitcoinTransactionRow
-                key={index}
-                index={index}
-                label={`${input.hash}:${input.index}`}
-                amount={input.amount}
-                details={
-                  <Text family="mono" size={12}>
-                    {input.hash}:{input.index}
-                  </Text>
-                }
-              >
-                <HStack gap={8} wrap="wrap">
-                  <Text as="span" color="shy" size={10}>
-                    {input.scriptType.toUpperCase()}
-                  </Text>
-                  {input.isOurs ? (
-                    <Text as="span" color="success" size={10}>
-                      {t('bitcoin_input_signing')}
+            <SignBitcoinTransactionList
+              data={signBitcoin.inputs}
+              label={t('transaction_inputs')}
+              itemContent={(index, input) => (
+                <SignBitcoinTransactionRow
+                  key={index}
+                  index={index}
+                  label={`${input.hash}:${input.index}`}
+                  amount={input.amount}
+                  details={
+                    <Text family="mono" size={12}>
+                      {input.hash}:{input.index}
                     </Text>
-                  ) : null}
-                </HStack>
-              </SignBitcoinTransactionRow>
-            ))}
+                  }
+                >
+                  <HStack gap={8} wrap="wrap">
+                    <Text as="span" color="shy" size={10}>
+                      {input.scriptType.toUpperCase()}
+                    </Text>
+                    {input.isOurs ? (
+                      <Text as="span" color="success" size={10}>
+                        {t('bitcoin_input_signing')}
+                      </Text>
+                    ) : null}
+                  </HStack>
+                </SignBitcoinTransactionRow>
+              )}
+            />
           </VStack>
           <VStack gap={8}>
             <Text size={14} weight={500}>
               {t('transaction_outputs')} ({outputs.length})
             </Text>
-            {outputs.map((output, index) => (
-              <SignBitcoinTransactionRow
-                key={index}
-                index={index}
-                label={
-                  output.destination ?? (output.scriptPubKey || t('unknown'))
-                }
-                amount={output.amount}
-                details={
-                  <>
-                    {output.destination ? (
+            <SignBitcoinTransactionList
+              data={outputs}
+              label={t('transaction_outputs')}
+              itemContent={(index, output) => (
+                <SignBitcoinTransactionRow
+                  key={index}
+                  index={index}
+                  label={
+                    output.destination ?? (output.scriptPubKey || t('unknown'))
+                  }
+                  amount={output.amount}
+                  details={
+                    <>
+                      {output.destination ? (
+                        <VStack gap={4}>
+                          <Text color="shy" size={12}>
+                            {t('destination_address')}
+                          </Text>
+                          <Text size={12}>{output.destination}</Text>
+                        </VStack>
+                      ) : null}
                       <VStack gap={4}>
                         <Text color="shy" size={12}>
-                          {t('destination_address')}
+                          {t('output_script')}
                         </Text>
-                        <Text size={12}>{output.destination}</Text>
+                        <Text family="mono" size={12}>
+                          {output.scriptPubKey || t('unknown')}
+                        </Text>
                       </VStack>
-                    ) : null}
-                    <VStack gap={4}>
-                      <Text color="shy" size={12}>
-                        {t('output_script')}
-                      </Text>
-                      <Text family="mono" size={12}>
-                        {output.scriptPubKey || t('unknown')}
-                      </Text>
-                    </VStack>
-                  </>
-                }
-              />
-            ))}
+                    </>
+                  }
+                />
+              )}
+            />
           </VStack>
           <HStack justifyContent="space-between" alignItems="center" gap={8}>
             <Text color="shy" size={14}>
