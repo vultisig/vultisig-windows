@@ -29,6 +29,7 @@ import { getKeysignFeeAmount } from '@core/ui/mpc/keysign/fee/tronMemoFee'
 import { VerifyKeysignStart } from '@core/ui/mpc/keysign/start/VerifyKeysignStart'
 import { CosmosSignDataTransfers } from '@core/ui/mpc/keysign/tx/components/CosmosSignDataTransfers'
 import { SignAminoDisplay } from '@core/ui/mpc/keysign/tx/components/SignAminoDisplay'
+import { SignBitcoinDisplay } from '@core/ui/mpc/keysign/tx/components/SignBitcoinDisplay'
 import { SignDirectDisplay } from '@core/ui/mpc/keysign/tx/components/SignDirectDisplay'
 import { SignSolanaDisplay } from '@core/ui/mpc/keysign/tx/components/SignSolanaDisplay'
 import { SignTonDisplay } from '@core/ui/mpc/keysign/tx/components/SignTonDisplay'
@@ -506,7 +507,24 @@ export const SendTxOverview = ({
               ) : (
                 <>
                   <DappRequestHeader />
-                  {isChainOfKind(chain, 'evm') ? (
+                  {keysignPayload.signData.case === 'signBitcoin' ? (
+                    <>
+                      <List>
+                        <ListItem description={address} title={t('from')} />
+                        <ListItem description={chain} title={t('network')} />
+                      </List>
+                      <NetworkFeeSection
+                        keysignPayload={keysignPayload}
+                        transactionPayload={transactionPayload}
+                        chain={chain}
+                        feeSettings={feeSettings}
+                        setFeeSettings={setFeeSettings}
+                      />
+                      <SignBitcoinDisplay
+                        signBitcoin={keysignPayload.signData.value}
+                      />
+                    </>
+                  ) : isChainOfKind(chain, 'evm') ? (
                     <BlockaidSimulationContent
                       chain={chain}
                       blockaidSimulationQuery={
@@ -665,6 +683,12 @@ export const SendTxOverview = ({
                   )}
                 </>
               )}
+              {hasSwapPayload &&
+              keysignPayload.signData.case === 'signBitcoin' ? (
+                <SignBitcoinDisplay
+                  signBitcoin={keysignPayload.signData.value}
+                />
+              ) : null}
               {keysignPayload.signData.case === 'signAmino' && (
                 <SignAminoDisplay signAmino={keysignPayload.signData.value} />
               )}

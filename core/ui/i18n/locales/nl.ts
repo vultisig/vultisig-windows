@@ -2137,4 +2137,8 @@ export const nl = {
     '{{count}} input wordt ondertekend. Dit duurt langer dan normaal.',
   keysign_many_inputs_other:
     '{{count}} inputs worden ondertekend. Dit duurt langer dan normaal.',
+  bitcoin_input_signing: 'Dit apparaat zal de transactie ondertekenen.',
+  output_script: 'Bitcoin-uitvoerscript',
+  transaction_inputs: 'Invoer',
+  transaction_outputs: 'Uitgangen',
 }

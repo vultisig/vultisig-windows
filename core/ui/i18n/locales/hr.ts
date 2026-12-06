@@ -2131,4 +2131,8 @@ export const hr = {
     'Potpisuju se {{count}} ulaza. To traje dulje nego inače.',
   keysign_many_inputs_other:
     'Potpisuje se {{count}} ulaza. To traje dulje nego inače.',
+  bitcoin_input_signing: 'Ovaj uređaj će potpisati transakciju',
+  output_script: 'Izlazni skript za Bitcoin',
+  transaction_inputs: 'Ulazi',
+  transaction_outputs: 'Izlazi',
 }

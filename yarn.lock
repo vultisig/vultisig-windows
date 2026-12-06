@@ -664,6 +664,7 @@ __metadata:
     "@vultisig/lib-mldsa": "npm:0.9.0"
     "@vultisig/lib-utils": "npm:0.10.7"
     "@vultisig/sdk": "npm:11.1.0"
+    bitcoinjs-lib: "npm:^7.0.2"
     bs58: "npm:^6.0.0"
     cosmjs-types: "npm:^0.11.0"
     crypto-browserify: "npm:3.12.1"
