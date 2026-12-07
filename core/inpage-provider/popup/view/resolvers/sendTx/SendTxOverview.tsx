@@ -35,6 +35,7 @@ import { SignTonDisplay } from '@core/ui/mpc/keysign/tx/components/SignTonDispla
 import { getCosmosSignDataNativeAmount } from '@core/ui/mpc/keysign/tx/cosmos/getCosmosSignDataNativeAmount'
 import { getCosmosSignDataReview } from '@core/ui/mpc/keysign/tx/cosmos/getCosmosSignDataReview'
 import { SignRippleDisplay } from '@core/ui/mpc/keysign/tx/ripple/SignRippleDisplay'
+import { useSolanaReview } from '@core/ui/mpc/keysign/tx/solana/useSolanaReview'
 import { parseSuiTx } from '@core/ui/mpc/keysign/tx/sui/parser'
 import { SignSuiDisplay } from '@core/ui/mpc/keysign/tx/sui/SignSuiDisplay'
 import { useCore } from '@core/ui/state/core'
@@ -220,6 +221,7 @@ export const SendTxOverview = ({
   })
 
   const memo = keysignPayloadQuery.data?.memo
+  const solanaReview = useSolanaReview(keysignPayloadQuery.data?.signData)
   const isEvm = isChainOfKind(chain, 'evm')
 
   // Gate keysign before it starts: the node rejects a tx whose
@@ -336,7 +338,7 @@ export const SendTxOverview = ({
     <VerifyKeysignStart
       keysignPayloadQuery={keysignPayloadQuery}
       extraPendingMessage={extraPendingMessage}
-      disabledMessage={insufficientFundsMessage}
+      disabledMessage={insufficientFundsMessage ?? solanaReview.disabledMessage}
       footer={
         isSendTxOverviewError ? (
           <Button onClick={goBack}>{t('back')}</Button>
@@ -548,9 +550,6 @@ export const SendTxOverview = ({
                         }}
                         getCoin={getCoin}
                       />
-                      <SignSolanaDisplay
-                        signSolana={keysignPayload.signData.value}
-                      />
                     </>
                   ) : chain === Chain.Ton &&
                     keysignPayload.signData.case === 'signTon' ? (
@@ -665,6 +664,9 @@ export const SendTxOverview = ({
                   )}
                 </>
               )}
+              {keysignPayload.signData.case === 'signSolana' ? (
+                <SignSolanaDisplay value={solanaReview} />
+              ) : null}
               {keysignPayload.signData.case === 'signAmino' && (
                 <SignAminoDisplay signAmino={keysignPayload.signData.value} />
               )}

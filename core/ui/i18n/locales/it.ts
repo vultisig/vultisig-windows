@@ -1004,8 +1004,6 @@ export const it = {
   transaction_successful: 'Transazione <g> riuscita </g>',
   raw_transaction_data: 'Dati di transazione grezzi',
   transaction_history: 'Cronologia delle transazioni',
-  transaction_instructions_summary:
-    'Riepilogo delle istruzioni per la transazione',
   instruction: 'Istruzioni',
   program_id: 'ID programma',
   accounts: 'Account',
@@ -2154,4 +2152,46 @@ export const it = {
     'Firma di {{count}} input in corso. Richiede più tempo del solito.',
   keysign_many_inputs_other:
     'Firma di {{count}} input in corso. Richiede più tempo del solito.',
+  solana_review_transactions: 'Dettagli della transazione Solana',
+  solana_review_instructions_one: 'Istruzione {{count}}',
+  solana_review_instructions_other: 'Istruzioni {{count}}',
+  solana_review_sol_transfer: 'trasferimento SOL',
+  solana_review_token_transfer: 'Trasferimento token',
+  solana_review_token_approval: 'Approvazione della spesa dei token',
+  solana_review_token_burn: 'Brucia i token',
+  solana_review_token_close: "Chiudi l'account token",
+  solana_review_authority_change: "Modifica l'autorità del token crittografico",
+  solana_review_account_creation: 'Finanzia un nuovo conto',
+  solana_review_fee_settings: 'Impostazioni tariffarie di rete',
+  solana_review_unknown_action: 'Istruzione non riconosciuta',
+  solana_review_unknown_description:
+    "Alcune azioni o dettagli relativi ai token crittografici non possono essere decodificati completamente. Esamina gli account delle istruzioni e i dati grezzi. La tua firma autorizza ogni istruzione, incluse le azioni all'interno delle chiamate di programma che non sono elencate qui come trasferimenti.",
+  solana_review_acknowledge:
+    "Comprendo che alcune azioni non possono essere decodificate completamente e che la firma autorizza l'intera transazione.",
+  solana_review_unavailable:
+    'Questa transazione Solana non può essere esaminata in modo sicuro. La firma è disabilitata.',
+  solana_review_loading:
+    'Caricamento delle tabelle di ricerca degli indirizzi di Solana in corso...',
+  solana_review_lookup_description:
+    'Gli indirizzi caricati dalle tabelle di ricerca devono essere risolti prima della firma. La firma rimane disabilitata se le tabelle non possono essere lette.',
+  solana_review_mint: 'Indirizzo della zecca dei token',
+  solana_review_authority: 'Autorità firmataria',
+  solana_review_delegate: 'Spendaccio approvato',
+  solana_review_new_authority: 'Nuova autorità',
+  solana_review_token_source: 'Conto di token crittografici di origine',
+  solana_review_token_destination:
+    'Conto di destinazione dei token crittografici',
+  solana_review_owner: 'programma per titolari di account',
+  solana_review_compute_units: 'limite unità di calcolo',
+  solana_review_compute_price: 'Prezzo per unità di calcolo (micro-lampad)',
+  solana_review_tokens: 'token',
+  solana_review_base_units: 'unità base token',
+  solana_review_token_fee:
+    "Commissione per il trasferimento dei token (inclusa nell'importo)",
+  solana_review_close_amount:
+    "Saldo residuo del conto, determinato al momento dell'esecuzione",
+  solana_review_token_account_creation:
+    'Crea un account di token crittografici associato',
+  solana_review_rent_amount:
+    'Deposito cauzionale SOL, determinato al momento della stipula',
 }

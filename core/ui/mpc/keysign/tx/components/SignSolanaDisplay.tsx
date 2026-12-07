@@ -1,232 +1,106 @@
-import { toSizeUnit } from '@lib/ui/css/toSizeUnit'
+import { borderRadiusPx } from '@lib/ui/css/borderRadius'
+import { Checkbox } from '@lib/ui/inputs/checkbox/Checkbox'
+import { Collapse } from '@lib/ui/layout/Collapse'
 import { VStack } from '@lib/ui/layout/Stack'
-import { Panel } from '@lib/ui/panel/Panel'
+import { WarningBlock } from '@lib/ui/status/WarningBlock'
 import { Text } from '@lib/ui/text'
-import { getColor } from '@lib/ui/theme/getters'
-import { ThemeColor } from '@lib/ui/theme/ThemeColors'
-import {
-  ASSOCIATED_TOKEN_PROGRAM_ID,
-  TOKEN_PROGRAM_ID,
-  TokenInstruction,
-} from '@solana/spl-token'
-import {
-  SystemProgram,
-  Transaction,
-  VersionedTransaction,
-} from '@solana/web3.js'
-import { SignSolana } from '@vultisig/core-mpc/types/vultisig/keysign/v1/wasm_execute_contract_payload_pb'
 import { useTranslation } from 'react-i18next'
-import styled, { CSSProperties } from 'styled-components'
 
-type Styles = {
-  color: ThemeColor
-  fontSize: NonNullable<CSSProperties['fontSize']>
-}
+import { SolanaInstructionCard } from '../solana/SolanaInstructionCard'
+import { SolanaInstructionDetails } from '../solana/SolanaInstructionDetails'
+import { SolanaReviewList } from '../solana/SolanaReviewList'
+import { useSolanaReview } from '../solana/useSolanaReview'
 
-const StyledTitle = styled.span<Styles>`
-  color: ${({ color }) => getColor(color)};
-  font-size: ${({ fontSize }) => toSizeUnit(fontSize)};
-  font-weight: 500;
-  line-height: 20px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`
-
-type InstructionSummary = {
-  transactionIndex: number
-  index: number
-  programId: string
-  instructionType: string | null
-  accountsCount: number
-  dataLength: number
-}
-
-type ParseSolanaTransactionInstructionsInput = {
-  rawMessageBase64: string
-  transactionIndex: number
-}
-
-const systemProgramId = SystemProgram.programId.toBase58()
-const tokenProgramIdStr = TOKEN_PROGRAM_ID.toBase58()
-const associatedTokenProgramIdStr = ASSOCIATED_TOKEN_PROGRAM_ID.toBase58()
-
-const getInstructionType = (
-  programId: string,
-  instructionData: Uint8Array
-): string | null => {
-  if (programId === systemProgramId) {
-    if (instructionData.length === 0) return null
-    const discriminator = instructionData[0]
-    switch (discriminator) {
-      case 0:
-        return 'Create Account'
-      case 2:
-        return 'Transfer (SOL)'
-      case 3:
-        return 'Assign'
-      case 4:
-        return 'Create Account With Seed'
-      case 9:
-        return 'Transfer With Seed'
-      default:
-        return `System (${discriminator})`
-    }
-  }
-
-  if (programId === tokenProgramIdStr) {
-    if (instructionData.length === 0) return null
-    const discriminator = instructionData[0]
-    const instructionName = TokenInstruction[discriminator]
-    if (instructionName) {
-      return instructionName
-        .replace(/([A-Z])/g, ' $1')
-        .trim()
-        .replace(/^./, str => str.toUpperCase())
-    }
-    return `Token (${discriminator})`
-  }
-
-  if (programId === associatedTokenProgramIdStr) {
-    return 'Create Associated Token Account'
-  }
-
-  return null
-}
-
-const parseSolanaTransactionInstructions = ({
-  rawMessageBase64,
-  transactionIndex,
-}: ParseSolanaTransactionInstructionsInput): InstructionSummary[] => {
-  try {
-    const buffer = Buffer.from(rawMessageBase64, 'base64')
-    const txInputDataArray = Object.values(buffer)
-    const txInputDataBuffer = new Uint8Array(txInputDataArray as any)
-
-    try {
-      const versionedTx = VersionedTransaction.deserialize(txInputDataBuffer)
-      const message = versionedTx.message
-
-      return message.compiledInstructions.map((ix, index) => {
-        const programIdIndex = ix.programIdIndex
-        const programId =
-          message.staticAccountKeys[programIdIndex]?.toBase58() ||
-          `Account[${programIdIndex}]`
-
-        const instructionData = new Uint8Array(ix.data)
-        const instructionType = getInstructionType(programId, instructionData)
-
-        return {
-          transactionIndex,
-          index: index + 1,
-          programId,
-          instructionType,
-          accountsCount: ix.accountKeyIndexes.length,
-          dataLength: ix.data.length,
-        }
-      })
-    } catch {
-      const legacyTx = Transaction.from(txInputDataBuffer)
-
-      return legacyTx.instructions.map((ix, index) => {
-        const instructionData = new Uint8Array(ix.data)
-        const instructionType = getInstructionType(
-          ix.programId.toBase58(),
-          instructionData
-        )
-
-        return {
-          transactionIndex,
-          index: index + 1,
-          programId: ix.programId.toBase58(),
-          instructionType,
-          accountsCount: ix.keys.length,
-          dataLength: ix.data.length,
-        }
-      })
-    }
-  } catch {
-    return []
-  }
-}
-
+/** Always accompanies any simulated or quoted summary, including swaps. */
 export const SignSolanaDisplay = ({
-  signSolana,
+  value,
 }: {
-  signSolana: SignSolana
+  value: ReturnType<typeof useSolanaReview>
 }) => {
   const { t } = useTranslation()
-  const instructionsSummary = signSolana.rawTransactions.flatMap((tx, index) =>
-    parseSolanaTransactionInstructions({
-      rawMessageBase64: tx,
-      transactionIndex: index + 1,
-    })
-  )
-  const transactionCount = signSolana.rawTransactions.length
-  const rawTransactionData =
-    transactionCount <= 1
-      ? signSolana.rawTransactions.join('\n')
-      : signSolana.rawTransactions
-          .map((transaction, index) => `#${index + 1}\n${transaction}`)
-          .join('\n\n')
-
+  const { review, accepted, onAccept } = value
   return (
     <VStack gap={16}>
-      {instructionsSummary.length > 0 && (
-        <Panel>
-          <VStack gap={12}>
-            <StyledTitle color={'text'} fontSize={14}>
-              {t('transaction_instructions_summary')}
-            </StyledTitle>
-            <VStack gap={8}>
-              {instructionsSummary.map(ix => (
-                <VStack key={`${ix.transactionIndex}-${ix.index}`} gap={4}>
-                  <Text size={13} weight={500} color="contrast">
-                    {t('instruction')} {ix.transactionIndex}.{ix.index}
-                    {ix.instructionType && `: ${ix.instructionType}`}
-                  </Text>
-                  <Text size={12} color="shy">
-                    {t('program_id')}: {ix.programId}
-                  </Text>
-                  <Text size={12} color="shy">
-                    {t('accounts')}: {ix.accountsCount} | {t('data_length')}:{' '}
-                    {ix.dataLength} {t('bytes')}
-                  </Text>
-                </VStack>
-              ))}
-            </VStack>
-          </VStack>
-        </Panel>
-      )}
-      <Panel>
-        <VStack gap={12} scrollable={true}>
-          <StyledTitle color={'text'} fontSize={14}>
-            {t('raw_transaction_data')} ({transactionCount})
-          </StyledTitle>
-          <Text color="info" family="mono" size={14} weight={500}>
-            <pre
-              style={{
-                width: '100%',
-                whiteSpace: 'pre-wrap',
-                wordBreak: 'break-all',
-                overflowWrap: 'break-word',
-                margin: 0,
-              }}
-            >
-              <code
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  wordBreak: 'break-all',
-                  overflowWrap: 'break-word',
-                }}
+      <Text size={14} weight={500}>
+        {t('solana_review_transactions')} ({review.transactions.length})
+      </Text>
+      {review.invalid ? (
+        <WarningBlock>{t('solana_review_unavailable')}</WarningBlock>
+      ) : null}
+      {review.missingTables.length ? (
+        <WarningBlock>{t('solana_review_lookup_description')}</WarningBlock>
+      ) : null}
+      {review.incomplete ? (
+        <WarningBlock>{t('solana_review_unknown_description')}</WarningBlock>
+      ) : null}
+      <SolanaReviewList
+        data={review.transactions}
+        renderItem={transaction => (
+          <VStack
+            bgColor="foregroundExtra"
+            gap={16}
+            padding={16}
+            radius={borderRadiusPx.lg}
+          >
+            <Text size={14} weight={500}>
+              {t('transaction')} #{transaction.index + 1} ·{' '}
+              {t('solana_review_instructions', {
+                count: transaction.instructions.length,
+              })}
+            </Text>
+            {transaction.invalid ? (
+              <WarningBlock>{t('solana_review_unavailable')}</WarningBlock>
+            ) : null}
+            <SolanaReviewList
+              data={transaction.instructions}
+              renderItem={instruction => (
+                <SolanaInstructionCard
+                  value={instruction}
+                  transactionIndex={transaction.index}
+                />
+              )}
+            />
+            <Collapse title={t('transaction_details')}>
+              <SolanaReviewList
+                data={transaction.instructions}
+                renderItem={instruction => (
+                  <SolanaInstructionDetails
+                    value={instruction}
+                    transactionIndex={transaction.index}
+                  />
+                )}
+              />
+              <Text size={14} weight={500}>
+                {t('raw_transaction_data')}
+              </Text>
+              <VStack
+                bgColor="background"
+                padding={16}
+                radius={borderRadiusPx.md}
               >
-                {rawTransactionData}
-              </code>
-            </pre>
-          </Text>
-        </VStack>
-      </Panel>
+                <Text
+                  as="div"
+                  family="mono"
+                  color="primary"
+                  size={12}
+                  style={{ overflowWrap: 'anywhere' }}
+                >
+                  {transaction.raw || t('unknown')}
+                </Text>
+              </VStack>
+            </Collapse>
+          </VStack>
+        )}
+      />
+      {review.incomplete &&
+      !review.invalid &&
+      review.missingTables.length === 0 ? (
+        <Checkbox
+          value={accepted}
+          onChange={onAccept}
+          label={t('solana_review_acknowledge')}
+        />
+      ) : null}
     </VStack>
   )
 }

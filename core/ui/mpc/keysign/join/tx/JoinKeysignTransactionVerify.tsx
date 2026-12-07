@@ -17,6 +17,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 
+import { SignSolanaDisplay } from '../../tx/components/SignSolanaDisplay'
+import { useSolanaReview } from '../../tx/solana/useSolanaReview'
 import { getSwapPayloadRefusalMessage } from '../../tx/swap/getSwapPayloadRefusalMessage'
 import { JoinKeysignButton } from './JoinKeysignButton'
 import { JoinKeysignLimitOrderCancelVerify } from './JoinKeysignLimitOrderCancelVerify'
@@ -50,6 +52,7 @@ export const JoinKeysignTransactionVerify = ({
   onFinish,
 }: ValueProp<KeysignPayload> & OnFinishProp) => {
   const { t } = useTranslation()
+  const solanaReview = useSolanaReview(value.signData)
 
   // Ahead of every other reading: a Kamino transaction carries no memo and no
   // swap payload, so it would otherwise fall through to the generic transfer
@@ -109,6 +112,7 @@ export const JoinKeysignTransactionVerify = ({
     // Whichever view renders it, a swap payload the signer would refuse is not joinable.
     const swapPayloadRefusalMessage = getSwapPayloadRefusalMessage(value)
     if (swapPayloadRefusalMessage) return swapPayloadRefusalMessage
+    if (solanaReview.disabledMessage) return solanaReview.disabledMessage
 
     if (termsAccepted.some(term => !term)) return t('terms_required')
   })()
@@ -118,6 +122,9 @@ export const JoinKeysignTransactionVerify = ({
       <PageContent gap={12} scrollable>
         <DappRequestBanner value={value.dappMetadata} />
         {content}
+        {value.signData.case === 'signSolana' ? (
+          <SignSolanaDisplay value={solanaReview} />
+        ) : null}
         {terms.length > 0 && (
           <VStack>
             {terms.map((term, index) => (

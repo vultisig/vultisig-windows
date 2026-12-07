@@ -39,6 +39,9 @@ const run = async (sol: bigint, receipt: bigint) => {
       ],
     },
   })
+  return querySimulation()
+}
+const querySimulation = async () => {
   const query = getBlockaidSimulationQueryWithParsing({
     chain: Chain.Solana,
     data: { account_address: wsol, transactions: ['synthetic'] },
@@ -54,6 +57,24 @@ const run = async (sol: bigint, receipt: bigint) => {
 }
 
 describe('shared approval and success Solana simulation query', () => {
+  it.each([
+    'null',
+    '{}',
+    '{"account_summary":null}',
+    '{"account_summary":{}}',
+    '{"account_summary":{"account_assets_diff":null}}',
+  ])('reports an incomplete simulation as unavailable: %s', async response => {
+    vi.mocked(getTxBlockaidSimulation).mockResolvedValue(JSON.parse(response))
+    await expect(querySimulation()).rejects.toThrow('Invalid simulation data')
+  })
+
+  it('distinguishes a valid empty summary from an unavailable simulation', async () => {
+    vi.mocked(getTxBlockaidSimulation).mockResolvedValue({
+      account_summary: { account_assets_diff: [] },
+    })
+    await expect(querySimulation()).resolves.toBeNull()
+  })
+
   it.each([
     [1000000000n, 1000000n],
     [-1000000000n, -1000000n],

@@ -1011,8 +1011,6 @@ export const de = {
   transaction_successful: 'Transaktion <g> erfolgreich </g>',
   raw_transaction_data: 'Rohdaten der Transaktion',
   transaction_history: 'Transaktionsverlauf',
-  transaction_instructions_summary:
-    'Zusammenfassung der Transaktionsanweisungen',
   instruction: 'Anweisung',
   program_id: 'Programm-ID',
   accounts: 'Konten',
@@ -2169,4 +2167,43 @@ export const de = {
     '{{count}} Input wird signiert. Das dauert länger als üblich.',
   keysign_many_inputs_other:
     '{{count}} Inputs werden signiert. Das dauert länger als üblich.',
+  solana_review_transactions: 'Solana-Transaktionsdetails',
+  solana_review_instructions_one: '{{count}} -Anweisung',
+  solana_review_instructions_other: '{{count}} Anweisungen',
+  solana_review_sol_transfer: 'SOL-Übertragung',
+  solana_review_token_transfer: 'Token-Übertragung',
+  solana_review_token_approval: 'Genehmigung von Token-Ausgaben',
+  solana_review_token_burn: 'Spielmarken verbrennen',
+  solana_review_token_close: 'Token-Konto schließen',
+  solana_review_authority_change: 'Änderung der Krypto-Token-Autorität',
+  solana_review_account_creation: 'Ein neues Konto aufladen',
+  solana_review_fee_settings: 'Netzwerkgebühreneinstellungen',
+  solana_review_unknown_action: 'Nicht anerkannte Anweisungen',
+  solana_review_unknown_description:
+    'Einige Aktionen oder Details zu Kryptotoken können nicht vollständig entschlüsselt werden. Überprüfen Sie die Anweisungskonten und Rohdaten. Ihre Signatur autorisiert jede Anweisung, einschließlich Aktionen innerhalb von Programmaufrufen, die hier nicht als Überweisungen aufgeführt sind.',
+  solana_review_acknowledge:
+    'Mir ist bewusst, dass manche Aktionen nicht vollständig entschlüsselt werden können und dass die Unterzeichnung die gesamte Transaktion autorisiert.',
+  solana_review_unavailable:
+    'Diese Solana-Transaktion kann nicht sicher überprüft werden. Die Signierung ist deaktiviert.',
+  solana_review_loading: 'Solana-Adresstabellen werden geladen...',
+  solana_review_lookup_description:
+    'Aus Nachschlagetabellen geladene Adressen müssen vor der Signierung aufgelöst werden. Die Signierung bleibt deaktiviert, solange die Tabellen nicht gelesen werden können.',
+  solana_review_mint: 'Token-Prägeadresse',
+  solana_review_authority: 'Zeichnungsberechtigung',
+  solana_review_delegate: 'Genehmigter Ausgeber',
+  solana_review_new_authority: 'Neue Autorität',
+  solana_review_token_source: 'Quelle: Krypto-Token-Konto',
+  solana_review_token_destination: 'Ziel-Krypto-Token-Konto',
+  solana_review_owner: 'Programm für Kontoinhaber',
+  solana_review_compute_units: 'Einheitenlimit berechnen',
+  solana_review_compute_price: 'Preis pro Recheneinheit (Mikro-Lamports)',
+  solana_review_tokens: 'Token',
+  solana_review_base_units: 'Token-Basiseinheiten',
+  solana_review_token_fee: 'Token-Übertragungsgebühr (im Betrag enthalten)',
+  solana_review_close_amount:
+    'Restguthaben des Kontos, ermittelt bei Ausführung',
+  solana_review_token_account_creation:
+    'Erstellen Sie ein zugehöriges Krypto-Token-Konto.',
+  solana_review_rent_amount:
+    'SOL-Mietkaution, deren Höhe bei Unterzeichnung festgelegt wird',
 }

@@ -114,6 +114,44 @@ export const en = {
   broadcast_error_description:
     'Your devices signed the transaction, but the network rejected it. Review the on-chain reason below, then sign again to retry.',
   solana_blockhash_expired: 'Transaction expired before it was confirmed',
+  solana_review_transactions: 'Solana transaction details',
+  solana_review_instructions_one: '{{count}} instruction',
+  solana_review_instructions_other: '{{count}} instructions',
+  solana_review_sol_transfer: 'SOL transfer',
+  solana_review_token_transfer: 'Token transfer',
+  solana_review_token_approval: 'Token spending approval',
+  solana_review_token_burn: 'Burn tokens',
+  solana_review_token_close: 'Close token account',
+  solana_review_authority_change: 'Change crypto token authority',
+  solana_review_account_creation: 'Fund a new account',
+  solana_review_token_account_creation:
+    'Create associated crypto token account',
+  solana_review_rent_amount: 'SOL rent deposit, determined when executed',
+  solana_review_fee_settings: 'Network fee settings',
+  solana_review_unknown_action: 'Unrecognized instruction',
+  solana_review_unknown_description:
+    'Some actions or crypto token details cannot be fully decoded. Review the instruction accounts and raw data. Your signature authorizes every instruction, including actions inside program calls that are not listed as transfers here.',
+  solana_review_acknowledge:
+    'I understand that some actions cannot be fully decoded and that signing authorizes the entire transaction.',
+  solana_review_unavailable:
+    'This Solana transaction cannot be reviewed safely. Signing is disabled.',
+  solana_review_loading: 'Loading Solana address lookup tables...',
+  solana_review_lookup_description:
+    'Addresses loaded from lookup tables must be resolved before signing. Signing stays disabled if the tables cannot be read.',
+  solana_review_mint: 'Token mint address',
+  solana_review_authority: 'Signing authority',
+  solana_review_delegate: 'Approved spender',
+  solana_review_new_authority: 'New authority',
+  solana_review_token_source: 'Source crypto token account',
+  solana_review_token_destination: 'Destination crypto token account',
+  solana_review_owner: 'Account owner program',
+  solana_review_compute_units: 'Compute unit limit',
+  solana_review_compute_price: 'Price per compute unit (micro-lamports)',
+  solana_review_tokens: 'tokens',
+  solana_review_base_units: 'token base units',
+  solana_review_token_fee: 'Token transfer fee (included in amount)',
+  solana_review_close_amount:
+    'Remaining account balance, determined when executed',
   solana_blockhash_expired_description:
     'Your devices signed the transaction, but the Solana network did not confirm it before its blockhash expired, so it never went through. Sign it again to send it with a fresh blockhash.',
   broadcast_refused: 'Broadcast not confirmed',
@@ -1480,7 +1518,6 @@ export const en = {
   transaction_successful: 'Transaction <g>successful</g>',
   raw_transaction_data: 'Raw Transaction Data',
   transaction_history: 'Transaction History',
-  transaction_instructions_summary: 'Transaction Instructions Summary',
   instruction: 'Instruction',
   program_id: 'Program ID',
   accounts: 'Accounts',

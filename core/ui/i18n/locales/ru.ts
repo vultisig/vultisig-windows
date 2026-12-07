@@ -998,7 +998,6 @@ export const ru = {
   transaction_successful: 'Транзакция <g>успешно выполнена</g>',
   raw_transaction_data: 'Сырые данные транзакции',
   transaction_history: 'История транзакций',
-  transaction_instructions_summary: 'Сводка инструкций транзакции',
   instruction: 'Инструкция',
   program_id: 'ID программы',
   accounts: 'Аккаунты',
@@ -2140,4 +2139,46 @@ export const ru = {
     'Подписывается {{count}} входов. Это занимает больше времени, чем обычно.',
   keysign_many_inputs_other:
     'Подписывается {{count}} входа. Это занимает больше времени, чем обычно.',
+  solana_review_transactions: 'Детали сделки в Солане',
+  solana_review_instructions_one: 'инструкция {{count}}',
+  solana_review_instructions_other: 'Инструкции {{count}}',
+  solana_review_sol_transfer: 'трансфер SOL',
+  solana_review_token_transfer: 'Перевод токенов',
+  solana_review_token_approval: 'Одобрение расходования токенов',
+  solana_review_token_burn: 'Сжечь токены',
+  solana_review_token_close: 'Закрыть токен-счет',
+  solana_review_authority_change:
+    'Изменить полномочия по управлению криптотокенами',
+  solana_review_account_creation: 'Пополнить новый счет',
+  solana_review_fee_settings: 'настройки сетевой комиссии',
+  solana_review_unknown_action: 'Непризнанное обучение',
+  solana_review_unknown_description:
+    'Некоторые действия или детали криптотокена не могут быть полностью расшифрованы. Проверьте учетные записи инструкций и исходные данные. Ваша подпись подтверждает каждую инструкцию, включая действия внутри вызовов программ, которые не указаны здесь как переводы.',
+  solana_review_acknowledge:
+    'Я понимаю, что некоторые действия невозможно полностью расшифровать, и что подписание авторизует всю транзакцию.',
+  solana_review_unavailable:
+    'Данная транзакция в Solana не может быть безопасно проверена. Подписание отключено.',
+  solana_review_loading: 'Загрузка таблиц поиска адресов Solana...',
+  solana_review_lookup_description:
+    'Адреса, загруженные из таблиц поиска, должны быть разрешены перед подписанием. Подписание остается отключенным, если таблицы не могут быть прочитаны.',
+  solana_review_mint: 'Адрес чеканки токенов',
+  solana_review_authority: 'Право подписи',
+  solana_review_delegate: 'Одобренный потребитель',
+  solana_review_new_authority: 'Новая власть',
+  solana_review_token_source: 'Исходный криптотокеновый аккаунт',
+  solana_review_token_destination: 'Целевой криптотокеновый счет',
+  solana_review_owner: 'Программа владельца аккаунта',
+  solana_review_compute_units:
+    'Ограничение на количество вычислительных единиц',
+  solana_review_compute_price:
+    'Цена за вычислительную единицу (микро-лампорты)',
+  solana_review_tokens: 'токены',
+  solana_review_base_units: 'базовые единицы токенов',
+  solana_review_token_fee: 'Комиссия за перевод токенов (включена в сумму)',
+  solana_review_close_amount:
+    'Остаток на счете, определяемый при выполнении операции.',
+  solana_review_token_account_creation:
+    'Создать связанный аккаунт криптотокена',
+  solana_review_rent_amount:
+    'Размер арендного депозита SOL определяется при заключении договора.',
 }

@@ -992,7 +992,6 @@ export const nl = {
   transaction_successful: 'Transactie <g> succesvol </g>',
   raw_transaction_data: 'Ruwe transactiedata',
   transaction_history: 'Transactiegeschiedenis',
-  transaction_instructions_summary: 'Samenvatting van transactie-instructies',
   instruction: 'Instructie',
   program_id: 'Programma-ID',
   accounts: 'Accounts',
@@ -2137,4 +2136,43 @@ export const nl = {
     '{{count}} input wordt ondertekend. Dit duurt langer dan normaal.',
   keysign_many_inputs_other:
     '{{count}} inputs worden ondertekend. Dit duurt langer dan normaal.',
+  solana_review_transactions: 'Details van de Solana-transactie',
+  solana_review_instructions_one: '{{count}} instructie',
+  solana_review_instructions_other: '{{count}} instructies',
+  solana_review_sol_transfer: 'SOL-overdracht',
+  solana_review_token_transfer: 'Tokenoverdracht',
+  solana_review_token_approval: 'Goedkeuring voor het besteden van tokens',
+  solana_review_token_burn: 'Verbrand tokens',
+  solana_review_token_close: 'Tokenaccount sluiten',
+  solana_review_authority_change: 'Wijzig de autoriteit van het cryptotoken',
+  solana_review_account_creation: 'Een nieuwe rekening financieren',
+  solana_review_fee_settings: 'Instellingen voor netwerkkosten',
+  solana_review_unknown_action: 'Niet-herkende instructie',
+  solana_review_unknown_description:
+    'Sommige acties of details van cryptotokens kunnen niet volledig worden gedecodeerd. Bekijk de instructiegegevens en de ruwe data. Uw handtekening autoriseert elke instructie, inclusief acties binnen programma-aanroepen die hier niet als overdrachten worden vermeld.',
+  solana_review_acknowledge:
+    'Ik begrijp dat sommige acties niet volledig te ontcijferen zijn en dat ondertekening de gehele transactie autoriseert.',
+  solana_review_unavailable:
+    'Deze Solana-transactie kan niet veilig worden beoordeeld. Ondertekenen is uitgeschakeld.',
+  solana_review_loading: 'Adresopzoektabellen van Solana laden...',
+  solana_review_lookup_description:
+    'Adressen die uit opzoektabellen worden geladen, moeten worden opgelost voordat er kan worden ondertekend. Ondertekenen blijft uitgeschakeld als de tabellen niet kunnen worden gelezen.',
+  solana_review_mint: 'Token mint adres',
+  solana_review_authority: 'Ondertekeningsbevoegdheid',
+  solana_review_delegate: 'Goedgekeurde uitgaven',
+  solana_review_new_authority: 'Nieuwe autoriteit',
+  solana_review_token_source: 'Bron crypto token account',
+  solana_review_token_destination: 'Bestemmingscrypto-tokenaccount',
+  solana_review_owner: 'Programma voor rekeninghouders',
+  solana_review_compute_units: 'Bereken de eenheidslimiet',
+  solana_review_compute_price: 'Prijs per rekeneenheid (micro-lamports)',
+  solana_review_tokens: 'tokens',
+  solana_review_base_units: 'token basis eenheden',
+  solana_review_token_fee: 'Tokenoverdrachtskosten (inbegrepen in het bedrag)',
+  solana_review_close_amount:
+    'Resterend rekeningsaldo, vastgesteld op het moment van uitvoering',
+  solana_review_token_account_creation:
+    'Maak een gekoppeld crypto-tokenaccount aan.',
+  solana_review_rent_amount:
+    'SOL-huurwaarborg, vastgesteld op het moment van ondertekening.',
 }
