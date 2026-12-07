@@ -62,7 +62,7 @@ describe('parseSuiTx', () => {
     expect(parseSuiTx(raw)).toEqual(expectedSend(type, amount))
   })
 
-  it('decodes Sponsor and SenderAllowance withdrawals and rejects unknown variants', () => {
+  it('decodes Sponsor and SenderAllowance withdrawals and rejects unsupported FrozenAddress variant', () => {
     const sponsor = bytesOf(suiSendBase64)
     sponsor[withdrawFromOffset] = 1
     expect(parseSuiTx(sponsor.toString('base64'))?.inputs[0]).toEqual({
@@ -89,9 +89,10 @@ describe('parseSuiTx', () => {
       withdrawFrom: { kind: 'SenderAllowance', funder, allowance },
     })
 
-    const unknown = bytesOf(suiSendBase64)
-    unknown[withdrawFromOffset] = 3
-    expect(parseSuiTx(unknown.toString('base64'))).toBeNull()
+    // Tag 3 is WithdrawFrom::FrozenAddress in sui-types mainnet-v1.85.2 (known, unsupported here).
+    const frozenAddress = bytesOf(suiSendBase64)
+    frozenAddress[withdrawFromOffset] = 3
+    expect(parseSuiTx(frozenAddress.toString('base64'))).toBeNull()
   })
 
   it('rejects non-canonical base64, trailing bytes, and truncated bytes', () => {
