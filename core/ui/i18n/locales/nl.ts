@@ -2175,4 +2175,33 @@ export const nl = {
     'Maak een gekoppeld crypto-tokenaccount aan.',
   solana_review_rent_amount:
     'SOL-huurwaarborg, vastgesteld op het moment van ondertekening.',
+  solana_review_authority_permission: 'Toestemming',
+  solana_review_permission_mint_tokens: 'Nieuwe cryptotokens creëren',
+  solana_review_permission_freeze_account: 'Crypto-tokenaccounts blokkeren',
+  solana_review_permission_account_owner:
+    'Eigendom van een crypto-tokenaccount',
+  solana_review_permission_close_account: 'Sluit crypto-tokenaccounts',
+  solana_review_permission_transfer_fee_config:
+    'Configureer de overdrachtskosten van cryptotokens',
+  solana_review_permission_withheld_withdraw:
+    'Ingehouden overdrachtskosten terugtrekken',
+  solana_review_permission_close_mint: 'Sluit de crypto-token mint.',
+  solana_review_permission_interest_rate: 'Rentetarief instellen',
+  solana_review_permission_permanent_delegate:
+    'Permanente afgevaardigde voor cryptotokens',
+  solana_review_permission_confidential_transfer_mint:
+    'Vertrouwelijke overdrachten configureren',
+  solana_review_permission_transfer_hook_program:
+    'Configureer het overdrachtshaakprogramma',
+  solana_review_permission_confidential_transfer_fee:
+    'Configureer vertrouwelijke overdrachtskosten',
+  solana_review_permission_metadata_pointer: 'Metagegevensaanwijzer wijzigen',
+  solana_review_permission_group_pointer: 'Wijzig de groepsaanwijzer',
+  solana_review_permission_group_member_pointer:
+    'Wijzig de aanwijzer naar het groepslid',
+  solana_review_permission_scaled_ui_amount:
+    'Configureer de weergegeven crypto-tokenbedragen',
+  solana_review_permission_pausable: 'Pauzeer of hervat het cryptotoken',
+  solana_review_permission_permissioned_burn:
+    'Autoriseer het verbranden van cryptotokens',
 }

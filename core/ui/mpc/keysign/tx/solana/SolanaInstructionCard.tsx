@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { formatSolanaReviewAmount } from './formatSolanaReviewAmount'
 import { SolanaReviewInstruction } from './readSolanaReview'
+import { SolanaAuthorityPermission } from './solanaAuthorityPermissions'
 
 export const SolanaInstructionCard = ({
   value,
@@ -16,6 +17,30 @@ export const SolanaInstructionCard = ({
 }) => {
   const { t } = useTranslation()
   const { action } = value
+  const permissions: Record<SolanaAuthorityPermission, string> = {
+    mintTokens: t('solana_review_permission_mint_tokens'),
+    freezeAccount: t('solana_review_permission_freeze_account'),
+    accountOwner: t('solana_review_permission_account_owner'),
+    closeAccount: t('solana_review_permission_close_account'),
+    transferFeeConfig: t('solana_review_permission_transfer_fee_config'),
+    withheldWithdraw: t('solana_review_permission_withheld_withdraw'),
+    closeMint: t('solana_review_permission_close_mint'),
+    interestRate: t('solana_review_permission_interest_rate'),
+    permanentDelegate: t('solana_review_permission_permanent_delegate'),
+    confidentialTransferMint: t(
+      'solana_review_permission_confidential_transfer_mint'
+    ),
+    transferHookProgramId: t('solana_review_permission_transfer_hook_program'),
+    confidentialTransferFeeConfig: t(
+      'solana_review_permission_confidential_transfer_fee'
+    ),
+    metadataPointer: t('solana_review_permission_metadata_pointer'),
+    groupPointer: t('solana_review_permission_group_pointer'),
+    groupMemberPointer: t('solana_review_permission_group_member_pointer'),
+    scaledUiAmountConfig: t('solana_review_permission_scaled_ui_amount'),
+    pausableConfig: t('solana_review_permission_pausable'),
+    permissionedBurn: t('solana_review_permission_permissioned_burn'),
+  }
   const titles = {
     solTransfer: t('solana_review_sol_transfer'),
     tokenTransfer: t('solana_review_token_transfer'),
@@ -59,6 +84,11 @@ export const SolanaInstructionCard = ({
     label: fields[field] ?? t('type'),
     content,
   }))
+  if (action.permission)
+    rows.unshift({
+      label: t('solana_review_authority_permission'),
+      content: permissions[action.permission],
+    })
   if (amount?.fee !== undefined)
     rows.push({
       label: t('solana_review_token_fee'),

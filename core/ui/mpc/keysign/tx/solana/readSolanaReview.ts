@@ -1,13 +1,13 @@
 import {
   AddressLookupTableAccount,
   TransactionInstruction,
-  VersionedTransaction,
 } from '@solana/web3.js'
 
 import {
   decodeSolanaInstruction,
   SolanaReviewAction,
 } from './decodeSolanaInstruction'
+import { deserializeSolanaReviewTransaction } from './deserializeSolanaReviewTransaction'
 
 export type SolanaReviewInstruction = {
   index: number
@@ -28,33 +28,40 @@ type SolanaReview = {
   missingTables: string[]
   invalid: boolean
   incomplete: boolean
+  lookupRequirements: { address: string; maxIndex: number }[]
 }
 type ReadSolanaReviewInput = {
   rawTransactions: readonly string[]
   tables?: AddressLookupTableAccount[]
 }
 
+/**
+ * A review is structurally usable only when !invalid and missingTables is empty.
+ * False invalid/incomplete flags alone do not mean addresses have been resolved;
+ * incomplete actions additionally require the approval screen's acknowledgement.
+ */
 export const readSolanaReview = ({
   rawTransactions,
   tables = [],
 }: ReadSolanaReviewInput): SolanaReview => {
   const missingTables = new Set<string>()
+  const lookupRequirements = new Map<string, number>()
   const transactions = rawTransactions.map(
     (raw, index): SolanaReviewTransaction => {
       try {
-        const canonical = raw
-          .replace(/\s/g, '')
-          .replace(/-/g, '+')
-          .replace(/_/g, '/')
-        const bytes = Buffer.from(raw, 'base64')
-        if (
-          !raw ||
-          bytes.toString('base64').replace(/=+$/, '') !==
-            canonical.replace(/=+$/, '')
-        )
-          throw new Error('Invalid base64')
-        const tx = VersionedTransaction.deserialize(bytes)
+        const tx = deserializeSolanaReviewTransaction(raw)
         const message = tx.message
+        message.addressTableLookups.forEach(lookup => {
+          const address = lookup.accountKey.toBase58()
+          lookupRequirements.set(
+            address,
+            Math.max(
+              lookupRequirements.get(address) ?? -1,
+              ...lookup.writableIndexes,
+              ...lookup.readonlyIndexes
+            )
+          )
+        })
         const lookupTables = message.addressTableLookups.map(lookup =>
           lookup.accountKey.toBase58()
         )
@@ -103,6 +110,10 @@ export const readSolanaReview = ({
   return {
     transactions,
     missingTables: [...missingTables],
+    lookupRequirements: [...lookupRequirements].map(([address, maxIndex]) => ({
+      address,
+      maxIndex,
+    })),
     invalid:
       rawTransactions.length === 0 || transactions.some(tx => tx.invalid),
     incomplete: transactions.some(tx =>

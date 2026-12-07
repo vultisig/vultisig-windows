@@ -6,6 +6,7 @@ import { KeysignPayload } from '@vultisig/core-mpc/types/vultisig/keysign/v1/key
 
 import { useAssertWalletCore } from '../../../chain/providers/WalletCoreProvider'
 import { useCurrentVaultNullablePublicKey } from '../../../vault/state/currentVault'
+import { getSolanaReviewFee } from '../tx/solana/getSolanaReviewFee'
 import { getKeysignFeeAmount } from './tronMemoFee'
 
 export const useKeysignFee = (keysignPayload: KeysignPayload) => {
@@ -16,6 +17,8 @@ export const useKeysignFee = (keysignPayload: KeysignPayload) => {
   return useQuery({
     queryKey: ['keysignFee', keysignPayload, publicKey, walletCore],
     queryFn: () => {
+      if (keysignPayload.signData.case === 'signSolana')
+        return getSolanaReviewFee(keysignPayload.signData.value.rawTransactions)
       if (publicKey !== null) {
         return getKeysignFeeAmount({
           keysignPayload,

@@ -2206,4 +2206,32 @@ export const de = {
     'Erstellen Sie ein zugehöriges Krypto-Token-Konto.',
   solana_review_rent_amount:
     'SOL-Mietkaution, deren Höhe bei Unterzeichnung festgelegt wird',
+  solana_review_authority_permission: 'Erlaubnis',
+  solana_review_permission_mint_tokens: 'Neue Krypto-Token prägen',
+  solana_review_permission_freeze_account: 'Krypto-Token-Konten einfrieren',
+  solana_review_permission_account_owner: 'Besitz eines Krypto-Token-Kontos',
+  solana_review_permission_close_account: 'Kryptowährungskonten schließen',
+  solana_review_permission_transfer_fee_config:
+    'Gebühren für den Transfer von Kryptotoken konfigurieren',
+  solana_review_permission_withheld_withdraw:
+    'Abheben der einbehaltenen Überweisungsgebühren',
+  solana_review_permission_close_mint: 'Schließe die Krypto-Token-Prägung',
+  solana_review_permission_interest_rate: 'Zinssatz konfigurieren',
+  solana_review_permission_permanent_delegate:
+    'Permanenter Krypto-Token-Delegierter',
+  solana_review_permission_confidential_transfer_mint:
+    'Vertrauliche Übertragungen konfigurieren',
+  solana_review_permission_transfer_hook_program:
+    'Transferhakenprogramm konfigurieren',
+  solana_review_permission_confidential_transfer_fee:
+    'Konfigurieren Sie vertrauliche Überweisungsgebühren.',
+  solana_review_permission_metadata_pointer: 'Metadatenzeiger ändern',
+  solana_review_permission_group_pointer: 'Gruppenzeiger ändern',
+  solana_review_permission_group_member_pointer:
+    'Gruppenmitgliedszeiger ändern',
+  solana_review_permission_scaled_ui_amount:
+    'Konfigurieren Sie die angezeigten Krypto-Token-Beträge.',
+  solana_review_permission_pausable: 'Kryptotoken pausieren oder fortsetzen',
+  solana_review_permission_permissioned_burn:
+    'Autorisierung der Verbrennung von Krypto-Token',
 }

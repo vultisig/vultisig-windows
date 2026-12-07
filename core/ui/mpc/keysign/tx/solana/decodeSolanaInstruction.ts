@@ -23,6 +23,11 @@ import {
   TransactionInstruction,
 } from '@solana/web3.js'
 
+import {
+  getSolanaAuthorityPermission,
+  SolanaAuthorityPermission,
+} from './solanaAuthorityPermissions'
+
 export type SolanaReviewAction = {
   kind:
     | 'solTransfer'
@@ -60,6 +65,7 @@ export type SolanaReviewAction = {
     fee?: bigint
   }
   note?: string
+  permission?: SolanaAuthorityPermission
   uncertain?: boolean
 }
 
@@ -239,14 +245,16 @@ const decodeToken = (ix: TransactionInstruction): SolanaReviewAction => {
     }
     case TokenInstruction.SetAuthority: {
       const { keys, data } = decodeSetAuthorityInstruction(ix, program)
+      const permission = getSolanaAuthorityPermission(data.authorityType)
+      if (!permission) return unknown
       return {
         kind: 'authorityChange',
+        permission,
         fields: {
           from: keys.account.pubkey.toBase58(),
           authority: keys.currentAuthority.pubkey.toBase58(),
           newAuthority: data.newAuthority?.toBase58() ?? '—',
         },
-        note: String(data.authorityType),
       }
     }
     default:

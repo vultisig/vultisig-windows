@@ -2131,8 +2131,8 @@ export const hr = {
   keysign_many_inputs_other:
     'Potpisuje se {{count}} ulaza. To traje dulje nego inače.',
   solana_review_transactions: 'Detalji transakcije u Solani',
-  solana_review_instructions_one: 'Instrukcija {{count}}',
-  solana_review_instructions_other: '{{count}} upute',
+  solana_review_instructions_one: '{{count}} uputa',
+  solana_review_instructions_other: '{{count}} uputa',
   solana_review_sol_transfer: 'SOL prijenos',
   solana_review_token_transfer: 'Prijenos tokena',
   solana_review_token_approval: 'Odobrenje trošenja tokena',
@@ -2170,4 +2170,34 @@ export const hr = {
   solana_review_token_account_creation: 'Izradite povezani račun kripto tokena',
   solana_review_rent_amount:
     'SOL depozit za najamninu, utvrđen prilikom potpisivanja',
+  solana_review_instructions_few: '{{count}} upute',
+  solana_review_authority_permission: 'Dopuštenje',
+  solana_review_permission_mint_tokens: 'Kujte nove kripto tokene',
+  solana_review_permission_freeze_account: 'Zamrznite račune kripto tokena',
+  solana_review_permission_account_owner:
+    'Vlasništvo nad računom kripto tokena',
+  solana_review_permission_close_account: 'Zatvorite račune kripto tokena',
+  solana_review_permission_transfer_fee_config:
+    'Konfigurirajte naknade za prijenos kripto tokena',
+  solana_review_permission_withheld_withdraw:
+    'Povlačenje zadržanih naknada za transfer',
+  solana_review_permission_close_mint: 'Zatvori kovnicu kripto tokena',
+  solana_review_permission_interest_rate: 'Konfiguriraj kamatnu stopu',
+  solana_review_permission_permanent_delegate: 'Stalni delegat kripto tokena',
+  solana_review_permission_confidential_transfer_mint:
+    'Konfigurirajte povjerljive prijenose',
+  solana_review_permission_transfer_hook_program:
+    'Konfigurirajte program za prijenos hook-a',
+  solana_review_permission_confidential_transfer_fee:
+    'Konfigurirajte naknade za povjerljivi prijenos',
+  solana_review_permission_metadata_pointer: 'Promijeni pokazivač metapodataka',
+  solana_review_permission_group_pointer: 'Promijeni pokazivač grupe',
+  solana_review_permission_group_member_pointer:
+    'Promijeni pokazivač člana grupe',
+  solana_review_permission_scaled_ui_amount:
+    'Konfigurirajte prikazane količine kripto tokena',
+  solana_review_permission_pausable:
+    'Pauziranje ili ponovno pokretanje kripto tokena',
+  solana_review_permission_permissioned_burn:
+    'Autorizirajte spaljivanje kripto tokena',
 }

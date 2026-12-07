@@ -18,7 +18,8 @@ export const useSolanaReview = (
   const [acceptedKey, setAcceptedKey] = useState<string>()
   const initial = readSolanaReview({ rawTransactions: rawTransactions ?? [] })
   const tablesQuery = useQuery({
-    queryKey: ['solana-review-lookup-tables', initial.missingTables],
+    // Lookup tables are append-only: a higher signed index needs a fresh snapshot.
+    queryKey: ['solana-review-lookup-tables', initial.lookupRequirements],
     enabled: initial.missingTables.length > 0,
     retry: false,
     staleTime: 60_000,
@@ -28,11 +29,12 @@ export const useSolanaReview = (
           fetch(input, { ...init, signal: AbortSignal.timeout(10_000) }),
       })
       return Promise.all(
-        initial.missingTables.map(async address => {
+        initial.lookupRequirements.map(async ({ address, maxIndex }) => {
           const { value } = await connection.getAddressLookupTable(
             new PublicKey(address)
           )
-          if (!value) throw new Error('Address lookup table is unavailable')
+          if (!value || maxIndex >= value.state.addresses.length)
+            throw new Error('Address lookup table is unavailable')
           return value
         })
       )

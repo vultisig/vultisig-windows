@@ -2194,4 +2194,46 @@ export const it = {
     'Crea un account di token crittografici associato',
   solana_review_rent_amount:
     'Deposito cauzionale SOL, determinato al momento della stipula',
+  active_chains_found_many: 'Abbiamo trovato catene attive {{count}}',
+  solana_review_instructions_many: 'Istruzioni {{count}}',
+  solana_review_authority_permission: 'Autorizzazione',
+  solana_review_permission_mint_tokens: 'Crea nuovi token crittografici',
+  solana_review_permission_freeze_account:
+    'Congela gli account di token crittografici',
+  solana_review_permission_account_owner:
+    "Titolare dell'account di token di criptovaluta",
+  solana_review_permission_close_account:
+    'Chiudere gli account di token crittografici',
+  solana_review_permission_transfer_fee_config:
+    'Configura le commissioni per il trasferimento di token crittografici',
+  solana_review_permission_withheld_withdraw:
+    'Ritirare le commissioni di trasferimento trattenute',
+  solana_review_permission_close_mint:
+    'Chiudere la zecca dei token di criptovaluta',
+  solana_review_permission_interest_rate: 'Configura il tasso di interesse',
+  solana_review_permission_permanent_delegate:
+    'delegato permanente di token crittografici',
+  solana_review_permission_confidential_transfer_mint:
+    'Configurare i trasferimenti riservati',
+  solana_review_permission_transfer_hook_program:
+    'Configurare il programma del gancio di trasferimento',
+  solana_review_permission_confidential_transfer_fee:
+    'Configura le tariffe per i trasferimenti riservati',
+  solana_review_permission_metadata_pointer:
+    'Modifica il puntatore ai metadati',
+  solana_review_permission_group_pointer: 'Cambia puntatore del gruppo',
+  solana_review_permission_group_member_pointer:
+    'Cambia puntatore membro del gruppo',
+  solana_review_permission_scaled_ui_amount:
+    'Configura gli importi dei token crittografici visualizzati',
+  solana_review_permission_pausable:
+    'Metti in pausa o riprendi il token crittografico',
+  solana_review_permission_permissioned_burn:
+    'Autorizzare la distruzione di token crittografici',
+  minute_many: '{{count}} minuti',
+  select_n_devices_many: 'Seleziona i dispositivi {{count}}',
+  vault_count_many: '{{count}} Vaults',
+  station_migration_summary_total_many: 'portafogli {{count}}',
+  keysign_many_inputs_many:
+    'Firma degli input {{count}} . Questa operazione richiede più tempo del solito.',
 }

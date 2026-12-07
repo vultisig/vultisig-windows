@@ -1,7 +1,11 @@
 // @vitest-environment happy-dom
 import { create } from '@bufbuild/protobuf'
 import { darkTheme } from '@lib/ui/theme/darkTheme'
-import { createTransferCheckedInstruction } from '@solana/spl-token'
+import {
+  AuthorityType,
+  createSetAuthorityInstruction,
+  createTransferCheckedInstruction,
+} from '@solana/spl-token'
 import {
   AddressLookupTableAccount,
   Connection,
@@ -152,6 +156,79 @@ afterEach(() => {
 })
 
 describe('Solana review on both approval routes', () => {
+  it.each([
+    [AuthorityType.MintTokens, 'solana_review_permission_mint_tokens'],
+    [AuthorityType.FreezeAccount, 'solana_review_permission_freeze_account'],
+  ])(
+    'names the permission changed by an authority instruction: %s',
+    (type, label) => {
+      show(
+        <ReviewHarness
+          transactions={[
+            raw([createSetAuthorityInstruction(a, sender, type, b)]),
+          ]}
+        />
+      )
+      expect(screen.getByText(label)).toBeDefined()
+      expect(screen.getByText(a.toBase58())).toBeDefined()
+      expect(screen.getByText(b.toBase58())).toBeDefined()
+    }
+  )
+
+  it('fetches a newer lookup snapshot when a request uses a newly appended index', async () => {
+    const table = new AddressLookupTableAccount({
+      key: b,
+      state: {
+        deactivationSlot: 18446744073709551615n,
+        lastExtendedSlot: 0,
+        lastExtendedSlotStartIndex: 0,
+        addresses: [a],
+      },
+    })
+    const added = new PublicKey(new Uint8Array(32).fill(4))
+    const extended = new AddressLookupTableAccount({
+      key: b,
+      state: { ...table.state, addresses: [a, added] },
+    })
+    const fetchTable = vi
+      .spyOn(Connection.prototype, 'getAddressLookupTable')
+      .mockResolvedValueOnce({ context: { slot: 1 }, value: table })
+      .mockResolvedValueOnce({ context: { slot: 2 }, value: extended })
+    const result = show(
+      <ReviewHarness transactions={[raw([transfer(1n)], [table])]} />
+    )
+    await waitFor(() => expect(screen.getByText(a.toBase58())).toBeDefined())
+    result.rerender(
+      <ReviewHarness transactions={[raw([transfer(2n)], [table])]} />
+    )
+    expect(fetchTable).toHaveBeenCalledTimes(1)
+    result.rerender(
+      <ReviewHarness
+        transactions={[
+          raw(
+            [
+              SystemProgram.transfer({
+                fromPubkey: sender,
+                toPubkey: added,
+                lamports: 3n,
+              }),
+            ],
+            [extended]
+          ),
+        ]}
+      />
+    )
+    expect(
+      screen.getByRole('button', { name: 'approve' }).hasAttribute('disabled')
+    ).toBe(true)
+    await waitFor(() =>
+      expect(screen.getByText(added.toBase58())).toBeDefined()
+    )
+    expect(fetchTable).toHaveBeenCalledTimes(2)
+    expect(
+      screen.getByRole('button', { name: 'approve' }).hasAttribute('disabled')
+    ).toBe(false)
+  })
   it.each([81, 255])(
     'renders exact token amounts with %s decimals',
     decimals => {

@@ -2117,4 +2117,28 @@ export const ko = {
   solana_review_close_amount: '실행 시점에 확정된 잔액',
   solana_review_token_account_creation: '연결된 암호화 토큰 계정을 생성하세요.',
   solana_review_rent_amount: 'SOL 임대 보증금은 계약 체결 시 결정됩니다.',
+  solana_review_authority_permission: '허가',
+  solana_review_permission_mint_tokens: '새로운 암호화폐 토큰을 발행하세요',
+  solana_review_permission_freeze_account: '암호화폐 토큰 계정 동결',
+  solana_review_permission_account_owner: '암호화폐 토큰 계정 소유권',
+  solana_review_permission_close_account: '암호화폐 계정을 닫으세요',
+  solana_review_permission_transfer_fee_config:
+    '암호화폐 토큰 전송 수수료를 설정하세요',
+  solana_review_permission_withheld_withdraw: '보류된 이체 수수료를 인출하세요',
+  solana_review_permission_close_mint: '암호화폐 토큰 발행을 종료하세요',
+  solana_review_permission_interest_rate: '이자율 설정',
+  solana_review_permission_permanent_delegate: '영구 암호화 토큰 위임자',
+  solana_review_permission_confidential_transfer_mint:
+    '기밀 전송을 구성합니다.',
+  solana_review_permission_transfer_hook_program: '전송 후크 프로그램 구성',
+  solana_review_permission_confidential_transfer_fee:
+    '기밀 전송 수수료를 구성합니다.',
+  solana_review_permission_metadata_pointer: '메타데이터 포인터 변경',
+  solana_review_permission_group_pointer: '그룹 포인터 변경',
+  solana_review_permission_group_member_pointer: '그룹 멤버 포인터 변경',
+  solana_review_permission_scaled_ui_amount:
+    '표시되는 암호화 토큰 수량을 구성합니다.',
+  solana_review_permission_pausable:
+    '암호화 토큰을 일시 중지하거나 재개합니다.',
+  solana_review_permission_permissioned_burn: '암호화 토큰 소각을 승인합니다',
 }

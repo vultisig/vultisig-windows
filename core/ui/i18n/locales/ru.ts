@@ -2140,8 +2140,8 @@ export const ru = {
   keysign_many_inputs_other:
     'Подписывается {{count}} входа. Это занимает больше времени, чем обычно.',
   solana_review_transactions: 'Детали сделки в Солане',
-  solana_review_instructions_one: 'инструкция {{count}}',
-  solana_review_instructions_other: 'Инструкции {{count}}',
+  solana_review_instructions_one: '{{count}} инструкция',
+  solana_review_instructions_other: '{{count}} инструкции',
   solana_review_sol_transfer: 'трансфер SOL',
   solana_review_token_transfer: 'Перевод токенов',
   solana_review_token_approval: 'Одобрение расходования токенов',
@@ -2181,4 +2181,36 @@ export const ru = {
     'Создать связанный аккаунт криптотокена',
   solana_review_rent_amount:
     'Размер арендного депозита SOL определяется при заключении договора.',
+  solana_review_instructions_few: '{{count}} инструкции',
+  solana_review_instructions_many: '{{count}} инструкций',
+  solana_review_authority_permission: 'Разрешение',
+  solana_review_permission_mint_tokens: 'Выпуск новых криптотокенов',
+  solana_review_permission_freeze_account: 'Заморозить счета с криптотокенами',
+  solana_review_permission_account_owner: 'Владение криптотокенами на счете',
+  solana_review_permission_close_account:
+    'Закрыть счета для хранения криптовалютных токенов',
+  solana_review_permission_transfer_fee_config:
+    'Настройка комиссий за перевод криптотокенов',
+  solana_review_permission_withheld_withdraw:
+    'Вывести удержанные комиссии за перевод',
+  solana_review_permission_close_mint: 'Закрыть криптотокеновый пуск.',
+  solana_review_permission_interest_rate: 'Настройте процентную ставку',
+  solana_review_permission_permanent_delegate:
+    'Постоянный делегат криптотокена',
+  solana_review_permission_confidential_transfer_mint:
+    'Настройка конфиденциальных передач',
+  solana_review_permission_transfer_hook_program:
+    'Настройка программы перехвата',
+  solana_review_permission_confidential_transfer_fee:
+    'Настройка комиссий за конфиденциальные переводы',
+  solana_review_permission_metadata_pointer: 'Изменить указатель метаданных',
+  solana_review_permission_group_pointer: 'Изменить указатель группы',
+  solana_review_permission_group_member_pointer:
+    'Изменить указатель на участника группы',
+  solana_review_permission_scaled_ui_amount:
+    'Настройка отображаемого количества криптотокенов',
+  solana_review_permission_pausable:
+    'Приостановить или возобновить использование криптотокена',
+  solana_review_permission_permissioned_burn:
+    'Разрешить сжигание криптотокенов',
 }

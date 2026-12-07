@@ -2190,4 +2190,45 @@ export const es = {
     'Crear cuenta de token de criptomoneda asociada',
   solana_review_rent_amount:
     'Depósito de alquiler SOL, determinado al momento de la ejecución',
+  active_chains_found_many: 'Encontramos cadenas activas {{count}}',
+  solana_review_instructions_many: 'Instrucciones {{count}}',
+  solana_review_authority_permission: 'Permiso',
+  solana_review_permission_mint_tokens: 'Acuñar nuevos tokens de criptomonedas',
+  solana_review_permission_freeze_account:
+    'Congelar cuentas de tokens de criptomonedas',
+  solana_review_permission_account_owner:
+    'Propiedad de la cuenta de tokens de criptomonedas',
+  solana_review_permission_close_account:
+    'Cerrar cuentas de tokens de criptomonedas',
+  solana_review_permission_transfer_fee_config:
+    'Configurar las comisiones de transferencia de tokens de criptomonedas',
+  solana_review_permission_withheld_withdraw:
+    'Retirar las comisiones de transferencia retenidas',
+  solana_review_permission_close_mint:
+    'Cierre la casa de acuñación de tokens de criptomonedas',
+  solana_review_permission_interest_rate: 'Configurar la tasa de interés',
+  solana_review_permission_permanent_delegate:
+    'Delegado permanente de tokens de criptomonedas',
+  solana_review_permission_confidential_transfer_mint:
+    'Configurar transferencias confidenciales',
+  solana_review_permission_transfer_hook_program:
+    'Configurar el programa de gancho de transferencia',
+  solana_review_permission_confidential_transfer_fee:
+    'Configurar tarifas de transferencia confidencial',
+  solana_review_permission_metadata_pointer: 'Cambiar puntero de metadatos',
+  solana_review_permission_group_pointer: 'Cambiar puntero de grupo',
+  solana_review_permission_group_member_pointer:
+    'Cambiar puntero de miembro del grupo',
+  solana_review_permission_scaled_ui_amount:
+    'Configure las cantidades de tokens de criptomonedas que se muestran.',
+  solana_review_permission_pausable:
+    'Pausar o reanudar el token de criptomoneda',
+  solana_review_permission_permissioned_burn:
+    'Autorizar la quema de tokens de criptomonedas',
+  minute_many: '{{count}} minutos',
+  select_n_devices_many: 'Seleccione los dispositivos {{count}}',
+  vault_count_many: '{{count}} Bóvedas',
+  station_migration_summary_total_many: 'Carteras {{count}}',
+  keysign_many_inputs_many:
+    'Firmando las entradas {{count}} . Esto tarda más de lo habitual.',
 }

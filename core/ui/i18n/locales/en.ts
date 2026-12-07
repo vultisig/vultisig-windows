@@ -123,6 +123,31 @@ export const en = {
   solana_review_token_burn: 'Burn tokens',
   solana_review_token_close: 'Close token account',
   solana_review_authority_change: 'Change crypto token authority',
+  solana_review_authority_permission: 'Permission',
+  solana_review_permission_mint_tokens: 'Mint new crypto tokens',
+  solana_review_permission_freeze_account: 'Freeze crypto token accounts',
+  solana_review_permission_account_owner: 'Crypto token account ownership',
+  solana_review_permission_close_account: 'Close crypto token accounts',
+  solana_review_permission_transfer_fee_config:
+    'Configure crypto token transfer fees',
+  solana_review_permission_withheld_withdraw: 'Withdraw withheld transfer fees',
+  solana_review_permission_close_mint: 'Close the crypto token mint',
+  solana_review_permission_interest_rate: 'Configure interest rate',
+  solana_review_permission_permanent_delegate:
+    'Permanent crypto token delegate',
+  solana_review_permission_confidential_transfer_mint:
+    'Configure confidential transfers',
+  solana_review_permission_transfer_hook_program:
+    'Configure transfer hook program',
+  solana_review_permission_confidential_transfer_fee:
+    'Configure confidential transfer fees',
+  solana_review_permission_metadata_pointer: 'Change metadata pointer',
+  solana_review_permission_group_pointer: 'Change group pointer',
+  solana_review_permission_group_member_pointer: 'Change group member pointer',
+  solana_review_permission_scaled_ui_amount:
+    'Configure displayed crypto token amounts',
+  solana_review_permission_pausable: 'Pause or resume the crypto token',
+  solana_review_permission_permissioned_burn: 'Authorize crypto token burns',
   solana_review_account_creation: 'Fund a new account',
   solana_review_token_account_creation:
     'Create associated crypto token account',

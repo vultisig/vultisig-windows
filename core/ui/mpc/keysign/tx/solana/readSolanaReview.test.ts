@@ -1,8 +1,10 @@
 import { create } from '@bufbuild/protobuf'
 import {
+  AuthorityType,
   createApproveCheckedInstruction,
   createBurnCheckedInstruction,
   createCloseAccountInstruction,
+  createSetAuthorityInstruction,
   createTransferCheckedInstruction,
   createTransferCheckedWithFeeInstruction,
   createTransferInstruction,
@@ -50,6 +52,18 @@ const read = (instructions: TransactionInstruction[]) =>
   readSolanaReview({ rawTransactions: [encode(instructions)] })
 
 describe('Solana review reads every signed instruction', () => {
+  it('keeps unrecognized authority permissions on explicit incomplete review', () => {
+    const instruction = createSetAuthorityInstruction(
+      source,
+      sender,
+      AuthorityType.MintTokens,
+      b
+    )
+    instruction.data[1] = 255
+    const review = read([instruction])
+    expect(review.transactions[0].instructions[0].action.kind).toBe('unknown')
+    expect(review.incomplete).toBe(true)
+  })
   it.each([0, 6, 9, 80, 81, 255])(
     'formats exact u64 amounts with %s token decimals',
     decimals => {
@@ -59,17 +73,44 @@ describe('Solana review reads every signed instruction', () => {
     }
   )
   it('accepts equivalent base64 representations without changing signed bytes', () => {
-    const raw = encode([transfer(1n)])
-    for (const encoded of [
-      raw.replace(/(.{60})/g, '$1\n'),
-      raw.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
-    ]) {
+    const raw = encode([
+      SystemProgram.transfer({
+        fromPubkey: sender,
+        toPubkey: new PublicKey(new Uint8Array(32).fill(251)),
+        lamports: 1n,
+      }),
+    ])
+    expect(raw).toContain('+')
+    expect(raw).toContain('/')
+    const urlSafe = raw
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '')
+    expect(urlSafe).toContain('-')
+    expect(urlSafe).toContain('_')
+    for (const encoded of [raw.replace(/(.{60})/g, '$1\n'), urlSafe]) {
       expect(
         readSolanaReview({ rawTransactions: [encoded] }).transactions[0]
           .instructions[0].action.amount?.value
       ).toBe(1n)
     }
   })
+  it.each(['legacy', 'v0'])(
+    'rejects trailing bytes after a valid %s transaction',
+    format => {
+      const original =
+        format === 'legacy'
+          ? new Transaction({ feePayer: sender, recentBlockhash: blockhash })
+              .add(transfer(1n))
+              .serialize({ requireAllSignatures: false })
+          : Buffer.from(encode([transfer(1n)]), 'base64')
+      const raw = Buffer.concat([original, Buffer.from([0])]).toString('base64')
+      const review = readSolanaReview({ rawTransactions: [raw] })
+      expect(review.invalid).toBe(true)
+      expect(review.transactions[0].raw).toBe(raw)
+      expect(review.transactions[0].instructions).toEqual([])
+    }
+  )
   it.each(['legacy', 'v0'])(
     'keeps individual destinations and values in %s transactions',
     format => {

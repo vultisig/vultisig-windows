@@ -2194,4 +2194,42 @@ export const pt = {
     'Crie uma conta de token criptográfico associada.',
   solana_review_rent_amount:
     'Depósito de aluguel SOL, determinado no momento da assinatura.',
+  active_chains_found_many: 'Encontramos cadeias ativas {{count}}',
+  solana_review_instructions_many: 'Instruções {{count}}',
+  solana_review_authority_permission: 'Permissão',
+  solana_review_permission_mint_tokens: 'Criar novos tokens criptográficos',
+  solana_review_permission_freeze_account: 'Congelar contas de criptomoedas',
+  solana_review_permission_account_owner:
+    'Propriedade de conta de token criptográfico',
+  solana_review_permission_close_account: 'Encerrar contas de criptomoedas',
+  solana_review_permission_transfer_fee_config:
+    'Configure as taxas de transferência de tokens criptográficos.',
+  solana_review_permission_withheld_withdraw:
+    'Retirar taxas de transferência retidas',
+  solana_review_permission_close_mint:
+    'Encerre a emissão de tokens criptográficos.',
+  solana_review_permission_interest_rate: 'Configurar taxa de juros',
+  solana_review_permission_permanent_delegate:
+    'Delegado permanente de token criptográfico',
+  solana_review_permission_confidential_transfer_mint:
+    'Configurar transferências confidenciais',
+  solana_review_permission_transfer_hook_program:
+    'Configurar programa de gancho de transferência',
+  solana_review_permission_confidential_transfer_fee:
+    'Configure taxas de transferência confidenciais',
+  solana_review_permission_metadata_pointer: 'Alterar ponteiro de metadados',
+  solana_review_permission_group_pointer: 'Alterar ponteiro de grupo',
+  solana_review_permission_group_member_pointer:
+    'Alterar ponteiro do membro do grupo',
+  solana_review_permission_scaled_ui_amount:
+    'Configure os valores de tokens criptográficos exibidos.',
+  solana_review_permission_pausable: 'Pausar ou retomar o token criptográfico',
+  solana_review_permission_permissioned_burn:
+    'Autorizar a queima de tokens criptográficos',
+  minute_many: '{{count}} minutos',
+  select_n_devices_many: 'Selecione os dispositivos {{count}}',
+  vault_count_many: 'Cofres {{count}}',
+  station_migration_summary_total_many: 'Carteiras {{count}}',
+  keysign_many_inputs_many:
+    'Assinando entradas {{count}} . Isso leva mais tempo que o normal.',
 }
