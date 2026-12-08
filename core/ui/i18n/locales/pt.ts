@@ -1682,6 +1682,8 @@ export const pt = {
   ton_unstake_unsupported_pool:
     'Esta implementação pool não é suportada para desinvestimento.',
   ton_withdrawal_pending: 'Saque pendente — desbloqueia {{date}}',
+  ton_withdrawal_ready:
+    'Saque pronto - envie "Withdraw" novamente para resgatar seus fundos.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'A rede rejeitou esta transação.',
   broadcast_error_description:

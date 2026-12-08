@@ -1665,6 +1665,8 @@ export const nl = {
   ton_unstake_unsupported_pool:
     'Deze implementatie van de pool wordt niet ondersteund voor unstaken.',
   ton_withdrawal_pending: 'Opname in behandeling — ontgrendelt {{date}}',
+  ton_withdrawal_ready:
+    'Opname gereed - stuur opnieuw "Withdraw" om je tegoed te claimen.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'Het netwerk heeft deze transactie geweigerd.',
   broadcast_error_description:
