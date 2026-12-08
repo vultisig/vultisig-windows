@@ -2153,4 +2153,8 @@ export const pt = {
     'Assinando {{count}} entrada. Isso leva mais tempo que o normal.',
   keysign_many_inputs_other:
     'Assinando {{count}} entradas. Isso leva mais tempo que o normal.',
+  bitcoin_input_signing: 'Este dispositivo assinará a transação.',
+  output_script: 'Script de saída Bitcoin',
+  transaction_inputs: 'Entradas de Bitcoin',
+  transaction_outputs: 'Saídas do Bitcoin',
 }
