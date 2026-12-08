@@ -59,6 +59,7 @@ export const SwapCoinInput: FC<SwapCoinInputProps> = ({
       chainSummaries: chainSummaries.data,
     }),
     isOpen: opened === 'chain',
+    isOrderReady: chainSummaries.data !== undefined,
   })
 
   return (

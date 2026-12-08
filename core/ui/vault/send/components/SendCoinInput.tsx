@@ -43,6 +43,7 @@ export const SendCoinInput: FC<InputProps<CoinKey>> = ({ value, onChange }) => {
       chainSummaries: chainSummaries.data,
     }),
     isOpen: isChainModalOpen,
+    isOrderReady: chainSummaries.data !== undefined,
   })
 
   const handleAutoAdvance = () => {
