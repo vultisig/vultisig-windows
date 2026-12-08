@@ -1,7 +1,6 @@
 import { useCoinPricesQuery } from '@core/ui/chain/coin/price/queries/useCoinPricesQuery'
 import { cosmosStakedFiat } from '@core/ui/chain/cosmos/staking/cosmosStakedFiat'
 import { useCosmosDelegationsQuery } from '@core/ui/chain/cosmos/staking/queries/useCosmosDelegationsQuery'
-import { useSolanaStakeAccountsQuery } from '@core/ui/chain/solana/staking/queries/useSolanaStakeAccountsQuery'
 import { useTonStakePositionQuery } from '@core/ui/chain/ton/staking/queries/useTonStakePositionQuery'
 import { useIsCircleIncluded } from '@core/ui/storage/circleVisibility'
 import { useTronAccountResourcesQuery } from '@core/ui/vault/chain/tron/useTronAccountResourcesQuery'
@@ -19,9 +18,11 @@ import { tronDefiCoins } from '../../chain/queries/tokens'
 import { useMayaDefiPositionsQuery } from '../../chain/queries/useMayaDefiPositionsQuery'
 import { useThorchainDefiPositionsQuery } from '../../chain/queries/useThorchainDefiPositionsQuery'
 import { aggregateDefiPositions } from '../../chain/services/defiPositionAggregator'
+import { useSolanaDefiPortfolio } from '../../chain/solana/useSolanaDefiPortfolio'
 import { useCircleAccountUsdcFiatBalanceQuery } from '../../protocols/circle/queries/useCircleAccountUsdcFiatBalanceQuery'
 import { getDefiPortfolioBalance } from '../utils/getDefiPortfolioBalance'
 
+/** One enabled chain's row on the DeFi page: its fiat total and position count. */
 export type DefiChainPortfolio = {
   chain: Chain
   totalFiat: number
@@ -29,6 +30,11 @@ export type DefiChainPortfolio = {
   isLoading: boolean
 }
 
+/**
+ * Per-chain DeFi totals for every enabled chain. Each chain's figure is the
+ * sum of the positions its chain page lists, so the row here matches the
+ * banner on that page.
+ */
 export const useDefiChainPortfolios = () => {
   const enabledChains = useDefiChains()
   const thorchainSelectedPositions = useDefiPositions(Chain.THORChain)
@@ -85,16 +91,9 @@ export const useDefiChainPortfolios = () => {
     coins: [{ ...chainFeeCoin[Chain.Ton], chain: Chain.Ton }],
   })
 
-  // Solana native staking: total staked = sum of the delegated stake across the
-  // wallet's on-chain stake accounts (discovered on-chain, no opt-in), rolled
-  // up at spot price. One card per wallet, count = number of delegations.
-  const solanaAddress = useCurrentVaultAddress(Chain.Solana)
-  const solanaStakeAccountsQuery = useSolanaStakeAccountsQuery(
-    solanaAddress ?? ''
-  )
-  const solanaPricesQuery = useCoinPricesQuery({
-    coins: [{ ...chainFeeCoin[Chain.Solana], chain: Chain.Solana }],
-  })
+  // Solana: native stake plus enabled Kamino Earn positions. Shared with the
+  // Solana chain banner so the row here and the banner there always agree.
+  const solanaPortfolio = useSolanaDefiPortfolio()
 
   const data = useMemo<DefiChainPortfolio[]>(() => {
     const portfolios: DefiChainPortfolio[] = []
@@ -231,26 +230,7 @@ export const useDefiChainPortfolios = () => {
     }
 
     if (enabledChains.includes(Chain.Solana)) {
-      const accounts = (solanaStakeAccountsQuery.data ?? []).filter(
-        account => account.delegation !== undefined
-      )
-      const stakedLamports = accounts.reduce(
-        (total, account) => total + (account.delegation?.stake ?? 0n),
-        0n
-      )
-      const stakedUi = Number(
-        fromChainAmount(stakedLamports, chainFeeCoin[Chain.Solana].decimals)
-      )
-      const price =
-        solanaPricesQuery.data?.[coinKeyToString({ chain: Chain.Solana })]
-
-      portfolios.push({
-        chain: Chain.Solana,
-        totalFiat: price !== undefined ? stakedUi * price : 0,
-        positionsWithBalanceCount: accounts.length,
-        isLoading:
-          solanaStakeAccountsQuery.isPending || solanaPricesQuery.isPending,
-      })
+      portfolios.push({ chain: Chain.Solana, ...solanaPortfolio })
     }
 
     return portfolios
@@ -283,10 +263,7 @@ export const useDefiChainPortfolios = () => {
     tonStakePositionQuery.isPending,
     tonPricesQuery.data,
     tonPricesQuery.isPending,
-    solanaStakeAccountsQuery.data,
-    solanaStakeAccountsQuery.isPending,
-    solanaPricesQuery.data,
-    solanaPricesQuery.isPending,
+    solanaPortfolio,
   ])
 
   const isPending =
@@ -304,8 +281,7 @@ export const useDefiChainPortfolios = () => {
     (enabledChains.includes(Chain.Ton) &&
       tonSelectedPositions.length > 0 &&
       (tonStakePositionQuery.isPending || tonPricesQuery.isPending)) ||
-    (enabledChains.includes(Chain.Solana) &&
-      (solanaStakeAccountsQuery.isPending || solanaPricesQuery.isPending))
+    (enabledChains.includes(Chain.Solana) && solanaPortfolio.isLoading)
 
   const isTronEnabled = enabledChains.includes(Chain.Tron)
 
