@@ -16,6 +16,7 @@ export const en = {
   add_to_address_book: 'Add to Address Book',
   add_suggested_token: 'Add Suggested Token',
   bech32_prefix: 'Address Prefix',
+  bitcoin_input_signing: 'This device will sign the transaction',
   chain_id: 'Chain ID',
   fee_currency: 'Fee Currency',
   rest_endpoint: 'REST Endpoint',
@@ -630,6 +631,7 @@ export const en = {
   invalid_email: 'Please enter a valid email address',
   invalid_file_format: 'Invalid File Format',
   invalid_node_address: 'Node Address is invalid',
+  invalid_provider_address: 'Provider Address is invalid',
   incorrect_passcode: 'Incorrect passcode.',
   invalid_passcode: 'Invalid passcode',
   join_keygen: 'Join Keygen',
@@ -758,6 +760,15 @@ export const en = {
   available_nodes: 'Available Nodes',
   request_to_bond: 'Request to bond',
   wait_until_node_churned: 'Wait until node is churned out',
+  bond_yield: 'Rewards Payout',
+  rewards_payout_description:
+    'Receive part of your bond rewards as a RUNE payout.',
+  payout_asset: 'Payout asset',
+  payout_percentage: 'Payout percentage',
+  rewards_payout_caption:
+    '{{percentage}}% of your bond rewards are paid out. The rest is added back to your bonded amount.',
+  rewards_payout_caption_none:
+    'All of your bond rewards are added back to your bonded amount.',
   unstake_available_on: 'Unstake available on {{date}}',
   bond_to_node: 'Bond to Node',
   liquidity_pools: 'Liquidity Pools',
@@ -796,9 +807,12 @@ export const en = {
   onboarding_description_4:
     '{{productName}} is a wallet without seed phrases. It uses easy-to-manage vault shares instead. Every device has its unique vault share that needs a separate backup.',
   operator_fee: "Operator's Fee",
+  operator_fee_range_error:
+    "Operator's Fee must be a whole number from 0 to 10000 basis points",
   basis_points: 'Basis Points',
   optionalDevice: 'Optional Device',
   other: 'Other',
+  output_script: 'Bitcoin output script',
   overview: 'Overview',
   passcodes_do_not_match: 'Passcodes do not match.',
   password: 'Password',
@@ -1458,6 +1472,8 @@ export const en = {
   track: 'Track',
   transaction: 'Transaction',
   transaction_details: 'Transaction Details',
+  transaction_inputs: 'Bitcoin inputs',
+  transaction_outputs: 'Bitcoin outputs',
   transaction_not_fully_summarized:
     "Part of this transaction isn't summarized here. Review the full details below before you sign.",
   transaction_has_risk:

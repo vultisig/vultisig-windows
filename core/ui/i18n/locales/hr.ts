@@ -541,6 +541,7 @@ export const hr = {
   invalid_email: 'Molimo unesite važeću adresu e-pošte',
   invalid_file_format: 'Nevažeći format datoteke',
   invalid_node_address: 'Adresa čvora nije važeća',
+  invalid_provider_address: 'Adresa pružatelja usluga nije važeća',
   incorrect_passcode: 'Netočan pristupni kod.',
   invalid_passcode: 'Nevažeći pristupni kod',
   join_keygen: 'Pridružite se Keygenu',
@@ -642,6 +643,14 @@ export const hr = {
   available_nodes: 'Dostupni čvorovi',
   request_to_bond: 'Zatraži vezanje',
   wait_until_node_churned: 'Pričekajte dok čvor završi rotaciju',
+  bond_yield: 'Isplata nagrada',
+  rewards_payout_description: 'Primi dio nagrada od bonda kao isplatu u RUNE.',
+  payout_asset: 'Imovina isplate',
+  payout_percentage: 'Postotak isplate',
+  rewards_payout_caption:
+    '{{percentage}}% tvojih nagrada od bonda se isplaćuje. Ostatak se dodaje tvom vezanom iznosu.',
+  rewards_payout_caption_none:
+    'Sve tvoje nagrade od bonda dodaju se tvom vezanom iznosu.',
   unstake_available_on: 'Unstake dostupan {{date}}',
   bond_to_node: 'Veži na čvor',
   liquidity_pools: 'Likvidnosni poolovi',
@@ -672,6 +681,8 @@ export const hr = {
   onboarding_description_4:
     '{{productName}} je novčanik bez seed fraza. Umjesto njih koristi udjele trezora kojima se lako upravlja. Svaki uređaj ima svoj jedinstveni udio trezora za koji je potrebna zasebna sigurnosna kopija.',
   operator_fee: 'Naknada operatera',
+  operator_fee_range_error:
+    'Naknada operatera mora biti cijeli broj od 0 do 10000 baznih bodova',
   basis_points: 'Bazni bodovi',
   optionalDevice: 'Dodatni uređaj',
   other: 'Ostalo',
@@ -2120,4 +2131,8 @@ export const hr = {
     'Potpisuju se {{count}} ulaza. To traje dulje nego inače.',
   keysign_many_inputs_other:
     'Potpisuje se {{count}} ulaza. To traje dulje nego inače.',
+  bitcoin_input_signing: 'Ovaj uređaj će potpisati transakciju',
+  output_script: 'Izlazni skript za Bitcoin',
+  transaction_inputs: 'Bitcoin unosi',
+  transaction_outputs: 'Izlazi Bitcoina',
 }

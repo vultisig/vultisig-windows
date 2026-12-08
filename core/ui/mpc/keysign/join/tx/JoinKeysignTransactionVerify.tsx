@@ -17,6 +17,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 
+import { SignBitcoinDisplay } from '../../tx/components/SignBitcoinDisplay'
 import { getSwapPayloadRefusalMessage } from '../../tx/swap/getSwapPayloadRefusalMessage'
 import { JoinKeysignButton } from './JoinKeysignButton'
 import { JoinKeysignLimitOrderCancelVerify } from './JoinKeysignLimitOrderCancelVerify'
@@ -118,6 +119,9 @@ export const JoinKeysignTransactionVerify = ({
       <PageContent gap={12} scrollable>
         <DappRequestBanner value={value.dappMetadata} />
         {content}
+        {value.signData.case === 'signBitcoin' ? (
+          <SignBitcoinDisplay signBitcoin={value.signData.value} />
+        ) : null}
         {terms.length > 0 && (
           <VStack>
             {terms.map((term, index) => (

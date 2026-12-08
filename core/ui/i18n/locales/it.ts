@@ -549,6 +549,7 @@ export const it = {
   invalid_email: 'Inserisci un indirizzo email valido',
   invalid_file_format: 'Formato file non valido',
   invalid_node_address: "L'indirizzo del nodo non è valido",
+  invalid_provider_address: "L'indirizzo del fornitore non è valido",
   incorrect_passcode: 'Codice di accesso errato.',
   invalid_passcode: 'Codice di accesso non valido',
   join_keygen: 'Unisciti a Keygen',
@@ -649,6 +650,15 @@ export const it = {
   available_nodes: 'Nodi disponibili',
   request_to_bond: 'Richiedi bond',
   wait_until_node_churned: 'Attendi che il nodo venga churnato',
+  bond_yield: 'Pagamento ricompense',
+  rewards_payout_description:
+    'Ricevi parte delle ricompense del bond come pagamento in RUNE.',
+  payout_asset: 'Asset di pagamento',
+  payout_percentage: 'Percentuale di pagamento',
+  rewards_payout_caption:
+    'Il {{percentage}}% delle tue ricompense del bond viene pagato. Il resto viene aggiunto al tuo importo in bond.',
+  rewards_payout_caption_none:
+    'Tutte le ricompense del bond vengono aggiunte al tuo importo in bond.',
   unstake_available_on: 'Sblocco disponibile il {{date}}',
   bond_to_node: 'Bond al nodo',
   liquidity_pools: 'Pool di liquidità',
@@ -679,6 +689,8 @@ export const it = {
   onboarding_description_4:
     '{{productName}} è un wallet senza frase seed. Usa invece quote del vault facili da gestire. Ogni dispositivo ha la sua quota unica, che richiede un backup separato.',
   operator_fee: "Tariffa dell'operatore",
+  operator_fee_range_error:
+    "La tariffa dell'operatore deve essere un numero intero da 0 a 10000 punti base",
   basis_points: 'Punti base',
   optionalDevice: 'Dispositivo opzionale',
   other: 'Altro',
@@ -2142,4 +2154,8 @@ export const it = {
     'Firma di {{count}} input in corso. Richiede più tempo del solito.',
   keysign_many_inputs_other:
     'Firma di {{count}} input in corso. Richiede più tempo del solito.',
+  bitcoin_input_signing: 'Questo dispositivo firmerà la transazione',
+  output_script: 'Script di output Bitcoin',
+  transaction_inputs: 'Input Bitcoin',
+  transaction_outputs: 'output di Bitcoin',
 }

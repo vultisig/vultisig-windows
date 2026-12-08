@@ -550,6 +550,7 @@ export const de = {
   invalid_email: 'Bitte geben Sie eine gültige E-Mail-Adresse ein',
   invalid_file_format: 'Ungültiges Dateiformat',
   invalid_node_address: 'Die Knotenadresse ist ungültig.',
+  invalid_provider_address: 'Die Anbieteradresse ist ungültig.',
   incorrect_passcode: 'Falscher Passcode.',
   invalid_passcode: 'Ungültiger Passcode',
   join_keygen: 'Keygen beitreten',
@@ -653,6 +654,15 @@ export const de = {
   available_nodes: 'Verfügbare Knoten',
   request_to_bond: 'Bond anfordern',
   wait_until_node_churned: 'Warten Sie, bis der Node rotiert wird',
+  bond_yield: 'Auszahlung der Belohnungen',
+  rewards_payout_description:
+    'Erhalte einen Teil deiner Bond-Belohnungen als RUNE-Auszahlung.',
+  payout_asset: 'Auszahlungs-Asset',
+  payout_percentage: 'Auszahlungsanteil',
+  rewards_payout_caption:
+    '{{percentage}} % deiner Bond-Belohnungen werden ausgezahlt. Der Rest wird deinem gebondeten Betrag hinzugefügt.',
+  rewards_payout_caption_none:
+    'Alle deine Bond-Belohnungen werden deinem gebondeten Betrag hinzugefügt.',
   unstake_available_on: 'Unstake verfügbar am {{date}}',
   bond_to_node: 'An Node bonden',
   liquidity_pools: 'Liquiditätspools',
@@ -683,6 +693,8 @@ export const de = {
   onboarding_description_4:
     '{{productName}} ist eine Wallet ohne Seed-Phrasen. Stattdessen verwendet sie einfach zu verwaltende Tresoranteile. Jedes Gerät hat einen eigenen Tresoranteil, der separat gesichert werden muss.',
   operator_fee: 'Betreibergebühr',
+  operator_fee_range_error:
+    'Die Betreibergebühr muss eine ganze Zahl von 0 bis 10000 Basispunkten sein',
   basis_points: 'Basispunkte',
   optionalDevice: 'Optionales Gerät',
   other: 'Andere',
@@ -2157,4 +2169,8 @@ export const de = {
     '{{count}} Input wird signiert. Das dauert länger als üblich.',
   keysign_many_inputs_other:
     '{{count}} Inputs werden signiert. Das dauert länger als üblich.',
+  bitcoin_input_signing: 'Dieses Gerät wird die Transaktion signieren.',
+  output_script: 'Bitcoin-Ausgabeskript',
+  transaction_inputs: 'Bitcoin-Eingaben',
+  transaction_outputs: 'Bitcoin-Ausgaben',
 }

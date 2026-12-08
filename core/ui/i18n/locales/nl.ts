@@ -539,6 +539,7 @@ export const nl = {
   invalid_email: 'Voer een geldig e-mailadres in',
   invalid_file_format: 'Ongeldig bestandsformaat',
   invalid_node_address: 'Node-adres is ongeldig',
+  invalid_provider_address: 'Provider-adres is ongeldig',
   incorrect_passcode: 'Onjuiste toegangscode.',
   invalid_passcode: 'Ongeldige pincode',
   join_keygen: 'Deelnemen aan Keygen',
@@ -639,6 +640,15 @@ export const nl = {
   available_nodes: 'Beschikbare nodes',
   request_to_bond: 'Verzoek om te bonden',
   wait_until_node_churned: 'Wacht tot de node is uitgechurned',
+  bond_yield: 'Uitbetaling van beloningen',
+  rewards_payout_description:
+    'Ontvang een deel van je bondbeloningen als uitbetaling in RUNE.',
+  payout_asset: 'Uitbetalingsasset',
+  payout_percentage: 'Uitbetalingspercentage',
+  rewards_payout_caption:
+    '{{percentage}}% van je bondbeloningen wordt uitbetaald. De rest wordt aan je gebonde bedrag toegevoegd.',
+  rewards_payout_caption_none:
+    'Al je bondbeloningen worden aan je gebonde bedrag toegevoegd.',
   unstake_available_on: 'Unstake beschikbaar op {{date}}',
   bond_to_node: 'Bonden naar node',
   liquidity_pools: 'Liquiditeitspools',
@@ -669,6 +679,8 @@ export const nl = {
   onboarding_description_4:
     '{{productName}} is een wallet zonder seedphrases. In plaats daarvan gebruikt het eenvoudig te beheren kluisdelen. Elk apparaat heeft een eigen kluisdeel waarvan je apart een back-up moet maken.',
   operator_fee: 'Operatorkosten',
+  operator_fee_range_error:
+    'Operatorkosten moeten een geheel getal van 0 tot 10000 basispunten zijn',
   basis_points: 'Basispunten',
   optionalDevice: 'Optioneel apparaat',
   other: 'Overig',
@@ -2125,4 +2137,8 @@ export const nl = {
     '{{count}} input wordt ondertekend. Dit duurt langer dan normaal.',
   keysign_many_inputs_other:
     '{{count}} inputs worden ondertekend. Dit duurt langer dan normaal.',
+  bitcoin_input_signing: 'Dit apparaat zal de transactie ondertekenen.',
+  output_script: 'Bitcoin-uitvoerscript',
+  transaction_inputs: 'Bitcoin-inputs',
+  transaction_outputs: 'Bitcoin-uitgangen',
 }

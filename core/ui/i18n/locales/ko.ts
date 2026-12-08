@@ -530,6 +530,7 @@ export const ko = {
   invalid_email: '유효한 이메일 주소를 입력하세요',
   invalid_file_format: '잘못된 파일 형식',
   invalid_node_address: '노드 주소가 올바르지 않습니다',
+  invalid_provider_address: '제공업체 주소가 올바르지 않습니다',
   incorrect_passcode: '패스코드가 올바르지 않습니다.',
   invalid_passcode: '잘못된 패스코드입니다',
   join_keygen: '키 생성 참여',
@@ -627,6 +628,13 @@ export const ko = {
   available_nodes: '사용 가능한 노드',
   request_to_bond: '본드 요청',
   wait_until_node_churned: '노드가 처닝으로 제외될 때까지 기다리세요',
+  bond_yield: '보상 지급',
+  rewards_payout_description: '본드 보상의 일부를 RUNE으로 지급받으세요.',
+  payout_asset: '지급 자산',
+  payout_percentage: '지급 비율',
+  rewards_payout_caption:
+    '본드 보상의 {{percentage}}%가 지급됩니다. 나머지는 본드 금액에 다시 추가됩니다.',
+  rewards_payout_caption_none: '본드 보상 전액이 본드 금액에 다시 추가됩니다.',
   unstake_available_on: '언스테이킹은 {{date}}에 가능합니다.',
   bond_to_node: '노드에 본딩',
   liquidity_pools: '유동성 풀',
@@ -657,6 +665,8 @@ export const ko = {
   onboarding_description_4:
     '{{productName}}은(는) 시드 문구가 없는 지갑입니다. 대신 관리하기 쉬운 볼트 셰어를 사용합니다. 모든 기기는 고유한 볼트 셰어를 가지며, 각각 별도로 백업해야 합니다.',
   operator_fee: '운영자 수수료',
+  operator_fee_range_error:
+    '운영자 수수료는 0에서 10000 사이의 정수 베이시스 포인트여야 합니다',
   basis_points: '베이시스 포인트',
   optionalDevice: '선택 기기',
   other: '기타',
@@ -2072,4 +2082,8 @@ export const ko = {
     '입력 {{count}}개에 서명하는 중입니다. 평소보다 시간이 더 걸립니다.',
   keysign_many_inputs_other:
     '입력 {{count}}개에 서명하는 중입니다. 평소보다 시간이 더 걸립니다.',
+  bitcoin_input_signing: '이 장치가 거래에 서명할 것입니다.',
+  output_script: '비트코인 출력 스크립트',
+  transaction_inputs: '비트코인 입력',
+  transaction_outputs: '비트코인 출력',
 }

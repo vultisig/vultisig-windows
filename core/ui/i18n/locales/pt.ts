@@ -545,6 +545,7 @@ export const pt = {
   invalid_email: 'Por favor, insira um endereço de e-mail válido.',
   invalid_file_format: 'Formato de arquivo inválido',
   invalid_node_address: 'O endereço do nó é inválido.',
+  invalid_provider_address: 'O endereço do fornecedor é inválido.',
   incorrect_passcode: 'Código de acesso incorreto.',
   invalid_passcode: 'Código de acesso inválido',
   join_keygen: 'Junte-se ao Keygen',
@@ -646,6 +647,15 @@ export const pt = {
   available_nodes: 'Nós disponíveis',
   request_to_bond: 'Solicitar vínculo',
   wait_until_node_churned: 'Aguarde até o nó ser rotacionado',
+  bond_yield: 'Pagamento de recompensas',
+  rewards_payout_description:
+    'Receba parte das suas recompensas de bond como pagamento em RUNE.',
+  payout_asset: 'Ativo de pagamento',
+  payout_percentage: 'Porcentagem de pagamento',
+  rewards_payout_caption:
+    '{{percentage}}% das suas recompensas de bond são pagas. O restante é adicionado ao seu valor vinculado.',
+  rewards_payout_caption_none:
+    'Todas as suas recompensas de bond são adicionadas ao seu valor vinculado.',
   unstake_available_on: 'Desbloqueio disponível em {{date}}',
   bond_to_node: 'Vincular ao nó',
   liquidity_pools: 'Pools de liquidez',
@@ -676,6 +686,8 @@ export const pt = {
   onboarding_description_4:
     '{{productName}} é uma carteira sem frases-semente. Em vez disso, usa partes do cofre fáceis de gerenciar. Cada dispositivo tem sua própria parte do cofre, que precisa de um backup separado.',
   operator_fee: 'Taxa de Operador',
+  operator_fee_range_error:
+    'A taxa de operador deve ser um número inteiro de 0 a 10000 pontos base',
   basis_points: 'Pontos base',
   optionalDevice: 'Dispositivo opcional',
   other: 'Outro',
@@ -2141,4 +2153,8 @@ export const pt = {
     'Assinando {{count}} entrada. Isso leva mais tempo que o normal.',
   keysign_many_inputs_other:
     'Assinando {{count}} entradas. Isso leva mais tempo que o normal.',
+  bitcoin_input_signing: 'Este dispositivo assinará a transação.',
+  output_script: 'Script de saída Bitcoin',
+  transaction_inputs: 'Entradas de Bitcoin',
+  transaction_outputs: 'Saídas do Bitcoin',
 }

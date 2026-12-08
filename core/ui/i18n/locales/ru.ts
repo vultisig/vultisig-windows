@@ -540,6 +540,7 @@ export const ru = {
   invalid_email: 'Введите корректный e-mail адрес',
   invalid_file_format: 'Неверный формат файла',
   invalid_node_address: 'Неверный адрес ноды',
+  invalid_provider_address: 'Неверный адрес провайдера',
   incorrect_passcode: 'Неверный код доступа.',
   invalid_passcode: 'Неверный пин-код',
   join_keygen: 'Присоединиться к Keygen',
@@ -640,6 +641,15 @@ export const ru = {
   available_nodes: 'Доступные ноды',
   request_to_bond: 'Запрос на бонд',
   wait_until_node_churned: 'Дождитесь, пока нода будет выведена (churned out)',
+  bond_yield: 'Выплата наград',
+  rewards_payout_description:
+    'Получайте часть наград за бонд в виде выплаты в RUNE.',
+  payout_asset: 'Актив выплаты',
+  payout_percentage: 'Доля выплаты',
+  rewards_payout_caption:
+    '{{percentage}}% ваших наград за бонд выплачивается. Остальное добавляется к сумме в бонде.',
+  rewards_payout_caption_none:
+    'Все ваши награды за бонд добавляются к сумме в бонде.',
   unstake_available_on: 'Вывод из стейкинга доступен с {{date}}',
   bond_to_node: 'Внести бонд в узел',
   liquidity_pools: 'Пулы ликвидности',
@@ -670,6 +680,8 @@ export const ru = {
   onboarding_description_4:
     '{{productName}} — кошелёк без сид-фразы. Вместо неё используются удобные доли хранилища. У каждого устройства своя доля, и для каждой нужна отдельная резервная копия.',
   operator_fee: 'Комиссия оператора',
+  operator_fee_range_error:
+    'Комиссия оператора должна быть целым числом от 0 до 10000 базисных пунктов',
   basis_points: 'Базисные пункты',
   optionalDevice: 'Необязательное устройство',
   other: 'Другое',
@@ -2128,4 +2140,8 @@ export const ru = {
     'Подписывается {{count}} входов. Это занимает больше времени, чем обычно.',
   keysign_many_inputs_other:
     'Подписывается {{count}} входа. Это занимает больше времени, чем обычно.',
+  bitcoin_input_signing: 'Это устройство подпишет транзакцию.',
+  output_script: 'скрипт вывода биткоинов',
+  transaction_inputs: 'Входные данные биткоина',
+  transaction_outputs: 'Выходы биткоина',
 }

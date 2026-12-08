@@ -544,6 +544,7 @@ export const es = {
   invalid_email: 'Ingresa una dirección de correo electrónico válida',
   invalid_file_format: 'Formato de archivo no válido',
   invalid_node_address: 'La dirección del nodo no es válida',
+  invalid_provider_address: 'La dirección del proveedor no es válida',
   incorrect_passcode: 'Código de acceso incorrecto.',
   invalid_passcode: 'Código de acceso no válido',
   join_keygen: 'Unirse al Keygen',
@@ -645,6 +646,15 @@ export const es = {
   available_nodes: 'Nodos disponibles',
   request_to_bond: 'Solicitar vinculación',
   wait_until_node_churned: 'Espera a que el nodo salga del conjunto activo',
+  bond_yield: 'Pago de recompensas',
+  rewards_payout_description:
+    'Recibe parte de tus recompensas de bond como pago en RUNE.',
+  payout_asset: 'Activo de pago',
+  payout_percentage: 'Porcentaje de pago',
+  rewards_payout_caption:
+    'Se paga el {{percentage}}% de tus recompensas de bond. El resto se añade a tu monto vinculado.',
+  rewards_payout_caption_none:
+    'Todas tus recompensas de bond se añaden a tu monto vinculado.',
   unstake_available_on: 'Desbloqueo disponible el {{date}}',
   bond_to_node: 'Vincular al nodo',
   liquidity_pools: 'Pools de liquidez',
@@ -675,6 +685,8 @@ export const es = {
   onboarding_description_4:
     '{{productName}} es una billetera sin frases semilla. En su lugar, usa fragmentos de bóveda fáciles de gestionar. Cada dispositivo tiene su propio fragmento, que necesita una copia de seguridad aparte.',
   operator_fee: 'Comisión del operador',
+  operator_fee_range_error:
+    'La comisión del operador debe ser un número entero de 0 a 10000 puntos básicos',
   basis_points: 'Puntos básicos',
   optionalDevice: 'Dispositivo opcional',
   other: 'Otro',
@@ -2136,4 +2148,8 @@ export const es = {
     'Firmando {{count}} entrada. Esto tarda más de lo habitual.',
   keysign_many_inputs_other:
     'Firmando {{count}} entradas. Esto tarda más de lo habitual.',
+  bitcoin_input_signing: 'Este dispositivo firmará la transacción.',
+  output_script: 'Script de salida de Bitcoin',
+  transaction_inputs: 'Entradas de Bitcoin',
+  transaction_outputs: 'Salidas de Bitcoin',
 }
