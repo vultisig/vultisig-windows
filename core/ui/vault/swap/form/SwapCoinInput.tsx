@@ -12,7 +12,7 @@ import { isFeeCoin } from '@vultisig/core-chain/coin/utils/isFeeCoin'
 import { isOneOf } from '@vultisig/lib-utils/array/isOneOf'
 import { shouldBePresent } from '@vultisig/lib-utils/assert/shouldBePresent'
 import { pick } from '@vultisig/lib-utils/record/pick'
-import { FC, useMemo } from 'react'
+import { FC } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -23,6 +23,7 @@ import { useSwapFromCoin } from '../state/fromCoin'
 import { useSwapToCoin } from '../state/toCoin'
 import { useSwapEnabledChainsForVault } from '../state/useSwapEnabledChainsForVault'
 import { useChainSummaries } from './hooks/useChainSummaries'
+import { sortByChainBalance } from './sortByChainBalance'
 import { SwapCoinsExplorer } from './SwapCoinsExplorer'
 
 type SwapCoinInputProps = InputProps<CoinKey> & {
@@ -46,16 +47,15 @@ export const SwapCoinInput: FC<SwapCoinInputProps> = ({
   const side = useTransferDirection()
   const chainSummaries = useChainSummaries()
 
-  const coinOptions = useMemo(
-    () =>
-      coins.filter(
-        c =>
-          isOneOf(c.chain, swapEnabledChainsForVault) &&
-          isFeeCoin(c) &&
-          (chainFilter?.(c.chain) ?? true)
-      ),
-    [coins, swapEnabledChainsForVault, chainFilter]
-  )
+  const coinOptions = sortByChainBalance({
+    items: coins.filter(
+      c =>
+        isOneOf(c.chain, swapEnabledChainsForVault) &&
+        isFeeCoin(c) &&
+        (chainFilter?.(c.chain) ?? true)
+    ),
+    chainSummaries: chainSummaries.data,
+  })
 
   return (
     <>
