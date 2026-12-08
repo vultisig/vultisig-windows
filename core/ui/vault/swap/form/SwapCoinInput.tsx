@@ -23,6 +23,7 @@ import { useSwapFromCoin } from '../state/fromCoin'
 import { useSwapToCoin } from '../state/toCoin'
 import { useSwapEnabledChainsForVault } from '../state/useSwapEnabledChainsForVault'
 import { useChainSummaries } from './hooks/useChainSummaries'
+import { useFrozenChainOrder } from './hooks/useFrozenChainOrder'
 import { sortByChainBalance } from './sortByChainBalance'
 import { SwapCoinsExplorer } from './SwapCoinsExplorer'
 
@@ -47,14 +48,17 @@ export const SwapCoinInput: FC<SwapCoinInputProps> = ({
   const side = useTransferDirection()
   const chainSummaries = useChainSummaries()
 
-  const coinOptions = sortByChainBalance({
-    items: coins.filter(
-      c =>
-        isOneOf(c.chain, swapEnabledChainsForVault) &&
-        isFeeCoin(c) &&
-        (chainFilter?.(c.chain) ?? true)
-    ),
-    chainSummaries: chainSummaries.data,
+  const coinOptions = useFrozenChainOrder({
+    items: sortByChainBalance({
+      items: coins.filter(
+        c =>
+          isOneOf(c.chain, swapEnabledChainsForVault) &&
+          isFeeCoin(c) &&
+          (chainFilter?.(c.chain) ?? true)
+      ),
+      chainSummaries: chainSummaries.data,
+    }),
+    isOpen: opened === 'chain',
   })
 
   return (
