@@ -17,6 +17,7 @@ import { useVaultNameForAddress } from '@core/ui/vault/hooks/useVaultNameForAddr
 import { useCurrentVault } from '@core/ui/vault/state/currentVault'
 import { FuelIcon } from '@lib/ui/icons/FuelIcon'
 import { IconWrapper } from '@lib/ui/icons/IconWrapper'
+import { List } from '@lib/ui/list'
 import { ListItem } from '@lib/ui/list/item'
 import { ValueProp } from '@lib/ui/props'
 import { getResolvedQuery } from '@lib/ui/query/Query'
@@ -33,6 +34,7 @@ import { useTranslation } from 'react-i18next'
 import { SignAminoDisplay } from '../../tx/components/SignAminoDisplay'
 import { SignDirectDisplay } from '../../tx/components/SignDirectDisplay'
 import { getCosmosSignDataReview } from '../../tx/cosmos/getCosmosSignDataReview'
+import { KeysignFeeAmount } from '../../tx/FeeAmount'
 import { getWasmExecuteTxDisplay } from '../../tx/getWasmExecuteTxDisplay'
 import { SignRippleDisplay } from '../../tx/ripple/SignRippleDisplay'
 import { parseSuiTx } from '../../tx/sui/parser'
@@ -87,11 +89,14 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
       : undefined
   const cosmosCardAmount = cosmosCard?.amount
   const displayCoin = wasmDisplay?.coin ?? coin
-  const displayAmount = cosmosCard
-    ? (cosmosCardAmount ?? 0n)
-    : wasmDisplay
-      ? BigInt(wasmDisplay.fundAmount)
-      : BigInt(value.toAmount)
+  const displayAmount =
+    value.signData.case === 'signBitcoin'
+      ? 0n
+      : cosmosCard
+        ? (cosmosCardAmount ?? 0n)
+        : wasmDisplay
+          ? BigInt(wasmDisplay.fundAmount)
+          : BigInt(value.toAmount)
   const displayReceiver = cosmosCard
     ? cosmosCard.receiver
     : (wasmDisplay?.receiver ?? toAddress)
@@ -140,6 +145,24 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
 
   const keysignPayloadQuery = getResolvedQuery(value)
   const thorchainInboundAddresses = useThorchainInboundAddresses(value)
+
+  // The parent renders the complete signed output list for every PSBT route.
+  // Its scalar toAmount/toAddress summary cannot represent multiple payments.
+  if (value.signData.case === 'signBitcoin') {
+    return (
+      <>
+        <BlockaidTxScan keysignPayloadQuery={keysignPayloadQuery} />
+        <List>
+          <ListItem title={t('from')} description={coin.address} />
+          <ListItem title={t('network')} description={coin.chain} />
+          <ListItem
+            title={t('est_network_fee')}
+            description={<KeysignFeeAmount keysignPayload={value} />}
+          />
+        </List>
+      </>
+    )
+  }
 
   // Sui dApp signing carries a pre-built PTB with no transfer amount/recipient,
   // so the standard "You're sending" card would read an empty 0-SUI transfer.
