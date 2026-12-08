@@ -2023,4 +2023,8 @@ export const zh = {
   solana_review_permission_scaled_ui_amount: '配置显示的加密代币数量',
   solana_review_permission_pausable: '暂停或恢复加密代币',
   solana_review_permission_permissioned_burn: '授权销毁加密代币',
+  bitcoin_input_signing: '此设备将对交易进行签名。',
+  output_script: '比特币输出脚本',
+  transaction_inputs: '比特币输入',
+  transaction_outputs: '比特币输出',
 }

@@ -2234,4 +2234,8 @@ export const de = {
   solana_review_permission_pausable: 'Kryptotoken pausieren oder fortsetzen',
   solana_review_permission_permissioned_burn:
     'Autorisierung der Verbrennung von Krypto-Token',
+  bitcoin_input_signing: 'Dieses Gerät wird die Transaktion signieren.',
+  output_script: 'Bitcoin-Ausgabeskript',
+  transaction_inputs: 'Bitcoin-Eingaben',
+  transaction_outputs: 'Bitcoin-Ausgaben',
 }

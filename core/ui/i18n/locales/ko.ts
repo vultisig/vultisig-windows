@@ -2141,4 +2141,8 @@ export const ko = {
   solana_review_permission_pausable:
     '암호화 토큰을 일시 중지하거나 재개합니다.',
   solana_review_permission_permissioned_burn: '암호화 토큰 소각을 승인합니다',
+  bitcoin_input_signing: '이 장치가 거래에 서명할 것입니다.',
+  output_script: '비트코인 출력 스크립트',
+  transaction_inputs: '비트코인 입력',
+  transaction_outputs: '비트코인 출력',
 }

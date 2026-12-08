@@ -4,6 +4,7 @@ import { resolveTonWalletVersion } from '@vultisig/core-chain/chains/ton/wallet'
 import { getKeysignTwPublicKey } from '@vultisig/core-mpc/keysign/tw/getKeysignTwPublicKey'
 import { KeysignPayload } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
 import { SignTon } from '@vultisig/core-mpc/types/vultisig/keysign/v1/wasm_execute_contract_payload_pb'
+import { shouldBePresent } from '@vultisig/lib-utils/assert/shouldBePresent'
 import { attempt } from '@vultisig/lib-utils/attempt'
 import { queryUrl } from '@vultisig/lib-utils/query/queryUrl'
 
@@ -64,9 +65,12 @@ export const useTonSimulation = ({
 
       const walletVersion = resolveTonWalletVersion({
         address: fromAddress,
-        publicKey: walletCore.PublicKey.createWithData(
-          getKeysignTwPublicKey(keysignPayload),
-          walletCore.PublicKeyType.ed25519
+        publicKey: shouldBePresent(
+          walletCore.PublicKey.createWithData(
+            getKeysignTwPublicKey(keysignPayload),
+            walletCore.PublicKeyType.ed25519
+          ),
+          'TON public key'
         ),
         walletCore,
       })

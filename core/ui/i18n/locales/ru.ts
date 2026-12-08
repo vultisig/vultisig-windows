@@ -2213,4 +2213,8 @@ export const ru = {
     'Приостановить или возобновить использование криптотокена',
   solana_review_permission_permissioned_burn:
     'Разрешить сжигание криптотокенов',
+  bitcoin_input_signing: 'Это устройство подпишет транзакцию.',
+  output_script: 'скрипт вывода биткоинов',
+  transaction_inputs: 'Входные данные биткоина',
+  transaction_outputs: 'Выходы биткоина',
 }

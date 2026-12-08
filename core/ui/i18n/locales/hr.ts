@@ -2200,4 +2200,8 @@ export const hr = {
     'Pauziranje ili ponovno pokretanje kripto tokena',
   solana_review_permission_permissioned_burn:
     'Autorizirajte spaljivanje kripto tokena',
+  bitcoin_input_signing: 'Ovaj uređaj će potpisati transakciju',
+  output_script: 'Izlazni skript za Bitcoin',
+  transaction_inputs: 'Bitcoin unosi',
+  transaction_outputs: 'Izlazi Bitcoina',
 }

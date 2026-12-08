@@ -274,6 +274,8 @@ describe('Solana review on both approval routes', () => {
         ],
         swap
       )
+      value.toAmount = 'not-an-amount'
+      value.toAddress = 'untrusted summary recipient'
       show(
         <JoinKeysignTransactionVerify
           value={value}
@@ -284,6 +286,7 @@ describe('Solana review on both approval routes', () => {
       expect(screen.getByText('9.0 SOL')).toBeDefined()
       expect(screen.getByText(a.toBase58())).toBeDefined()
       expect(screen.getByText(b.toBase58())).toBeDefined()
+      expect(screen.queryByText('untrusted summary recipient')).toBeNull()
       expect(screen.queryByTestId('transaction-overview-amount')).toBeNull()
       if (swap) expect(screen.getByText('swap summary')).toBeDefined()
       screen

@@ -2231,4 +2231,8 @@ export const es = {
   station_migration_summary_total_many: 'Carteras {{count}}',
   keysign_many_inputs_many:
     'Firmando las entradas {{count}} . Esto tarda más de lo habitual.',
+  bitcoin_input_signing: 'Este dispositivo firmará la transacción.',
+  output_script: 'Script de salida de Bitcoin',
+  transaction_inputs: 'Entradas de Bitcoin',
+  transaction_outputs: 'Salidas de Bitcoin',
 }

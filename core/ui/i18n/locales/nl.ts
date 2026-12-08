@@ -2204,4 +2204,8 @@ export const nl = {
   solana_review_permission_pausable: 'Pauzeer of hervat het cryptotoken',
   solana_review_permission_permissioned_burn:
     'Autoriseer het verbranden van cryptotokens',
+  bitcoin_input_signing: 'Dit apparaat zal de transactie ondertekenen.',
+  output_script: 'Bitcoin-uitvoerscript',
+  transaction_inputs: 'Bitcoin-inputs',
+  transaction_outputs: 'Bitcoin-uitgangen',
 }

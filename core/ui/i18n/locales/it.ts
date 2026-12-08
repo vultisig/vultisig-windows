@@ -2236,4 +2236,8 @@ export const it = {
   station_migration_summary_total_many: 'portafogli {{count}}',
   keysign_many_inputs_many:
     'Firma degli input {{count}} . Questa operazione richiede più tempo del solito.',
+  bitcoin_input_signing: 'Questo dispositivo firmerà la transazione',
+  output_script: 'Script di output Bitcoin',
+  transaction_inputs: 'Input Bitcoin',
+  transaction_outputs: 'output di Bitcoin',
 }

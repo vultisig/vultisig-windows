@@ -17,6 +17,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 
+import { SignBitcoinDisplay } from '../../tx/components/SignBitcoinDisplay'
 import { SignSolanaDisplay } from '../../tx/components/SignSolanaDisplay'
 import { useSolanaReview } from '../../tx/solana/useSolanaReview'
 import { getSwapPayloadRefusalMessage } from '../../tx/swap/getSwapPayloadRefusalMessage'
@@ -124,6 +125,9 @@ export const JoinKeysignTransactionVerify = ({
         {content}
         {value.signData.case === 'signSolana' ? (
           <SignSolanaDisplay value={solanaReview} />
+        ) : null}
+        {value.signData.case === 'signBitcoin' ? (
+          <SignBitcoinDisplay signBitcoin={value.signData.value} />
         ) : null}
         {terms.length > 0 && (
           <VStack>

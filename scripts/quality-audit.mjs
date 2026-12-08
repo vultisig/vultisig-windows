@@ -70,6 +70,16 @@ const suppressions = [
     owner: 'vultisig/windows',
     reviewBy: '2027-01-01',
   },
+  {
+    id: 1251581,
+    advisory: 'GHSA-w3gc-668g-rf8f',
+    package: 'cross-spawn',
+    path: 'eslint > cross-spawn; cross-env > cross-spawn; execa > cross-spawn; foreground-child > cross-spawn; npm-run-all2 > cross-spawn',
+    reason:
+      'Command injection on Windows when the spawned command is not a plain program name or path (<7.1.1). Only dev and lint tooling pulls it in, running commands this repo controls; nothing in the shipped desktop or extension runtime depends on it. The fixed 7.1.1 (2026-11-28) is inside the 14-day dependency cooldown, so the cross-spawn resolution moves to 7.1.1 once it clears.',
+    owner: 'vultisig/windows',
+    reviewBy: '2026-12-12',
+  },
   // tar 8.x-only advisories — see shared reason on the first entry.
   // node-gyp 13.x still requires tar ^7.5.x and pipelines extract() as a stream.
   ...[
@@ -89,6 +99,11 @@ const suppressions = [
     [1251115, 'GHSA-ffhw-4r4q-5cwv'],
     [1251116, 'GHSA-7c32-79xj-j3jp'],
     [1251117, 'GHSA-72fp-85cc-g945'],
+    [1251319, 'GHSA-xm6h-2993-3ch9'],
+    [1251320, 'GHSA-9hmx-4f52-v64x'],
+    [1251643, 'GHSA-9239-v992-p74f'],
+    [1251785, 'GHSA-5qxq-cgm8-6j7r'],
+    [1251786, 'GHSA-343g-5v7x-x325'],
   ].map(([id, advisory]) => ({
     id,
     advisory,
