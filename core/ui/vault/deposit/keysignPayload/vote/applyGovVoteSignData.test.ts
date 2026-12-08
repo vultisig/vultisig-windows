@@ -11,6 +11,7 @@ import {
   TransactionType,
 } from '@vultisig/core-mpc/types/vultisig/keysign/v1/blockchain_specific_pb'
 import { KeysignPayloadSchema } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
+import { shouldBePresent } from '@vultisig/lib-utils/assert/shouldBePresent'
 import { VoteOption } from 'cosmjs-types/cosmos/gov/v1beta1/gov'
 import { MsgVote } from 'cosmjs-types/cosmos/gov/v1beta1/tx'
 import { AuthInfo, SignDoc, TxBody } from 'cosmjs-types/cosmos/tx/v1beta1/tx'
@@ -29,8 +30,8 @@ describe('applyGovVoteSignData', () => {
 
   beforeAll(async () => {
     walletCore = await initWasm()
-    publicKey = walletCore.PrivateKey.createWithData(
-      new Uint8Array(32).fill(7)
+    publicKey = shouldBePresent(
+      walletCore.PrivateKey.createWithData(new Uint8Array(32).fill(7))
     ).getPublicKeySecp256k1(true)
     coin = {
       chain: Chain.Dydx,
