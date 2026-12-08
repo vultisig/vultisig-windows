@@ -9,6 +9,7 @@ import { toCommCoin } from '@vultisig/core-mpc/types/utils/commCoin'
 import { UTXOSpecificSchema } from '@vultisig/core-mpc/types/vultisig/keysign/v1/blockchain_specific_pb'
 import { KeysignPayloadSchema } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
 import { UtxoInfoSchema } from '@vultisig/core-mpc/types/vultisig/keysign/v1/utxo_info_pb'
+import { shouldBePresent } from '@vultisig/lib-utils/assert/shouldBePresent'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { isUtxoMaxSend } from '../amount/isUtxoMaxSend'
@@ -63,9 +64,11 @@ describe('UTXO Max send WalletCore integration', () => {
 
   beforeAll(async () => {
     walletCore = await initWasm()
-    publicKey = walletCore.PublicKey.createWithData(
-      Buffer.from(hexPublicKey, 'hex'),
-      walletCore.PublicKeyType.secp256k1
+    publicKey = shouldBePresent(
+      walletCore.PublicKey.createWithData(
+        Buffer.from(hexPublicKey, 'hex'),
+        walletCore.PublicKeyType.secp256k1
+      )
     )
   })
 

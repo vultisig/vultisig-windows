@@ -1,4 +1,5 @@
 import { WalletCore } from '@trustwallet/wallet-core'
+import { shouldBePresent } from '@vultisig/lib-utils/assert/shouldBePresent'
 
 type DeriveEcdsaPublicKeyFromMnemonicInput = {
   mnemonic: string
@@ -10,12 +11,21 @@ export const deriveEcdsaPublicKeyFromMnemonic = ({
   mnemonic,
   walletCore,
 }: DeriveEcdsaPublicKeyFromMnemonicInput): string => {
-  const hdWallet = walletCore.HDWallet.createWithMnemonic(mnemonic, '')
+  const hdWallet = shouldBePresent(
+    walletCore.HDWallet.createWithMnemonic(mnemonic, ''),
+    'HD wallet'
+  )
   try {
-    const masterKey = hdWallet.getMasterKey(walletCore.Curve.secp256k1)
+    const masterKey = shouldBePresent(
+      hdWallet.getMasterKey(walletCore.Curve.secp256k1),
+      'ECDSA master key'
+    )
     try {
       const privateKeyData = new Uint8Array(masterKey.data())
-      const privateKey = walletCore.PrivateKey.createWithData(privateKeyData)
+      const privateKey = shouldBePresent(
+        walletCore.PrivateKey.createWithData(privateKeyData),
+        'ECDSA private key'
+      )
       try {
         const publicKey = privateKey.getPublicKeySecp256k1(true)
         try {
