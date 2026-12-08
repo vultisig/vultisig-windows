@@ -83,7 +83,7 @@
     "vitest": "4.1.0"
   },
   "resolutions": {
-    "@trustwallet/wallet-core": "4.7.3",
+    "@trustwallet/wallet-core": "4.10.1",
     "@swc/core": "1.15.11",
     "prettier": "3.8.4",
     "viem": "npm:2.55.10",
