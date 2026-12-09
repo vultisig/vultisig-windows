@@ -1,6 +1,5 @@
 import { Chain } from '@vultisig/core-chain/Chain'
 import { chainFeeCoin } from '@vultisig/core-chain/coin/chainFeeCoin'
-import { coinKeyToString } from '@vultisig/core-chain/coin/Coin'
 import { describe, expect, it } from 'vitest'
 
 import { DefiPosition } from '../../../storage/defiPositions'
@@ -10,20 +9,7 @@ import {
   LpPositionAmounts,
 } from './getDefiChainPortfolio'
 
-const btcCoin = { ...chainFeeCoin[Chain.Bitcoin], chain: Chain.Bitcoin }
-const ethCoin = { ...chainFeeCoin[Chain.Ethereum], chain: Chain.Ethereum }
-
-const runeKey = coinKeyToString({ chain: Chain.THORChain })
-const cacaoKey = coinKeyToString({ chain: Chain.MayaChain })
-const btcKey = coinKeyToString(btcCoin)
-const ethKey = coinKeyToString(ethCoin)
-
-const prices = {
-  [runeKey]: 2,
-  [cacaoKey]: 0.5,
-  [btcKey]: 60_000,
-  [ethKey]: 3_000,
-}
+const runePrice = 2
 
 const btcLp: DefiPosition = {
   id: 'thorchain-lp-btc-btc',
@@ -31,9 +17,11 @@ const btcLp: DefiPosition = {
   ticker: 'BTC',
   type: 'lp',
   chain: Chain.THORChain,
-  coin: btcCoin,
+  coin: { ...chainFeeCoin[Chain.Bitcoin], chain: Chain.Bitcoin },
   poolAsset: 'BTC.BTC',
   legacyIds: ['thor-lp-rune-btc'],
+  // 1 BTC = 30,000 RUNE
+  poolAssetPrice: 30_000,
 }
 
 const ethLp: DefiPosition = {
@@ -42,19 +30,21 @@ const ethLp: DefiPosition = {
   ticker: 'ETH',
   type: 'lp',
   chain: Chain.THORChain,
-  coin: ethCoin,
+  coin: { ...chainFeeCoin[Chain.Ethereum], chain: Chain.Ethereum },
   poolAsset: 'ETH.ETH',
   legacyIds: ['thor-lp-rune-eth'],
+  // 1 ETH = 1,500 RUNE
+  poolAssetPrice: 1_500,
 }
 
-// 10 RUNE × $2 + 0.001 BTC × $60,000 = $80
+// (10 RUNE + 0.001 BTC × 30,000) × $2 = $80
 const btcLpAmounts: LpPositionAmounts = {
   position: btcLp,
   runeAmount: 10,
   assetAmount: 0.001,
 }
 
-// 5 RUNE × $2 + 0.01 ETH × $3,000 = $40
+// (5 RUNE + 0.01 ETH × 1,500) × $2 = $40
 const ethLpAmounts: LpPositionAmounts = {
   position: ethLp,
   runeAmount: 5,
@@ -103,7 +93,7 @@ const thorchainVault = {
   selectedPositionIds: allSelected,
   positions: bondAndStake,
   lpPositions: [btcLpAmounts, ethLpAmounts],
-  prices,
+  basePrice: runePrice,
 }
 
 describe('getDefiChainPortfolio', () => {
@@ -152,18 +142,59 @@ describe('getDefiChainPortfolio', () => {
     })
   })
 
-  it('values the RUNE leg alone when the pool asset has no price yet', () => {
+  it('prices the pool asset through its pool, not a token price feed', () => {
+    // An obscure token the price feeds do not know: 3,000 of it is worth
+    // 2 RUNE in its pool, so the position is 4 RUNE × $2, not millions.
+    const gldLp: DefiPosition = {
+      ...ethLp,
+      id: 'thorchain-lp-arb-gld',
+      name: 'RUNE/GLD',
+      ticker: 'GLD',
+      poolAsset: 'ARB.GLD-0XAFD0',
+      legacyIds: [],
+      poolAssetPrice: 2 / 3_000,
+    }
+
     expect(
       getDefiChainPortfolio({
         ...thorchainVault,
         positions: undefined,
-        lpPositions: [btcLpAmounts],
-        prices: { [runeKey]: 2 },
+        selectedPositionIds: ['thorchain-lp-arb-gld'],
+        lpPositions: [{ position: gldLp, runeAmount: 2, assetAmount: 3_000 }],
+      })
+    ).toEqual({
+      totalFiat: expect.closeTo(8),
+      positionsWithBalanceCount: 1,
+    })
+  })
+
+  it('values the RUNE leg alone when the pool has no asset price yet', () => {
+    expect(
+      getDefiChainPortfolio({
+        ...thorchainVault,
+        positions: undefined,
+        lpPositions: [
+          {
+            ...btcLpAmounts,
+            position: { ...btcLp, poolAssetPrice: undefined },
+          },
+        ],
       })
     ).toEqual({
       totalFiat: expect.closeTo(20),
       positionsWithBalanceCount: 1,
     })
+  })
+
+  it('still counts an LP position while the RUNE price is missing', () => {
+    expect(
+      getDefiChainPortfolio({
+        ...thorchainVault,
+        positions: undefined,
+        lpPositions: [btcLpAmounts],
+        basePrice: undefined,
+      })
+    ).toEqual({ totalFiat: 0, positionsWithBalanceCount: 1 })
   })
 
   it('ignores a selected pool the vault holds nothing in', () => {
@@ -177,27 +208,29 @@ describe('getDefiChainPortfolio', () => {
   })
 
   it('prices MayaChain LP positions in CACAO', () => {
-    const mayaBtcLp: DefiPosition = {
-      ...btcLp,
-      id: 'mayachain-lp-btc-btc',
-      name: 'CACAO/BTC',
+    const mayaEthLp: DefiPosition = {
+      ...ethLp,
+      id: 'mayachain-lp-eth-eth',
+      name: 'CACAO/ETH',
       chain: Chain.MayaChain,
       legacyIds: [],
+      // 1 ETH = 16,780 CACAO
+      poolAssetPrice: 16_780,
     }
 
     expect(
       getDefiChainPortfolio({
         chain: Chain.MayaChain,
-        selectedPositionIds: ['mayachain-lp-btc-btc'],
+        selectedPositionIds: ['mayachain-lp-eth-eth'],
         positions: undefined,
-        // 100 CACAO × $0.50 + 0.001 BTC × $60,000 = $110
+        // (13.2265 CACAO + 0.0008 ETH × 16,780) × $0.123
         lpPositions: [
-          { position: mayaBtcLp, runeAmount: 100, assetAmount: 0.001 },
+          { position: mayaEthLp, runeAmount: 13.2265, assetAmount: 0.0008 },
         ],
-        prices,
+        basePrice: 0.123,
       })
     ).toEqual({
-      totalFiat: expect.closeTo(110),
+      totalFiat: expect.closeTo((13.2265 + 0.0008 * 16_780) * 0.123),
       positionsWithBalanceCount: 1,
     })
   })
@@ -208,7 +241,7 @@ describe('getDefiChainPortfolio', () => {
         ...thorchainVault,
         positions: undefined,
         lpPositions: undefined,
-        prices: undefined,
+        basePrice: undefined,
       })
     ).toEqual({ totalFiat: 0, positionsWithBalanceCount: 0 })
   })

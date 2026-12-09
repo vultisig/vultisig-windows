@@ -38,6 +38,8 @@ export type DefiPosition = {
   poolAsset?: string
   legacyIds?: string[]
   apr?: number
+  /** The pool asset's price in RUNE or CACAO, from Midgard; LP positions only. */
+  poolAssetPrice?: number
 }
 
 /** The chains whose DeFi page lists THORChain-style liquidity pool positions. */
@@ -351,6 +353,8 @@ type MidgardPool = {
   asset: string
   poolAPY?: string
   annualPercentageRate?: string
+  /** The asset's price in the pool's base asset (RUNE or CACAO). */
+  assetPrice?: string
 }
 
 const fetchThorchainPools = () =>
@@ -396,6 +400,13 @@ export const mapLpPoolsToPositions = ({
       const aprNumber =
         aprValue !== undefined ? Number.parseFloat(aprValue) * 100 : undefined
       const apr = Number.isFinite(aprNumber) ? aprNumber : undefined
+      const poolAssetPriceNumber =
+        pool?.assetPrice !== undefined
+          ? Number.parseFloat(pool.assetPrice)
+          : undefined
+      const poolAssetPrice = Number.isFinite(poolAssetPriceNumber)
+        ? poolAssetPriceNumber
+        : undefined
 
       return {
         id: buildLpPositionId({ chain, poolAsset: parsed.poolAsset }),
@@ -407,6 +418,7 @@ export const mapLpPoolsToPositions = ({
         poolAsset: parsed.poolAsset,
         legacyIds,
         apr,
+        poolAssetPrice,
       }
     })
     .sort((left, right) => {

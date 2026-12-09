@@ -9,6 +9,7 @@ import {
 } from '@core/ui/storage/defiPositions'
 import { useCurrentVaultAddress } from '@core/ui/vault/state/currentVaultCoins'
 import { Chain } from '@vultisig/core-chain/Chain'
+import { coinKeyToString } from '@vultisig/core-chain/coin/Coin'
 
 import { featureFlags } from '../../../featureFlags'
 import { useMayaLpPositionsQuery } from '../queries/useMayaLpPositionsQuery'
@@ -26,10 +27,11 @@ type UseLpPositionsPortfolioInput = {
 
 /**
  * The inputs `getDefiChainPortfolio` needs to value a chain's selected LP
- * positions: their redeemable amounts and the prices of the base coin and
- * each pool asset. Nothing is fetched until the user has an LP position
- * selected and the LPs tab is on, so the home-screen rollup stays free for
- * everyone else, and nothing spins forever for a vault with no address.
+ * positions: their redeemable amounts and the base coin's fiat price. Pool
+ * assets are priced through their pool, so no other price is needed.
+ * Nothing is fetched until the user has an LP position selected and the LPs
+ * tab is on, so the home-screen rollup stays free for everyone else, and
+ * nothing spins forever for a vault with no address.
  */
 export const useLpPositionsPortfolio = ({
   chain,
@@ -65,13 +67,9 @@ export const useLpPositionsPortfolio = ({
     [Chain.MayaChain]: mayaLpQuery,
   }[chain]
 
+  const baseCoin = lpBaseCoin[chain]
   const pricesQuery = useCoinPricesQuery({
-    coins: isActive
-      ? [
-          lpBaseCoin[chain],
-          ...selectedLpPositions.flatMap(({ coin }) => (coin ? [coin] : [])),
-        ]
-      : [],
+    coins: isActive ? [baseCoin] : [],
   })
 
   const hasSelectedLpPositions = selectedLpPositions.length > 0
@@ -86,7 +84,7 @@ export const useLpPositionsPortfolio = ({
 
   return {
     lpPositions,
-    prices: pricesQuery.data,
+    basePrice: pricesQuery.data?.[coinKeyToString(baseCoin)],
     isLoading,
     error: isActive
       ? (poolsQuery.error ?? lpQuery.error ?? pricesQuery.errors[0] ?? null)

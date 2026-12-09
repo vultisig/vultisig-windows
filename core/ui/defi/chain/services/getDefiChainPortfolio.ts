@@ -1,5 +1,5 @@
 import { Chain } from '@vultisig/core-chain/Chain'
-import { Coin, coinKeyToString } from '@vultisig/core-chain/coin/Coin'
+import { Coin } from '@vultisig/core-chain/coin/Coin'
 import { sum } from '@vultisig/lib-utils/array/sum'
 
 import {
@@ -26,8 +26,8 @@ type GetDefiChainPortfolioInput = {
   /** Bond and stake positions with fiat already joined. */
   positions: DefiChainPositions | undefined
   lpPositions: LpPositionAmounts[] | undefined
-  /** Fiat prices keyed by `coinKeyToString`, covering the base coin and each pool asset. */
-  prices: Record<string, number> | undefined
+  /** The RUNE or CACAO fiat price; pool assets are priced through their pool. */
+  basePrice: number | undefined
 }
 
 /** A THORChain or MayaChain DeFi page's fiat total and how many positions hold a balance. */
@@ -58,17 +58,18 @@ const toAggregatorPositions: Record<
 /**
  * Sums every position a THORChain or MayaChain DeFi page lists: selected bond
  * and stake positions, plus selected liquidity pool positions. An LP position
- * is valued as its redeemable base amount at the RUNE/CACAO price plus its
- * redeemable asset amount at the pool asset's price. A source that has not
- * loaded, or a coin without a price, contributes nothing rather than
- * blocking the rest.
+ * is valued in RUNE/CACAO first, redeemable base amount plus redeemable asset
+ * amount at the pool's own asset price, then at the base coin's fiat price.
+ * Pricing through the pool keeps obscure pool tokens that no price feed
+ * knows from being mispriced. A source that has not loaded, or a pool
+ * without a price, contributes nothing rather than blocking the rest.
  */
 export const getDefiChainPortfolio = ({
   chain,
   selectedPositionIds,
   positions,
   lpPositions,
-  prices,
+  basePrice = 0,
 }: GetDefiChainPortfolioInput): DefiChainPortfolio => {
   const aggregates = aggregateDefiPositions({
     chain,
@@ -76,18 +77,14 @@ export const getDefiChainPortfolio = ({
     ...toAggregatorPositions[chain](positions),
   })
 
-  const basePrice = prices?.[coinKeyToString(lpBaseCoin[chain])] ?? 0
-
   const lpValues = (lpPositions ?? []).flatMap(
     ({ position, runeAmount, assetAmount }) => {
       if (!isDefiPositionSelected({ position, selectedPositionIds })) return []
       if (runeAmount <= 0 && assetAmount <= 0) return []
 
-      const assetPrice = position.coin
-        ? (prices?.[coinKeyToString(position.coin)] ?? 0)
-        : 0
+      const assetValueInBase = assetAmount * (position.poolAssetPrice ?? 0)
 
-      return [runeAmount * basePrice + assetAmount * assetPrice]
+      return [(runeAmount + assetValueInBase) * basePrice]
     }
   )
 

@@ -57,7 +57,7 @@ export const useDefiChainPortfolio = ({
       selectedPositionIds,
       positions: positionsQuery.data,
       lpPositions: lp.lpPositions,
-      prices: lp.prices,
+      basePrice: lp.basePrice,
     }),
     isLoading,
     error: positionsQuery.error ?? lp.error,
