@@ -39,14 +39,14 @@ const ethLp: DefiPosition = {
 
 // (10 RUNE + 0.001 BTC × 30,000) × $2 = $80
 const btcLpAmounts: LpPositionAmounts = {
-  position: btcLp,
+  position: { id: btcLp.id },
   runeAmount: 10,
   assetAmount: 0.001,
 }
 
 // (5 RUNE + 0.01 ETH × 1,500) × $2 = $40
 const ethLpAmounts: LpPositionAmounts = {
-  position: ethLp,
+  position: { id: ethLp.id },
   runeAmount: 5,
   assetAmount: 0.01,
 }
@@ -92,7 +92,8 @@ const thorchainVault = {
   chain: Chain.THORChain,
   selectedPositionIds: allSelected,
   positions: bondAndStake,
-  lpPositions: [btcLpAmounts, ethLpAmounts],
+  lpPositions: [btcLp, ethLp],
+  lpAmounts: [btcLpAmounts, ethLpAmounts],
   basePrice: runePrice,
 }
 
@@ -142,6 +143,36 @@ describe('getDefiChainPortfolio', () => {
     })
   })
 
+  it('prices with the current pool list, not a price cached with the amounts', () => {
+    // The pool list refreshes on its own; the amounts read does not. A BTC
+    // quote that moved from 30,000 to 40,000 RUNE must show in the total.
+    expect(
+      getDefiChainPortfolio({
+        ...thorchainVault,
+        positions: undefined,
+        lpPositions: [{ ...btcLp, poolAssetPrice: 40_000 }],
+        lpAmounts: [btcLpAmounts],
+      })
+    ).toEqual({
+      totalFiat: expect.closeTo(100),
+      positionsWithBalanceCount: 1,
+    })
+  })
+
+  it('ignores amounts for a pool the list no longer carries', () => {
+    expect(
+      getDefiChainPortfolio({
+        ...thorchainVault,
+        positions: undefined,
+        lpPositions: [ethLp],
+        lpAmounts: [btcLpAmounts, ethLpAmounts],
+      })
+    ).toEqual({
+      totalFiat: expect.closeTo(40),
+      positionsWithBalanceCount: 1,
+    })
+  })
+
   it('prices the pool asset through its pool, not a token price feed', () => {
     // An obscure token the price feeds do not know: 3,000 of it is worth
     // 2 RUNE in its pool, so the position is 4 RUNE × $2, not millions.
@@ -160,7 +191,10 @@ describe('getDefiChainPortfolio', () => {
         ...thorchainVault,
         positions: undefined,
         selectedPositionIds: ['thorchain-lp-arb-gld'],
-        lpPositions: [{ position: gldLp, runeAmount: 2, assetAmount: 3_000 }],
+        lpPositions: [gldLp],
+        lpAmounts: [
+          { position: { id: gldLp.id }, runeAmount: 2, assetAmount: 3_000 },
+        ],
       })
     ).toEqual({
       totalFiat: expect.closeTo(8),
@@ -173,12 +207,8 @@ describe('getDefiChainPortfolio', () => {
       getDefiChainPortfolio({
         ...thorchainVault,
         positions: undefined,
-        lpPositions: [
-          {
-            ...btcLpAmounts,
-            position: { ...btcLp, poolAssetPrice: undefined },
-          },
-        ],
+        lpPositions: [{ ...btcLp, poolAssetPrice: undefined }],
+        lpAmounts: [btcLpAmounts],
       })
     ).toEqual({
       totalFiat: expect.closeTo(20),
@@ -191,7 +221,7 @@ describe('getDefiChainPortfolio', () => {
       getDefiChainPortfolio({
         ...thorchainVault,
         positions: undefined,
-        lpPositions: [btcLpAmounts],
+        lpAmounts: [btcLpAmounts],
         basePrice: undefined,
       })
     ).toEqual({ totalFiat: 0, positionsWithBalanceCount: 1 })
@@ -202,7 +232,9 @@ describe('getDefiChainPortfolio', () => {
       getDefiChainPortfolio({
         ...thorchainVault,
         positions: undefined,
-        lpPositions: [{ position: btcLp, runeAmount: 0, assetAmount: 0 }],
+        lpAmounts: [
+          { position: { id: btcLp.id }, runeAmount: 0, assetAmount: 0 },
+        ],
       })
     ).toEqual({ totalFiat: 0, positionsWithBalanceCount: 0 })
   })
@@ -224,8 +256,13 @@ describe('getDefiChainPortfolio', () => {
         selectedPositionIds: ['mayachain-lp-eth-eth'],
         positions: undefined,
         // (13.2265 CACAO + 0.0008 ETH × 16,780) × $0.123
-        lpPositions: [
-          { position: mayaEthLp, runeAmount: 13.2265, assetAmount: 0.0008 },
+        lpPositions: [mayaEthLp],
+        lpAmounts: [
+          {
+            position: { id: mayaEthLp.id },
+            runeAmount: 13.2265,
+            assetAmount: 0.0008,
+          },
         ],
         basePrice: 0.123,
       })
@@ -240,7 +277,7 @@ describe('getDefiChainPortfolio', () => {
       getDefiChainPortfolio({
         ...thorchainVault,
         positions: undefined,
-        lpPositions: undefined,
+        lpAmounts: undefined,
         basePrice: undefined,
       })
     ).toEqual({ totalFiat: 0, positionsWithBalanceCount: 0 })

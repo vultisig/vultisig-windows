@@ -11,9 +11,9 @@ import { mayaCoin, runeCoin } from '../queries/tokens'
 import { DefiChainPositions } from '../queries/types'
 import { aggregateDefiPositions } from './defiPositionAggregator'
 
-/** A liquidity pool position with its redeemable base-asset and pool-asset amounts. */
+/** The redeemable base-asset and pool-asset amounts of one liquidity pool position. */
 export type LpPositionAmounts = {
-  position: DefiPosition
+  position: Pick<DefiPosition, 'id'>
   /** Redeemable RUNE or CACAO, in whole coins. */
   runeAmount: number
   /** Redeemable pool asset, in whole coins. */
@@ -25,7 +25,10 @@ type GetDefiChainPortfolioInput = {
   selectedPositionIds: string[]
   /** Bond and stake positions with fiat already joined. */
   positions: DefiChainPositions | undefined
-  lpPositions: LpPositionAmounts[] | undefined
+  /** The chain's LP positions as the pool list currently describes them, prices included. */
+  lpPositions: DefiPosition[]
+  /** Redeemable amounts per LP position, as last read from the node. */
+  lpAmounts: LpPositionAmounts[] | undefined
   /** The RUNE or CACAO fiat price; pool assets are priced through their pool. */
   basePrice: number | undefined
 }
@@ -61,14 +64,17 @@ const toAggregatorPositions: Record<
  * is valued in RUNE/CACAO first, redeemable base amount plus redeemable asset
  * amount at the pool's own asset price, then at the base coin's fiat price.
  * Pricing through the pool keeps obscure pool tokens that no price feed
- * knows from being mispriced. A source that has not loaded, or a pool
- * without a price, contributes nothing rather than blocking the rest.
+ * knows from being mispriced. The price comes from the current pool list,
+ * not from the amounts read, which are cached longer and refreshed
+ * separately. A source that has not loaded, or a pool without a price,
+ * contributes nothing rather than blocking the rest.
  */
 export const getDefiChainPortfolio = ({
   chain,
   selectedPositionIds,
   positions,
   lpPositions,
+  lpAmounts,
   basePrice = 0,
 }: GetDefiChainPortfolioInput): DefiChainPortfolio => {
   const aggregates = aggregateDefiPositions({
@@ -77,16 +83,23 @@ export const getDefiChainPortfolio = ({
     ...toAggregatorPositions[chain](positions),
   })
 
-  const lpValues = (lpPositions ?? []).flatMap(
-    ({ position, runeAmount, assetAmount }) => {
-      if (!isDefiPositionSelected({ position, selectedPositionIds })) return []
-      if (runeAmount <= 0 && assetAmount <= 0) return []
-
-      const assetValueInBase = assetAmount * (position.poolAssetPrice ?? 0)
-
-      return [(runeAmount + assetValueInBase) * basePrice]
-    }
+  const amountsByPositionId = new Map(
+    (lpAmounts ?? []).map(amounts => [amounts.position.id, amounts])
   )
+
+  const lpValues = lpPositions.flatMap(position => {
+    if (!isDefiPositionSelected({ position, selectedPositionIds })) return []
+
+    const amounts = amountsByPositionId.get(position.id)
+    if (!amounts) return []
+
+    const { runeAmount, assetAmount } = amounts
+    if (runeAmount <= 0 && assetAmount <= 0) return []
+
+    const assetValueInBase = assetAmount * (position.poolAssetPrice ?? 0)
+
+    return [(runeAmount + assetValueInBase) * basePrice]
+  })
 
   return {
     totalFiat: aggregates.totalFiat + sum(lpValues),

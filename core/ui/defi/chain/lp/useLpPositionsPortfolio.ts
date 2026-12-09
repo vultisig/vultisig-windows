@@ -27,8 +27,9 @@ type UseLpPositionsPortfolioInput = {
 
 /**
  * The inputs `getDefiChainPortfolio` needs to value a chain's selected LP
- * positions: their redeemable amounts and the base coin's fiat price. Pool
- * assets are priced through their pool, so no other price is needed.
+ * positions: the positions as the pool list currently prices them, their
+ * redeemable amounts and the base coin's fiat price. Pool assets are priced
+ * through their pool, so no other price is needed.
  * Nothing is fetched until the user has an LP position selected and the LPs
  * tab is on, so the home-screen rollup stays free for everyone else, and
  * nothing spins forever for a vault with no address.
@@ -80,10 +81,11 @@ export const useLpPositionsPortfolio = ({
     (poolsQuery.isPending ||
       (hasSelectedLpPositions && (lpQuery.isPending || pricesQuery.isPending)))
 
-  const lpPositions: LpPositionAmounts[] | undefined = lpQuery.data
+  const lpAmounts: LpPositionAmounts[] | undefined = lpQuery.data
 
   return {
-    lpPositions,
+    lpPositions: selectedLpPositions,
+    lpAmounts,
     basePrice: pricesQuery.data?.[coinKeyToString(baseCoin)],
     isLoading,
     error: isActive
