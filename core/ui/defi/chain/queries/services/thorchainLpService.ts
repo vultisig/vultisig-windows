@@ -26,32 +26,41 @@ export type ThorchainLpPositionData = {
   assetDepositValue: string
 }
 
+/**
+ * Reads the address's record on a THORChain pool. Returns `null` only when
+ * thornode has no record; any other failure throws, so a failed read is never
+ * mistaken for an empty position and valued at zero.
+ */
 const fetchThorchainLpPosition = async (
   poolAsset: string,
   address: string
 ): Promise<ThorchainLpPositionData | null> => {
   const url = `${thornodeBaseUrl}/pool/${poolAsset}/liquidity_provider/${address}`
 
-  try {
-    const response = await fetch(url)
+  const response = await fetch(url)
 
-    if (!response.ok) return null
+  if (response.status === 404) return null
 
-    const data: ThorchainLiquidityProviderResponse = await response.json()
+  if (!response.ok) {
+    throw new Error(`THORChain LP record request failed: ${response.status}`)
+  }
 
-    return {
-      poolAsset: data.asset,
-      runeRedeemValue: data.rune_redeem_value,
-      assetRedeemValue: data.asset_redeem_value,
-      units: data.units,
-      runeDepositValue: data.rune_deposit_value,
-      assetDepositValue: data.asset_deposit_value,
-    }
-  } catch {
-    return null
+  const data: ThorchainLiquidityProviderResponse = await response.json()
+
+  return {
+    poolAsset: data.asset,
+    runeRedeemValue: data.rune_redeem_value,
+    assetRedeemValue: data.asset_redeem_value,
+    units: data.units,
+    runeDepositValue: data.rune_deposit_value,
+    assetDepositValue: data.asset_deposit_value,
   }
 }
 
+/**
+ * The address's records on the given pools, in parallel. Pools the address
+ * holds no units in are left out; a failed read rejects the whole call.
+ */
 export const fetchThorchainLpPositions = async (
   poolAssets: string[],
   address: string

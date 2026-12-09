@@ -42,4 +42,26 @@ describe('mayachainLpService', () => {
     expect(runeAmount).toBeCloseTo(14.917393921, 9)
     expect(assetAmount).toBeCloseTo(0.00065786, 12)
   })
+
+  it('leaves out a pool mayanode has no record for', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('not found', { status: 404 }))
+    )
+
+    await expect(
+      fetchMayachainLpPositions({ poolAssets: ['ETH.ETH'], address: 'maya1me' })
+    ).resolves.toEqual([])
+  })
+
+  it('rejects on a failed read rather than reporting an empty position', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('upstream error', { status: 502 }))
+    )
+
+    await expect(
+      fetchMayachainLpPositions({ poolAssets: ['ETH.ETH'], address: 'maya1me' })
+    ).rejects.toThrow('502')
+  })
 })
