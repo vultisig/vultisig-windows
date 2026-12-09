@@ -81,10 +81,11 @@ export const useDefiChainPortfolios = () => {
     coins: [{ ...chainFeeCoin[Chain.QBTC], chain: Chain.QBTC }],
   })
 
-  // TON nominator-pool staking. The aggregated position (active + pending
-  // deposit) is read live from tonapi; its TON value × spot price rolls into
-  // the DeFi total. Opt-in like the other chains: the rollup below is gated on
-  // `tonSelectedPositions` so a disabled position contributes nothing.
+  // TON nominator-pool staking. Funded nominator pools (active, pending, and
+  // ready withdrawals) are read live from tonapi; their TON value × spot price
+  // rolls into the DeFi total. Opt-in like the other chains: the rollup below
+  // is gated on `tonSelectedPositions` so a disabled position contributes
+  // nothing.
   const tonAddress = useCurrentVaultAddress(Chain.Ton)
   const tonStakePositionQuery = useTonStakePositionQuery(tonAddress)
   const tonPricesQuery = useCoinPricesQuery({
@@ -208,21 +209,20 @@ export const useDefiChainPortfolios = () => {
       // Respect the position opt-in: a disabled `ton-stake-ton` hides the
       // balance and count, matching the "No positions selected" empty state.
       const isSelected = tonSelectedPositions.length > 0
-      const position = isSelected ? tonStakePositionQuery.data : undefined
+      const positions = isSelected ? (tonStakePositionQuery.data ?? []) : []
       const price = tonPricesQuery.data?.[coinKeyToString({ chain: Chain.Ton })]
-      const stakedUi = position
-        ? Number(
-            fromChainAmount(
-              position.stakedAmount,
-              chainFeeCoin[Chain.Ton].decimals
-            )
-          )
-        : 0
+      const stakedAmount = positions.reduce(
+        (total, position) => total + position.stakedAmount,
+        0n
+      )
+      const stakedUi = Number(
+        fromChainAmount(stakedAmount, chainFeeCoin[Chain.Ton].decimals)
+      )
 
       portfolios.push({
         chain: Chain.Ton,
         totalFiat: price !== undefined ? stakedUi * price : 0,
-        positionsWithBalanceCount: position ? 1 : 0,
+        positionsWithBalanceCount: positions.length,
         isLoading:
           isSelected &&
           (tonStakePositionQuery.isPending || tonPricesQuery.isPending),

@@ -1549,6 +1549,7 @@ export const zh = {
   ton_stake_unsupported_pool: '此质押池实现不支持质押。',
   ton_unstake_unsupported_pool: '此质押池实现不支持解除质押。',
   ton_withdrawal_pending: '提取处理中——{{date}}解锁',
+  ton_withdrawal_ready: '提取已就绪--再次发送 "Withdraw" 以领取资金。',
   ton_stake_pool_picker_header: '质押池',
   broadcast_error: '网络拒绝了此交易',
   broadcast_error_description:
