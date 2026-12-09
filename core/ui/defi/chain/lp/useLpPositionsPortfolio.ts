@@ -88,6 +88,8 @@ export const useLpPositionsPortfolio = ({
     lpPositions,
     prices: pricesQuery.data,
     isLoading,
-    error: isActive ? (poolsQuery.error ?? lpQuery.error) : null,
+    error: isActive
+      ? (poolsQuery.error ?? lpQuery.error ?? pricesQuery.errors[0] ?? null)
+      : null,
   }
 }
