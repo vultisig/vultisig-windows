@@ -40,7 +40,8 @@ export type DefiPosition = {
   apr?: number
 }
 
-type LpSupportedChain = typeof Chain.THORChain | typeof Chain.MayaChain
+/** The chains whose DeFi page lists THORChain-style liquidity pool positions. */
+export type LpSupportedChain = typeof Chain.THORChain | typeof Chain.MayaChain
 
 /**
  * The curated Kamino Earn vaults as selectable DeFi positions.
@@ -257,10 +258,20 @@ type BuildLpPositionIdInput = {
   poolAsset: string
 }
 
+const lpPositionIdMarker = '-lp-'
+
 const buildLpPositionId = ({ chain, poolAsset }: BuildLpPositionIdInput) => {
   const normalizedAsset = poolAsset.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()
-  return `${chain.toLowerCase()}-lp-${normalizedAsset}`
+  return `${chain.toLowerCase()}${lpPositionIdMarker}${normalizedAsset}`
 }
+
+/**
+ * Whether a stored position id names a liquidity pool position, current or
+ * legacy (`thor-lp-rune-*`). Lets callers know LP data is wanted before the
+ * pool list that resolves the id has been fetched.
+ */
+export const isLpDefiPositionId = (positionId: string) =>
+  positionId.includes(lpPositionIdMarker)
 
 type ParsedPoolAsset = {
   chain: Chain
@@ -406,12 +417,22 @@ export const mapLpPoolsToPositions = ({
     })
 }
 
-const useDefiLpPoolsQuery = (chain: Chain) => {
+type UseDefiLpPoolsQueryInput = {
+  chain: Chain
+  /** Skip the Midgard read where no LP position is in play; defaults to `true`. */
+  enabled?: boolean
+}
+
+/** The pools open for adds on THORChain or MayaChain; inactive for other chains. */
+export const useDefiLpPoolsQuery = ({
+  chain,
+  enabled = true,
+}: UseDefiLpPoolsQueryInput) => {
   const isSupported = chain === Chain.THORChain || chain === Chain.MayaChain
 
   return useQuery({
     queryKey: ['defi', chain, 'lp', 'pools'],
-    enabled: isSupported,
+    enabled: enabled && isSupported,
     queryFn: () => fetchLpPools(chain as LpSupportedChain),
   })
 }
@@ -422,7 +443,7 @@ export const useAvailableDefiPositions = (chain: Chain) => {
     [chain]
   )
 
-  const lpPoolsQuery = useDefiLpPoolsQuery(chain)
+  const lpPoolsQuery = useDefiLpPoolsQuery({ chain })
   const isLpChain = chain === Chain.THORChain || chain === Chain.MayaChain
 
   const lpPositions = useMemo(
