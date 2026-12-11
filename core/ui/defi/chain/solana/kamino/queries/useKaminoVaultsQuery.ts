@@ -4,6 +4,14 @@ import { kaminoVaultRegistry } from '@vultisig/core-chain/chains/solana/kamino/r
 import { fetchKaminoVaultInfo } from '@vultisig/core-chain/chains/solana/kamino/vaultInfo'
 import { convertDuration } from '@vultisig/lib-utils/time/convertDuration'
 
+/** The vault-hydration query key, shared with the DeFi refresh. */
+export const kaminoVaultsQueryKey = ['kaminoVaults'] as const
+
+type UseKaminoVaultsQueryInput = {
+  /** Skip the read where no Kamino vault is in play; defaults to `true`. */
+  enabled?: boolean
+}
+
 /**
  * Hydrates every curated Kamino vault with its live state and metrics.
  *
@@ -12,12 +20,12 @@ import { convertDuration } from '@vultisig/lib-utils/time/convertDuration'
  * disagrees with the registry's pinned identity — so a dropped entry is one
  * that could not be trusted, not one we chose not to show.
  */
-/** The vault-hydration query key, shared with the DeFi refresh. */
-export const kaminoVaultsQueryKey = ['kaminoVaults'] as const
-
-export const useKaminoVaultsQuery = () =>
+export const useKaminoVaultsQuery = ({
+  enabled = true,
+}: UseKaminoVaultsQueryInput = {}) =>
   useQuery({
     queryKey: kaminoVaultsQueryKey,
+    enabled,
     queryFn: async (): Promise<KaminoVaultInfo[]> => {
       const results = await Promise.allSettled(
         kaminoVaultRegistry.map(({ address }) => fetchKaminoVaultInfo(address))

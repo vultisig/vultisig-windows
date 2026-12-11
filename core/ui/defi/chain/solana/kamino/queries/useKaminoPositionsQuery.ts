@@ -10,7 +10,7 @@ import {
 import { getKaminoVaultDescriptor } from '@vultisig/core-chain/chains/solana/kamino/registry'
 
 /** One curated vault's position, as held by the current vault's Solana address. */
-type KaminoOwnedPosition = {
+export type KaminoOwnedPosition = {
   vaultAddress: string
   shares: KaminoSharePosition
   /**
@@ -24,6 +24,12 @@ type KaminoOwnedPosition = {
 export const getKaminoPositionsQueryKey = (owner: string) =>
   ['kaminoPositions', owner] as const
 
+type UseKaminoPositionsQueryInput = {
+  owner: string
+  /** Skip the read where no Kamino vault is in play; defaults to `true`. */
+  enabled?: boolean
+}
+
 /**
  * The owner's positions across the curated vaults, keyed by vault address.
  *
@@ -31,10 +37,13 @@ export const getKaminoPositionsQueryKey = (owner: string) =>
  * deposit or withdraw. Positions in vaults the registry does not carry are
  * dropped — an address we never curated cannot be valued or acted on here.
  */
-export const useKaminoPositionsQuery = (owner: string) =>
+export const useKaminoPositionsQuery = ({
+  owner,
+  enabled = true,
+}: UseKaminoPositionsQueryInput) =>
   useQuery({
     queryKey: getKaminoPositionsQueryKey(owner),
-    enabled: owner.length > 0,
+    enabled: enabled && owner.length > 0,
     staleTime: 0,
     gcTime: 0,
     queryFn: async (): Promise<Record<string, KaminoOwnedPosition>> => {
