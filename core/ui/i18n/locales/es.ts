@@ -1679,6 +1679,8 @@ export const es = {
   ton_unstake_unsupported_pool:
     'Esta implementación pool no es compatible con el retiro de staking.',
   ton_withdrawal_pending: 'Retiro pendiente: desbloquea {{date}}',
+  ton_withdrawal_ready:
+    'Retiro listo: envía "Withdraw" de nuevo para reclamar tus fondos.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'La red rechazó esta transacción.',
   broadcast_error_description:
@@ -2148,4 +2150,8 @@ export const es = {
     'Firmando {{count}} entrada. Esto tarda más de lo habitual.',
   keysign_many_inputs_other:
     'Firmando {{count}} entradas. Esto tarda más de lo habitual.',
+  bitcoin_input_signing: 'Este dispositivo firmará la transacción.',
+  output_script: 'Script de salida de Bitcoin',
+  transaction_inputs: 'Entradas de Bitcoin',
+  transaction_outputs: 'Salidas de Bitcoin',
 }

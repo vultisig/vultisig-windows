@@ -1665,6 +1665,8 @@ export const nl = {
   ton_unstake_unsupported_pool:
     'Deze implementatie van de pool wordt niet ondersteund voor unstaken.',
   ton_withdrawal_pending: 'Opname in behandeling — ontgrendelt {{date}}',
+  ton_withdrawal_ready:
+    'Opname gereed - stuur opnieuw "Withdraw" om je tegoed te claimen.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'Het netwerk heeft deze transactie geweigerd.',
   broadcast_error_description:
@@ -2137,4 +2139,8 @@ export const nl = {
     '{{count}} input wordt ondertekend. Dit duurt langer dan normaal.',
   keysign_many_inputs_other:
     '{{count}} inputs worden ondertekend. Dit duurt langer dan normaal.',
+  bitcoin_input_signing: 'Dit apparaat zal de transactie ondertekenen.',
+  output_script: 'Bitcoin-uitvoerscript',
+  transaction_inputs: 'Bitcoin-inputs',
+  transaction_outputs: 'Bitcoin-uitgangen',
 }

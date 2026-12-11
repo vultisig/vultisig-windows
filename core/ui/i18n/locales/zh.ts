@@ -1549,6 +1549,7 @@ export const zh = {
   ton_stake_unsupported_pool: '此质押池实现不支持质押。',
   ton_unstake_unsupported_pool: '此质押池实现不支持解除质押。',
   ton_withdrawal_pending: '提取处理中——{{date}}解锁',
+  ton_withdrawal_ready: '提取已就绪--再次发送 "Withdraw" 以领取资金。',
   ton_stake_pool_picker_header: '质押池',
   broadcast_error: '网络拒绝了此交易',
   broadcast_error_description:
@@ -1970,4 +1971,8 @@ export const zh = {
     '部分交易内容未在此处概述。请在签字前仔细阅读以下完整详情。',
   keysign_many_inputs_one: '正在签名{{count}}个输入。这比平时耗时更长。',
   keysign_many_inputs_other: '正在签名{{count}}个输入。这比平时耗时更长。',
+  bitcoin_input_signing: '此设备将对交易进行签名。',
+  output_script: '比特币输出脚本',
+  transaction_inputs: '比特币输入',
+  transaction_outputs: '比特币输出',
 }

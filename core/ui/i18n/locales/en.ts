@@ -16,6 +16,7 @@ export const en = {
   add_to_address_book: 'Add to Address Book',
   add_suggested_token: 'Add Suggested Token',
   bech32_prefix: 'Address Prefix',
+  bitcoin_input_signing: 'This device will sign the transaction',
   chain_id: 'Chain ID',
   fee_currency: 'Fee Currency',
   rest_endpoint: 'REST Endpoint',
@@ -811,6 +812,7 @@ export const en = {
   basis_points: 'Basis Points',
   optionalDevice: 'Optional Device',
   other: 'Other',
+  output_script: 'Bitcoin output script',
   overview: 'Overview',
   passcodes_do_not_match: 'Passcodes do not match.',
   password: 'Password',
@@ -1470,6 +1472,8 @@ export const en = {
   track: 'Track',
   transaction: 'Transaction',
   transaction_details: 'Transaction Details',
+  transaction_inputs: 'Bitcoin inputs',
+  transaction_outputs: 'Bitcoin outputs',
   transaction_not_fully_summarized:
     "Part of this transaction isn't summarized here. Review the full details below before you sign.",
   transaction_has_risk:
@@ -1667,6 +1671,8 @@ export const en = {
   ton_unstake_unsupported_pool:
     'This pool implementation is not supported for unstaking.',
   ton_withdrawal_pending: 'Withdrawal pending — unlocks {{date}}',
+  ton_withdrawal_ready:
+    'Withdrawal ready — send "Withdraw" again to claim your funds.',
   value: 'Value',
   vault: 'Vault',
   vaultCheckUpdatePage: {

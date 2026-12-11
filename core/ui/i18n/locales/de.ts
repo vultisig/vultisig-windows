@@ -1697,6 +1697,8 @@ export const de = {
   ton_unstake_unsupported_pool:
     'Diese Pool-Implementierung wird für das Unstaking nicht unterstützt.',
   ton_withdrawal_pending: 'Auszahlung ausstehend – verfügbar ab {{date}}',
+  ton_withdrawal_ready:
+    'Auszahlung bereit - sende erneut "Withdraw", um deine Mittel abzuholen.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'Das Netzwerk hat diese Transaktion abgelehnt.',
   broadcast_error_description:
@@ -2169,4 +2171,8 @@ export const de = {
     '{{count}} Input wird signiert. Das dauert länger als üblich.',
   keysign_many_inputs_other:
     '{{count}} Inputs werden signiert. Das dauert länger als üblich.',
+  bitcoin_input_signing: 'Dieses Gerät wird die Transaktion signieren.',
+  output_script: 'Bitcoin-Ausgabeskript',
+  transaction_inputs: 'Bitcoin-Eingaben',
+  transaction_outputs: 'Bitcoin-Ausgaben',
 }

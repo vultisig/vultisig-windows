@@ -1668,6 +1668,8 @@ export const hr = {
   ton_unstake_unsupported_pool:
     'Ova implementacija poola nije podržana za povlačenje uloga.',
   ton_withdrawal_pending: 'Isplata na čekanju — otključava {{date}}',
+  ton_withdrawal_ready:
+    'Isplata spremna - pošaljite "Withdraw" ponovno kako biste preuzeli sredstva.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'Mreža je odbila ovu transakciju',
   broadcast_error_description:
@@ -2131,4 +2133,8 @@ export const hr = {
     'Potpisuju se {{count}} ulaza. To traje dulje nego inače.',
   keysign_many_inputs_other:
     'Potpisuje se {{count}} ulaza. To traje dulje nego inače.',
+  bitcoin_input_signing: 'Ovaj uređaj će potpisati transakciju',
+  output_script: 'Izlazni skript za Bitcoin',
+  transaction_inputs: 'Bitcoin unosi',
+  transaction_outputs: 'Izlazi Bitcoina',
 }

@@ -1628,6 +1628,7 @@ export const ko = {
   ton_stake_unsupported_pool: '이 풀 구현은 스테이킹을 지원하지 않습니다.',
   ton_unstake_unsupported_pool: '이 풀 구현은 언스테이킹을 지원하지 않습니다.',
   ton_withdrawal_pending: '출금 대기 중 — {{date}}에 잠금 해제',
+  ton_withdrawal_ready: '출금 준비됨 - "Withdraw"를 다시 보내 자금을 받으세요.',
   ton_stake_pool_picker_header: '풀',
   broadcast_error: '네트워크에서 이 거래을 거부했습니다',
   broadcast_error_description:
@@ -2082,4 +2083,8 @@ export const ko = {
     '입력 {{count}}개에 서명하는 중입니다. 평소보다 시간이 더 걸립니다.',
   keysign_many_inputs_other:
     '입력 {{count}}개에 서명하는 중입니다. 평소보다 시간이 더 걸립니다.',
+  bitcoin_input_signing: '이 장치가 거래에 서명할 것입니다.',
+  output_script: '비트코인 출력 스크립트',
+  transaction_inputs: '비트코인 입력',
+  transaction_outputs: '비트코인 출력',
 }

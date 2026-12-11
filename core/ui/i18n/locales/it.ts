@@ -1685,6 +1685,8 @@ export const it = {
   ton_unstake_unsupported_pool:
     'Questa implementazione pool non è supportata per lo sblocco in staking.',
   ton_withdrawal_pending: 'Prelievo in sospeso — sblocca {{date}}',
+  ton_withdrawal_ready:
+    'Prelievo pronto: invia di nuovo "Withdraw" per riscuotere i tuoi fondi.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'La rete ha rifiutato questa transazione',
   broadcast_error_description:
@@ -2154,4 +2156,8 @@ export const it = {
     'Firma di {{count}} input in corso. Richiede più tempo del solito.',
   keysign_many_inputs_other:
     'Firma di {{count}} input in corso. Richiede più tempo del solito.',
+  bitcoin_input_signing: 'Questo dispositivo firmerà la transazione',
+  output_script: 'Script di output Bitcoin',
+  transaction_inputs: 'Input Bitcoin',
+  transaction_outputs: 'output di Bitcoin',
 }
