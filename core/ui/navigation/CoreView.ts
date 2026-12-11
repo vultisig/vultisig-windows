@@ -40,7 +40,10 @@ export type CoreView =
   | { id: 'createVaultFolder' }
   | { id: 'currencySettings' }
   | { id: 'homeDisplaySettings' }
-  | { id: 'deeplink'; state: { url: string } }
+  | {
+      id: 'deeplink'
+      state: { url: string; requiresJoinConfirmation?: boolean }
+    }
   | { id: 'deleteVault' }
   | {
       id: 'deposit'

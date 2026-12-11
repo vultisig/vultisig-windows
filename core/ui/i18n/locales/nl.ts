@@ -543,6 +543,10 @@ export const nl = {
   incorrect_passcode: 'Onjuiste toegangscode.',
   invalid_passcode: 'Ongeldige pincode',
   join_keygen: 'Deelnemen aan Keygen',
+  join_keygen_link_confirm: 'Deelnemen',
+  join_keygen_link_message:
+    'Deze link wil deelnemen aan een keygen- of reshare-sessie van een kluis. Ga alleen verder als je die op een ander apparaat hebt gestart.',
+  join_keygen_link_title: 'Deelnemen aan keygen-sessie?',
   join_keysign: 'Deelnemen aan Keysign',
   join_transaction: 'Deelnemen aan transactie',
   foreground_notification_generic: 'Transactie wacht op goedkeuring',

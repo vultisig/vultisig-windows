@@ -635,6 +635,10 @@ export const en = {
   incorrect_passcode: 'Incorrect passcode.',
   invalid_passcode: 'Invalid passcode',
   join_keygen: 'Join Keygen',
+  join_keygen_link_confirm: 'Join',
+  join_keygen_link_message:
+    'This link wants to join a vault keygen or reshare session. Only continue if you started it on another device.',
+  join_keygen_link_title: 'Join Keygen Session?',
   join_keysign: 'Join Keysign',
   join_transaction: 'Join transaction',
   foreground_notification_generic: 'Transaction pending approval',

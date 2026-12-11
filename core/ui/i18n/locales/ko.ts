@@ -534,6 +534,10 @@ export const ko = {
   incorrect_passcode: '패스코드가 올바르지 않습니다.',
   invalid_passcode: '잘못된 패스코드입니다',
   join_keygen: '키 생성 참여',
+  join_keygen_link_confirm: '참여',
+  join_keygen_link_message:
+    '이 링크는 볼트 키젠 또는 리셰어 세션에 참여하려고 합니다. 다른 기기에서 직접 시작한 경우에만 계속하세요.',
+  join_keygen_link_title: '키젠 세션에 참여할까요?',
   join_keysign: '키 서명 참여',
   join_transaction: '거래 참여',
   foreground_notification_generic: '승인 대기 중인 거래',
