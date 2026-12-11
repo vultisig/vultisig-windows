@@ -1,11 +1,9 @@
 import { getChainDisplayName } from '@core/ui/chain/metadata/getChainDisplayName'
-import { useDefiPositions } from '@core/ui/storage/defiPositions'
 import { Image } from '@lib/ui/image/Image'
 import { Spinner } from '@lib/ui/loaders/Spinner'
 import { Chain } from '@vultisig/core-chain/Chain'
 
-import { useDefiChainPositionsQuery } from '../queries/useDefiChainPositionsQuery'
-import { aggregateDefiPositions } from '../services/defiPositionAggregator'
+import { useDefiChainPortfolio } from '../useDefiChainPortfolio'
 import { DefiBannerBalance } from './DefiBannerBalance'
 import {
   BannerContent,
@@ -14,23 +12,15 @@ import {
   MayachainLogoWrapper,
 } from './shared'
 
+/**
+ * MayaChain DeFi hero banner. Shows the fiat value of every position the
+ * MayaChain page lists: selected bond, stake and liquidity pool positions.
+ * The total comes from the same hook as the DeFi page rollup, so the banner
+ * and the chain row always agree.
+ */
 export const DefiMayachainBalanceBanner = () => {
   const chain = Chain.MayaChain
-  const selectedPositions = useDefiPositions(chain)
-  const positionsQuery = useDefiChainPositionsQuery(chain)
-
-  let totalFiat = 0
-
-  const isLoading = positionsQuery.isPending
-
-  if (positionsQuery.data) {
-    const aggregates = aggregateDefiPositions({
-      chain,
-      selectedPositionIds: selectedPositions,
-      maya: positionsQuery.data,
-    })
-    totalFiat = aggregates.totalFiat
-  }
+  const { totalFiat, isLoading } = useDefiChainPortfolio({ chain })
 
   return (
     <MayachainBannerContainer>

@@ -15,10 +15,8 @@ import { useMemo } from 'react'
 import { useDefiChains } from '../../../storage/defiChains'
 import { useDefiPositions } from '../../../storage/defiPositions'
 import { tronDefiCoins } from '../../chain/queries/tokens'
-import { useMayaDefiPositionsQuery } from '../../chain/queries/useMayaDefiPositionsQuery'
-import { useThorchainDefiPositionsQuery } from '../../chain/queries/useThorchainDefiPositionsQuery'
-import { aggregateDefiPositions } from '../../chain/services/defiPositionAggregator'
 import { useSolanaDefiPortfolio } from '../../chain/solana/useSolanaDefiPortfolio'
+import { useDefiChainPortfolio } from '../../chain/useDefiChainPortfolio'
 import { useCircleAccountUsdcFiatBalanceQuery } from '../../protocols/circle/queries/useCircleAccountUsdcFiatBalanceQuery'
 import { getDefiPortfolioBalance } from '../utils/getDefiPortfolioBalance'
 
@@ -37,11 +35,17 @@ export type DefiChainPortfolio = {
  */
 export const useDefiChainPortfolios = () => {
   const enabledChains = useDefiChains()
-  const thorchainSelectedPositions = useDefiPositions(Chain.THORChain)
-  const mayaSelectedPositions = useDefiPositions(Chain.MayaChain)
   const tonSelectedPositions = useDefiPositions(Chain.Ton)
-  const thorchainQuery = useThorchainDefiPositionsQuery()
-  const mayaQuery = useMayaDefiPositionsQuery({
+
+  // THORChain and MayaChain: selected bond, stake and LP positions. Shared
+  // with each chain's banner so the row here and the banner there always
+  // agree.
+  const thorchainPortfolio = useDefiChainPortfolio({
+    chain: Chain.THORChain,
+    enabled: enabledChains.includes(Chain.THORChain),
+  })
+  const mayaPortfolio = useDefiChainPortfolio({
+    chain: Chain.MayaChain,
     enabled: enabledChains.includes(Chain.MayaChain),
   })
   const tronResourcesQuery = useTronAccountResourcesQuery()
@@ -100,32 +104,20 @@ export const useDefiChainPortfolios = () => {
     const portfolios: DefiChainPortfolio[] = []
 
     if (enabledChains.includes(Chain.THORChain)) {
-      const aggregates = aggregateDefiPositions({
-        chain: Chain.THORChain,
-        selectedPositionIds: thorchainSelectedPositions,
-        thorchain: thorchainQuery.data,
-      })
-
       portfolios.push({
         chain: Chain.THORChain,
-        totalFiat: aggregates.totalFiat,
-        positionsWithBalanceCount: aggregates.positionsWithBalanceCount,
-        isLoading: thorchainQuery.isPending,
+        totalFiat: thorchainPortfolio.totalFiat,
+        positionsWithBalanceCount: thorchainPortfolio.positionsWithBalanceCount,
+        isLoading: thorchainPortfolio.isLoading,
       })
     }
 
     if (enabledChains.includes(Chain.MayaChain)) {
-      const aggregates = aggregateDefiPositions({
-        chain: Chain.MayaChain,
-        selectedPositionIds: mayaSelectedPositions,
-        maya: mayaQuery.data,
-      })
-
       portfolios.push({
         chain: Chain.MayaChain,
-        totalFiat: aggregates.totalFiat,
-        positionsWithBalanceCount: aggregates.positionsWithBalanceCount,
-        isLoading: mayaQuery.isPending,
+        totalFiat: mayaPortfolio.totalFiat,
+        positionsWithBalanceCount: mayaPortfolio.positionsWithBalanceCount,
+        isLoading: mayaPortfolio.isLoading,
       })
     }
 
@@ -236,12 +228,8 @@ export const useDefiChainPortfolios = () => {
     return portfolios
   }, [
     enabledChains,
-    thorchainQuery.data,
-    mayaQuery.data,
-    thorchainSelectedPositions,
-    mayaSelectedPositions,
-    thorchainQuery.isPending,
-    mayaQuery.isPending,
+    thorchainPortfolio,
+    mayaPortfolio,
     tronResourcesQuery.data,
     tronResourcesQuery.isPending,
     tronPricesQuery.data,
@@ -267,8 +255,8 @@ export const useDefiChainPortfolios = () => {
   ])
 
   const isPending =
-    (enabledChains.includes(Chain.THORChain) && thorchainQuery.isPending) ||
-    (enabledChains.includes(Chain.MayaChain) && mayaQuery.isPending) ||
+    (enabledChains.includes(Chain.THORChain) && thorchainPortfolio.isLoading) ||
+    (enabledChains.includes(Chain.MayaChain) && mayaPortfolio.isLoading) ||
     (enabledChains.includes(Chain.Tron) &&
       (tronResourcesQuery.isPending || tronPricesQuery.isPending)) ||
     (enabledChains.includes(Chain.Terra) &&
@@ -286,8 +274,8 @@ export const useDefiChainPortfolios = () => {
   const isTronEnabled = enabledChains.includes(Chain.Tron)
 
   const error =
-    thorchainQuery.error ??
-    mayaQuery.error ??
+    thorchainPortfolio.error ??
+    mayaPortfolio.error ??
     (isTronEnabled
       ? (tronResourcesQuery.error ?? tronPricesQuery.errors[0])
       : null) ??

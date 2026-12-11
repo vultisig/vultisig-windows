@@ -2,7 +2,11 @@ import { noRefetchQueryOptions } from '@lib/ui/query/utils/options'
 import { useQuery } from '@tanstack/react-query'
 import { Chain } from '@vultisig/core-chain/Chain'
 
-import { DefiPosition, useDefiPositions } from '../../../storage/defiPositions'
+import {
+  DefiPosition,
+  isDefiPositionSelected,
+  useDefiPositions,
+} from '../../../storage/defiPositions'
 import { useCurrentVaultAddress } from '../../../vault/state/currentVaultCoins'
 import {
   fetchMayachainLpPositions,
@@ -62,7 +66,12 @@ export const useMayaLpPositionsQuery = ({
             poolUnits: apiData?.units ?? '0',
           }
         })
-        .filter(p => selectedIds.includes(p.position.id))
+        .filter(({ position }) =>
+          isDefiPositionSelected({
+            position,
+            selectedPositionIds: selectedIds,
+          })
+        )
     },
     ...noRefetchQueryOptions,
     staleTime: 60_000,

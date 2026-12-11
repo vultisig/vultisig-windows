@@ -28,32 +28,36 @@ type FetchMayachainLpPositionInput = {
   address: string
 }
 
-/** Fetches a single MayaChain LP position for a given pool and address. */
+/**
+ * Reads the address's record on a MayaChain pool. Returns `null` only when
+ * mayanode has no record; any other failure throws, so a failed read is never
+ * mistaken for an empty position and valued at zero.
+ */
 const fetchMayachainLpPosition = async ({
   poolAsset,
   address,
 }: FetchMayachainLpPositionInput): Promise<ThorchainLpPositionData | null> => {
   const url = `${mayanodeBaseUrl}/pool/${poolAsset}/liquidity_provider/${address}`
 
-  try {
-    const response = await fetch(url, {
-      headers: { 'X-Client-ID': 'vultisig' },
-    })
+  const response = await fetch(url, {
+    headers: { 'X-Client-ID': 'vultisig' },
+  })
 
-    if (!response.ok) return null
+  if (response.status === 404) return null
 
-    const data: MayachainLiquidityProviderResponse = await response.json()
+  if (!response.ok) {
+    throw new Error(`MayaChain LP record request failed: ${response.status}`)
+  }
 
-    return {
-      poolAsset: data.asset,
-      runeRedeemValue: data.cacao_redeem_value,
-      assetRedeemValue: data.asset_redeem_value,
-      units: data.units,
-      runeDepositValue: data.cacao_deposit_value,
-      assetDepositValue: data.asset_deposit_value,
-    }
-  } catch {
-    return null
+  const data: MayachainLiquidityProviderResponse = await response.json()
+
+  return {
+    poolAsset: data.asset,
+    runeRedeemValue: data.cacao_redeem_value,
+    assetRedeemValue: data.asset_redeem_value,
+    units: data.units,
+    runeDepositValue: data.cacao_deposit_value,
+    assetDepositValue: data.asset_deposit_value,
   }
 }
 
@@ -62,7 +66,10 @@ type FetchMayachainLpPositionsInput = {
   address: string
 }
 
-/** Fetches MayaChain LP positions for multiple pools in parallel. */
+/**
+ * The address's records on the given pools, in parallel. Pools the address
+ * holds no units in are left out; a failed read rejects the whole call.
+ */
 export const fetchMayachainLpPositions = async ({
   poolAssets,
   address,
