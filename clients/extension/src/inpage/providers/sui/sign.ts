@@ -1,4 +1,5 @@
 import { callBackground } from '@core/inpage-provider/background'
+import { SuiExecuteTransactionOutput } from '@core/inpage-provider/background/interface'
 import { callPopup } from '@core/inpage-provider/popup'
 import { Chain } from '@vultisig/core-chain/Chain'
 import { buildSuiSerializedSignature } from '@vultisig/core-chain/chains/sui/sign'
@@ -172,13 +173,13 @@ type ExecuteSuiTransactionInput = {
 }
 
 /**
- * Broadcast a signed Sui PTB via the background script's Sui RPC client.
- * Returns whatever `executeTransactionBlock` returns.
+ * Broadcast a signed Sui PTB via the background script and return its digest
+ * and base64 effects BCS. Rejects when the chain refused the transaction.
  */
 export const executeSuiTransaction = async ({
   transactionBytesBase64,
   signature,
-}: ExecuteSuiTransactionInput): Promise<unknown> =>
+}: ExecuteSuiTransactionInput): Promise<SuiExecuteTransactionOutput> =>
   callBackground({
     suiExecuteTransaction: {
       transactionBytes: transactionBytesBase64,
