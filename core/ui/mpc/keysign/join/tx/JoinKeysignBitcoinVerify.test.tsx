@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { JoinKeysignTransactionVerify } from './JoinKeysignTransactionVerify'
 
+vi.mock('lottie-react', () => ({ default: () => null }))
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
