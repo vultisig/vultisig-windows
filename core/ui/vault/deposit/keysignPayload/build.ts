@@ -123,6 +123,8 @@ export type BuildDepositKeysignPayloadInput = {
 const asOptionalString = (value: unknown): string | undefined =>
   typeof value === 'string' ? value : undefined
 
+const mayaUnbondDustUnits = '1'
+
 // TRON Stake 2.0 owner-only system contracts. They have no recipient, so the
 // payload is addressed to the vault itself.
 const tronSelfAddressedActions = [
@@ -590,6 +592,13 @@ export const buildDepositKeysignPayload = async ({
     keysignPayload = create(KeysignPayloadSchema, {
       ...keysignPayload,
       toAmount: '0',
+    })
+  }
+
+  if (action === 'unbond_with_lp') {
+    keysignPayload = create(KeysignPayloadSchema, {
+      ...keysignPayload,
+      toAmount: mayaUnbondDustUnits,
     })
   }
 
