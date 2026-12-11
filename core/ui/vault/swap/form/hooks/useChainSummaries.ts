@@ -13,7 +13,8 @@ import { useMemo } from 'react'
 import { useBalancesQuery } from '../../../../chain/coin/queries/useBalancesQuery'
 import { usePortfolioVaultCoins } from '../../../state/currentVaultCoins'
 
-type ChainSummary = {
+/** Per-chain totals shown in the chain pickers: native amount and fiat value of all coins. */
+export type ChainSummary = {
   feeCoinAmount: number
   totalUsd: number
 }

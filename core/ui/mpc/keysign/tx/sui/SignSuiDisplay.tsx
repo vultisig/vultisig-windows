@@ -3,6 +3,7 @@ import { HStack, VStack } from '@lib/ui/layout/Stack'
 import { Panel } from '@lib/ui/panel/Panel'
 import { Text } from '@lib/ui/text'
 import { MiddleTruncate } from '@lib/ui/truncate'
+import { normalizeStructTag, SUI_TYPE_ARG } from '@mysten/sui/utils'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -17,12 +18,13 @@ import { SuiArgument, SuiCommand, SuiPtbInput, SuiTxData } from './types'
 import { SuiObjectInfo, useSuiPtbMetadataQuery } from './useSuiPtbMetadata'
 
 const mistPerSui = 1_000_000_000n
+const suiCoinType = normalizeStructTag(SUI_TYPE_ARG)
 
 // Move type tags carry a long package address that drowns the readable bit.
 // Compress `0xabc…::module::Name` to just `Name`; generics keep the same
 // treatment recursively so `Coin<0xabc…::navx::NAVX>` becomes `Coin<NAVX>`.
 const shortenMoveType = (typeTag: string): string =>
-  typeTag.replace(/0x[0-9a-fA-F]+::([^,<>\s]+)::([^,<>\s]+)/g, '$2::$3')
+  typeTag.replace(/0x[0-9a-fA-F]+::([^,<>\s]+)::([^,<>\s]+)/g, '$2')
 
 const formatSuiAmount = (mist: string): string => {
   const value = BigInt(mist)
@@ -193,6 +195,12 @@ const CommandRow: FC<CommandRowProps> = ({
   }
 }
 
+const withdrawalSourceKey = {
+  Sender: 'sui_funds_withdrawal_from_sender',
+  Sponsor: 'sui_funds_withdrawal_from_sponsor',
+  SenderAllowance: 'sui_funds_withdrawal_from_allowance',
+} as const
+
 type InputRowProps = {
   input: SuiPtbInput
   index: number
@@ -224,6 +232,46 @@ const InputRow: FC<InputRowProps> = ({ input, index, hint, objectInfo }) => {
             <MiddleTruncate text={input.bytes} size={12} />
           )}
         </Text>
+      </VStack>
+    )
+  }
+  if (input.kind === 'fundsWithdrawal') {
+    const isNativeSui = input.coinType === suiCoinType
+    const amount = isNativeSui
+      ? formatSuiAmount(input.maxAmount)
+      : t('sui_base_units', { amount: input.maxAmount })
+    const sourceText = t(withdrawalSourceKey[input.withdrawFrom.kind], {
+      amount,
+    })
+    return (
+      <VStack gap={2}>
+        <Text size={13} weight={500} color="contrast">
+          [{index}] {t('sui_input_funds_withdrawal')} ·{' '}
+          {shortenMoveType(input.coinType)}
+        </Text>
+        {!isNativeSui && (
+          <Text
+            size={12}
+            color="shy"
+            family="mono"
+            style={{ wordBreak: 'break-all' }}
+          >
+            {input.coinType}
+          </Text>
+        )}
+        <Text size={12} color="shy">
+          {sourceText}
+        </Text>
+        {input.withdrawFrom.kind === 'SenderAllowance' && (
+          <Text
+            size={12}
+            color="shy"
+            family="mono"
+            style={{ wordBreak: 'break-all' }}
+          >
+            {input.withdrawFrom.funder}
+          </Text>
+        )}
       </VStack>
     )
   }
