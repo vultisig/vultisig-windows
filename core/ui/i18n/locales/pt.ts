@@ -549,6 +549,10 @@ export const pt = {
   incorrect_passcode: 'Código de acesso incorreto.',
   invalid_passcode: 'Código de acesso inválido',
   join_keygen: 'Junte-se ao Keygen',
+  join_keygen_link_confirm: 'Participar',
+  join_keygen_link_message:
+    'Este link quer participar de uma sessão de keygen ou reshare de um cofre. Continue apenas se você a iniciou em outro dispositivo.',
+  join_keygen_link_title: 'Participar da sessão de keygen?',
   join_keysign: 'Junte-se à Keysign',
   join_transaction: 'Participar da transação',
   foreground_notification_generic: 'Transação pendente de aprovação.',

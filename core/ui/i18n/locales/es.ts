@@ -548,6 +548,10 @@ export const es = {
   incorrect_passcode: 'Código de acceso incorrecto.',
   invalid_passcode: 'Código de acceso no válido',
   join_keygen: 'Unirse al Keygen',
+  join_keygen_link_confirm: 'Unirse',
+  join_keygen_link_message:
+    'Este enlace quiere unirse a una sesión de keygen o reshare de una bóveda. Continúa solo si la iniciaste en otro dispositivo.',
+  join_keygen_link_title: '¿Unirse a la sesión de keygen?',
   join_keysign: 'Unirse al Keysign',
   join_transaction: 'Unirse a la transacción',
   foreground_notification_generic: 'Transacción pendiente de aprobación',

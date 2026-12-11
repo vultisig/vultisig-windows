@@ -506,6 +506,10 @@ export const zh = {
   incorrect_passcode: '密码错误。',
   invalid_passcode: '密码无效',
   join_keygen: '加入密钥生成',
+  join_keygen_link_confirm: '加入',
+  join_keygen_link_message:
+    '此链接想要加入保险库的密钥生成或重新共享会话。仅当您在另一台设备上发起时才继续。',
+  join_keygen_link_title: '加入密钥生成会话？',
   join_keysign: '加入签名',
   join_transaction: '加入交易',
   foreground_notification_generic: '交易待批准',

@@ -544,6 +544,10 @@ export const ru = {
   incorrect_passcode: 'Неверный код доступа.',
   invalid_passcode: 'Неверный пин-код',
   join_keygen: 'Присоединиться к Keygen',
+  join_keygen_link_confirm: 'Присоединиться',
+  join_keygen_link_message:
+    'Эта ссылка хочет присоединиться к сессии генерации ключей или перераспределения хранилища. Продолжайте, только если вы запустили её на другом устройстве.',
+  join_keygen_link_title: 'Присоединиться к сессии Keygen?',
   join_keysign: 'Присоединиться к Keysign',
   join_transaction: 'Присоединиться к транзакции',
   foreground_notification_generic: 'Транзакция ожидает подтверждения',

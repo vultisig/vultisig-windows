@@ -553,6 +553,10 @@ export const it = {
   incorrect_passcode: 'Codice di accesso errato.',
   invalid_passcode: 'Codice di accesso non valido',
   join_keygen: 'Unisciti a Keygen',
+  join_keygen_link_confirm: 'Partecipa',
+  join_keygen_link_message:
+    "Questo link vuole partecipare a una sessione di keygen o reshare di un vault. Continua solo se l'hai avviata su un altro dispositivo.",
+  join_keygen_link_title: 'Partecipare alla sessione di keygen?',
   join_keysign: 'Unisciti a Keysign',
   join_transaction: 'Partecipa alla transazione',
   foreground_notification_generic: 'Transazione in attesa di approvazione',

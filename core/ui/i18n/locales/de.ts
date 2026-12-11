@@ -554,6 +554,10 @@ export const de = {
   incorrect_passcode: 'Falscher Passcode.',
   invalid_passcode: 'Ungültiger Passcode',
   join_keygen: 'Keygen beitreten',
+  join_keygen_link_confirm: 'Beitreten',
+  join_keygen_link_message:
+    'Dieser Link möchte einer Keygen- oder Reshare-Sitzung für einen Tresor beitreten. Fahren Sie nur fort, wenn Sie diese auf einem anderen Gerät gestartet haben.',
+  join_keygen_link_title: 'Keygen-Sitzung beitreten?',
   join_keysign: 'Keysign beitreten',
   join_transaction: 'Transaktion beitreten',
   foreground_notification_generic: 'Transaktion wartet auf Freigabe',

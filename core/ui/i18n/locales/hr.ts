@@ -545,6 +545,10 @@ export const hr = {
   incorrect_passcode: 'Netočan pristupni kod.',
   invalid_passcode: 'Nevažeći pristupni kod',
   join_keygen: 'Pridružite se Keygenu',
+  join_keygen_link_confirm: 'Pridruži se',
+  join_keygen_link_message:
+    'Ova se poveznica želi pridružiti sesiji generiranja ključeva ili ponovnog dijeljenja trezora. Nastavite samo ako ste je pokrenuli na drugom uređaju.',
+  join_keygen_link_title: 'Pridružiti se keygen sesiji?',
   join_keysign: 'Pridruži se Keysignu',
   join_transaction: 'Pridruži se transakciji',
   foreground_notification_generic: 'Transakcija čeka odobrenje',
