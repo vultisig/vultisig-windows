@@ -38,6 +38,12 @@ export type GetAccountInput = {
 
 type BroadcastTxChain = CosmosChain | OtherChain.QBTC
 
+export type SuiExecuteTransactionOutput = {
+  digest: string
+  /** Base64 effects BCS, or `''` when the execute response is unavailable. */
+  effects: string
+}
+
 /**
  * Methods the inpage provider can call on the background. Pages can post
  * these directly, so anything that needs user approval must open its popup
@@ -64,7 +70,7 @@ export type BackgroundInterface = {
   >
   suiExecuteTransaction: Method<
     { transactionBytes: string; signature: string },
-    unknown
+    SuiExecuteTransactionOutput
   >
   getTokenMetadata: Method<
     Token<CoinKey<ChainWithTokenMetadataDiscovery>>,

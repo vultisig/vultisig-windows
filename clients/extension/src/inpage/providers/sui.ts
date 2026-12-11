@@ -139,7 +139,7 @@ export class Sui implements Wallet {
         version: '1.0.0'
         signAndExecuteTransactionBlock: (
           input: SuiSignAndExecuteTransactionBlockInput
-        ) => Promise<unknown>
+        ) => Promise<{ digest: string }>
       }
       [SuiSignAndExecuteTransaction]: {
         version: '2.0.0'
@@ -297,37 +297,12 @@ export class Sui implements Wallet {
       throw new Error('invalid account')
     }
     const { signature, bytes } = await this.#buildAndSign(transaction)
-    const result = await executeSuiTransaction({
+    const { digest, effects } = await executeSuiTransaction({
       transactionBytesBase64: bytes,
       signature,
     })
 
-    // Fail fast if the execute response is missing a digest. Returning an
-    // empty digest would make dApps treat a failed broadcast as a success.
-    if (
-      typeof result !== 'object' ||
-      result === null ||
-      !('digest' in result) ||
-      typeof result.digest !== 'string' ||
-      result.digest.length === 0
-    ) {
-      throw new Error('Sui transaction execution failed: missing digest')
-    }
-
-    const rawEffects =
-      'rawEffects' in result && Array.isArray(result.rawEffects)
-        ? result.rawEffects
-        : undefined
-
-    return {
-      digest: result.digest,
-      signature,
-      bytes,
-      // @mysten/dapp-kit consumers expect base64 raw effects.
-      effects: rawEffects
-        ? Buffer.from(new Uint8Array(rawEffects)).toString('base64')
-        : '',
-    }
+    return { digest, signature, bytes, effects }
   }
 
   #signAndExecuteTransactionBlock = async ({
@@ -339,10 +314,12 @@ export class Sui implements Wallet {
       throw new Error('invalid account')
     }
     const { signature, bytes } = await this.#buildAndSign(transactionBlock)
-    return executeSuiTransaction({
+    const { digest } = await executeSuiTransaction({
       transactionBytesBase64: bytes,
       signature,
     })
+
+    return { digest }
   }
 
   #setAccount(address: string, publicKeyHex: string) {
