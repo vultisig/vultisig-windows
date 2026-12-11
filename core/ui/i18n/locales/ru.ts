@@ -1685,6 +1685,8 @@ export const ru = {
   ton_unstake_unsupported_pool:
     'Данная реализация pool не поддерживается для вывода средств из стейкинга.',
   ton_withdrawal_pending: 'Ожидается вывод средств — разблокирует {{date}}',
+  ton_withdrawal_ready:
+    'Вывод готов - отправьте "Withdraw" ещё раз, чтобы получить средства.',
   ton_stake_pool_picker_header: 'Пул',
   broadcast_error: 'Сеть отклонила эту транзакцию.',
   broadcast_error_description:
