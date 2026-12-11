@@ -1002,7 +1002,6 @@ export const pt = {
   transaction_successful: 'Transação <g> bem-sucedida </g>',
   raw_transaction_data: 'Dados brutos de transação',
   transaction_history: 'Histórico de transações',
-  transaction_instructions_summary: 'Resumo das instruções de transação',
   instruction: 'Instrução',
   program_id: 'ID do programa',
   accounts: 'Contas',
@@ -2155,6 +2154,86 @@ export const pt = {
     'Assinando {{count}} entrada. Isso leva mais tempo que o normal.',
   keysign_many_inputs_other:
     'Assinando {{count}} entradas. Isso leva mais tempo que o normal.',
+  solana_review_transactions: 'Detalhes da transação Solana',
+  solana_review_instructions_one: 'Instrução {{count}}',
+  solana_review_instructions_other: 'Instruções {{count}}',
+  solana_review_sol_transfer: 'Transferência SOL',
+  solana_review_token_transfer: 'Transferência de tokens',
+  solana_review_token_approval: 'Aprovação de gastos com tokens',
+  solana_review_token_burn: 'Tokens de queima',
+  solana_review_token_close: 'Fechar conta de tokens',
+  solana_review_authority_change: 'Alterar a autoridade do token criptográfico',
+  solana_review_account_creation: 'Deposite fundos em uma nova conta.',
+  solana_review_fee_settings: 'Configurações de taxas de rede',
+  solana_review_unknown_action: 'Instrução não reconhecida',
+  solana_review_unknown_description:
+    'Algumas ações ou detalhes de tokens criptográficos não podem ser totalmente decodificados. Analise as contas de instruções e os dados brutos. Sua assinatura autoriza todas as instruções, incluindo ações dentro de chamadas de programa que não estão listadas como transferências aqui.',
+  solana_review_acknowledge:
+    'Entendo que algumas ações não podem ser totalmente decodificadas e que a assinatura autoriza toda a transação.',
+  solana_review_unavailable:
+    'Esta transação Solana não pode ser revisada com segurança. A assinatura está desativada.',
+  solana_review_loading:
+    'Carregando tabelas de consulta de endereços Solana...',
+  solana_review_lookup_description:
+    'Os endereços carregados das tabelas de pesquisa devem ser resolvidos antes da assinatura. A assinatura permanece desativada se as tabelas não puderem ser lidas.',
+  solana_review_mint: 'Endereço de cunhagem do token',
+  solana_review_authority: 'Autoridade para assinatura',
+  solana_review_delegate: 'Gastador aprovado',
+  solana_review_new_authority: 'Nova autoridade',
+  solana_review_token_source: 'Conta de token criptográfico de origem',
+  solana_review_token_destination: 'Conta de token criptográfico de destino',
+  solana_review_owner: 'Programa de proprietário de conta',
+  solana_review_compute_units: 'Calcular limite unitário',
+  solana_review_compute_price:
+    'Preço por unidade de computação (micro-lamports)',
+  solana_review_tokens: 'fichas',
+  solana_review_base_units: 'unidades base de token',
+  solana_review_token_fee:
+    'Taxa de transferência de tokens (incluída no valor)',
+  solana_review_close_amount:
+    'Saldo restante da conta, determinado no momento da execução.',
+  solana_review_token_account_creation:
+    'Crie uma conta de token criptográfico associada.',
+  solana_review_rent_amount:
+    'Depósito de aluguel SOL, determinado no momento da assinatura.',
+  active_chains_found_many: 'Encontramos cadeias ativas {{count}}',
+  solana_review_instructions_many: 'Instruções {{count}}',
+  solana_review_authority_permission: 'Permissão',
+  solana_review_permission_mint_tokens: 'Criar novos tokens criptográficos',
+  solana_review_permission_freeze_account: 'Congelar contas de criptomoedas',
+  solana_review_permission_account_owner:
+    'Propriedade de conta de token criptográfico',
+  solana_review_permission_close_account: 'Encerrar contas de criptomoedas',
+  solana_review_permission_transfer_fee_config:
+    'Configure as taxas de transferência de tokens criptográficos.',
+  solana_review_permission_withheld_withdraw:
+    'Retirar taxas de transferência retidas',
+  solana_review_permission_close_mint:
+    'Encerre a emissão de tokens criptográficos.',
+  solana_review_permission_interest_rate: 'Configurar taxa de juros',
+  solana_review_permission_permanent_delegate:
+    'Delegado permanente de token criptográfico',
+  solana_review_permission_confidential_transfer_mint:
+    'Configurar transferências confidenciais',
+  solana_review_permission_transfer_hook_program:
+    'Configurar programa de gancho de transferência',
+  solana_review_permission_confidential_transfer_fee:
+    'Configure taxas de transferência confidenciais',
+  solana_review_permission_metadata_pointer: 'Alterar ponteiro de metadados',
+  solana_review_permission_group_pointer: 'Alterar ponteiro de grupo',
+  solana_review_permission_group_member_pointer:
+    'Alterar ponteiro do membro do grupo',
+  solana_review_permission_scaled_ui_amount:
+    'Configure os valores de tokens criptográficos exibidos.',
+  solana_review_permission_pausable: 'Pausar ou retomar o token criptográfico',
+  solana_review_permission_permissioned_burn:
+    'Autorizar a queima de tokens criptográficos',
+  minute_many: '{{count}} minutos',
+  select_n_devices_many: 'Selecione os dispositivos {{count}}',
+  vault_count_many: 'Cofres {{count}}',
+  station_migration_summary_total_many: 'Carteiras {{count}}',
+  keysign_many_inputs_many:
+    'Assinando entradas {{count}} . Isso leva mais tempo que o normal.',
   bitcoin_input_signing: 'Este dispositivo assinará a transação.',
   output_script: 'Script de saída Bitcoin',
   transaction_inputs: 'Entradas de Bitcoin',

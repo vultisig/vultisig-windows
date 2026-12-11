@@ -54,7 +54,7 @@ const toAddressTableLookups = (
   }))
 
 const hasAssetMovements = ({ account_summary }: BlockaidSolanaSimulation) =>
-  'account_assets_diff' in account_summary &&
+  Array.isArray(account_summary?.account_assets_diff) &&
   account_summary.account_assets_diff.length > 0
 
 type GetConfirmedReceiverAddressInput = {

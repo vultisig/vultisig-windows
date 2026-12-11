@@ -1002,7 +1002,6 @@ export const es = {
   transaction_successful: 'Transacción <g> exitosa </g>',
   raw_transaction_data: 'Datos de transacciones sin procesar',
   transaction_history: 'Historial de transacciones',
-  transaction_instructions_summary: 'Resumen de instrucciones de transacción',
   instruction: 'Instrucción',
   program_id: 'Identificación del programa',
   accounts: 'Cuentas',
@@ -2150,6 +2149,90 @@ export const es = {
     'Firmando {{count}} entrada. Esto tarda más de lo habitual.',
   keysign_many_inputs_other:
     'Firmando {{count}} entradas. Esto tarda más de lo habitual.',
+  solana_review_transactions: 'Detalles de la transacción de Solana',
+  solana_review_instructions_one: 'Instrucción {{count}}',
+  solana_review_instructions_other: 'Instrucciones {{count}}',
+  solana_review_sol_transfer: 'Transferencia SOL',
+  solana_review_token_transfer: 'Transferencia de token',
+  solana_review_token_approval: 'aprobación del gasto de tokens',
+  solana_review_token_burn: 'Quemar fichas',
+  solana_review_token_close: 'Cerrar cuenta de token',
+  solana_review_authority_change:
+    'Cambiar la autoridad del token criptográfico',
+  solana_review_account_creation: 'Depositar fondos en una nueva cuenta',
+  solana_review_fee_settings: 'Configuración de tarifas de red',
+  solana_review_unknown_action: 'Instrucción no reconocida',
+  solana_review_unknown_description:
+    'Algunos detalles de las acciones o de los tokens criptográficos no se pueden decodificar por completo. Revise las cuentas de instrucciones y los datos sin procesar. Su firma autoriza todas las instrucciones, incluidas las acciones dentro de las llamadas al programa que no aparecen listadas como transferencias aquí.',
+  solana_review_acknowledge:
+    'Entiendo que algunas acciones no se pueden descifrar por completo y que la firma autoriza toda la transacción.',
+  solana_review_unavailable:
+    'Esta transacción de Solana no se puede revisar de forma segura. La firma está deshabilitada.',
+  solana_review_loading:
+    'Cargando tablas de búsqueda de direcciones de Solana...',
+  solana_review_lookup_description:
+    'Las direcciones cargadas desde las tablas de búsqueda deben resolverse antes de firmar. La firma permanece deshabilitada si no se pueden leer las tablas.',
+  solana_review_mint: 'Dirección de acuñación de tokens',
+  solana_review_authority: 'Autoridad para firmar',
+  solana_review_delegate: 'Gastador autorizado',
+  solana_review_new_authority: 'Nueva autoridad',
+  solana_review_token_source: 'Cuenta de tokens de criptomonedas de origen',
+  solana_review_token_destination:
+    'Cuenta de tokens de criptomonedas de destino',
+  solana_review_owner: 'programa de propietarios de cuentas',
+  solana_review_compute_units: 'Calcular el límite de la unidad',
+  solana_review_compute_price: 'Precio por unidad de cómputo (microportados)',
+  solana_review_tokens: 'fichas',
+  solana_review_base_units: 'unidades base de token',
+  solana_review_token_fee:
+    'Comisión por transferencia de tokens (incluida en el importe)',
+  solana_review_close_amount:
+    'Saldo restante de la cuenta, determinado al ejecutarse',
+  solana_review_token_account_creation:
+    'Crear cuenta de token de criptomoneda asociada',
+  solana_review_rent_amount:
+    'Depósito de alquiler SOL, determinado al momento de la ejecución',
+  active_chains_found_many: 'Encontramos cadenas activas {{count}}',
+  solana_review_instructions_many: 'Instrucciones {{count}}',
+  solana_review_authority_permission: 'Permiso',
+  solana_review_permission_mint_tokens: 'Acuñar nuevos tokens de criptomonedas',
+  solana_review_permission_freeze_account:
+    'Congelar cuentas de tokens de criptomonedas',
+  solana_review_permission_account_owner:
+    'Propiedad de la cuenta de tokens de criptomonedas',
+  solana_review_permission_close_account:
+    'Cerrar cuentas de tokens de criptomonedas',
+  solana_review_permission_transfer_fee_config:
+    'Configurar las comisiones de transferencia de tokens de criptomonedas',
+  solana_review_permission_withheld_withdraw:
+    'Retirar las comisiones de transferencia retenidas',
+  solana_review_permission_close_mint:
+    'Cierre la casa de acuñación de tokens de criptomonedas',
+  solana_review_permission_interest_rate: 'Configurar la tasa de interés',
+  solana_review_permission_permanent_delegate:
+    'Delegado permanente de tokens de criptomonedas',
+  solana_review_permission_confidential_transfer_mint:
+    'Configurar transferencias confidenciales',
+  solana_review_permission_transfer_hook_program:
+    'Configurar el programa de gancho de transferencia',
+  solana_review_permission_confidential_transfer_fee:
+    'Configurar tarifas de transferencia confidencial',
+  solana_review_permission_metadata_pointer: 'Cambiar puntero de metadatos',
+  solana_review_permission_group_pointer: 'Cambiar puntero de grupo',
+  solana_review_permission_group_member_pointer:
+    'Cambiar puntero de miembro del grupo',
+  solana_review_permission_scaled_ui_amount:
+    'Configure las cantidades de tokens de criptomonedas que se muestran.',
+  solana_review_permission_pausable:
+    'Pausar o reanudar el token de criptomoneda',
+  solana_review_permission_permissioned_burn:
+    'Autorizar la quema de tokens de criptomonedas',
+  minute_many: '{{count}} minutos',
+  select_n_devices_many: 'Seleccione los dispositivos {{count}}',
+  vault_count_many: '{{count}} Bóvedas',
+  station_migration_summary_total_many: 'Carteras {{count}}',
+  keysign_many_inputs_many:
+    'Firmando las entradas {{count}} . Esto tarda más de lo habitual.',
   bitcoin_input_signing: 'Este dispositivo firmará la transacción.',
   output_script: 'Script de salida de Bitcoin',
   transaction_inputs: 'Entradas de Bitcoin',

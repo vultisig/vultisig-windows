@@ -90,6 +90,7 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
   const cosmosCardAmount = cosmosCard?.amount
   const displayCoin = wasmDisplay?.coin ?? coin
   const displayAmount =
+    value.signData.case === 'signSolana' ||
     value.signData.case === 'signBitcoin'
       ? 0n
       : cosmosCard
@@ -145,10 +146,12 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
 
   const keysignPayloadQuery = getResolvedQuery(value)
   const thorchainInboundAddresses = useThorchainInboundAddresses(value)
-
-  // The parent renders the complete signed output list for every PSBT route.
-  // Its scalar toAmount/toAddress summary cannot represent multiple payments.
-  if (value.signData.case === 'signBitcoin') {
+  // The parent renders every raw Solana instruction or signed PSBT output.
+  // Scalar amount/recipient fields cannot represent either complete review.
+  if (
+    value.signData.case === 'signSolana' ||
+    value.signData.case === 'signBitcoin'
+  ) {
     return (
       <>
         <BlockaidTxScan keysignPayloadQuery={keysignPayloadQuery} />

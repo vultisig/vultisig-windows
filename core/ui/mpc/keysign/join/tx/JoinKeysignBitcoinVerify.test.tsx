@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { create } from '@bufbuild/protobuf'
 import { darkTheme } from '@lib/ui/theme/darkTheme'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen } from '@testing-library/react'
 import { Chain } from '@vultisig/core-chain/Chain'
 import { KeysignPayloadSchema } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
@@ -79,12 +80,14 @@ describe('Bitcoin co-signer approval', () => {
           : undefined,
       })
       render(
-        <ThemeProvider theme={darkTheme}>
-          <JoinKeysignTransactionVerify
-            value={value}
-            onFinish={() => undefined}
-          />
-        </ThemeProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <ThemeProvider theme={darkTheme}>
+            <JoinKeysignTransactionVerify
+              value={value}
+              onFinish={() => undefined}
+            />
+          </ThemeProvider>
+        </QueryClientProvider>
       )
       expect(
         screen.getByText('bc1qzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3h8ffkz')

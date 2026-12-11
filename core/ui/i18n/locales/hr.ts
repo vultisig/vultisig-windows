@@ -1002,7 +1002,6 @@ export const hr = {
   transaction_successful: 'Transakcija <g> uspješna </g>',
   raw_transaction_data: 'Sirovi podaci o transakcijama',
   transaction_history: 'Povijest transakcija',
-  transaction_instructions_summary: 'Sažetak uputa za transakciju',
   instruction: 'Upute',
   program_id: 'ID programa',
   accounts: 'Računi',
@@ -2133,6 +2132,76 @@ export const hr = {
     'Potpisuju se {{count}} ulaza. To traje dulje nego inače.',
   keysign_many_inputs_other:
     'Potpisuje se {{count}} ulaza. To traje dulje nego inače.',
+  solana_review_transactions: 'Detalji transakcije u Solani',
+  solana_review_instructions_one: '{{count}} uputa',
+  solana_review_instructions_other: '{{count}} uputa',
+  solana_review_sol_transfer: 'SOL prijenos',
+  solana_review_token_transfer: 'Prijenos tokena',
+  solana_review_token_approval: 'Odobrenje trošenja tokena',
+  solana_review_token_burn: 'Spali žetone',
+  solana_review_token_close: 'Zatvori račun tokena',
+  solana_review_authority_change: 'Promijeni ovlaštenje kripto tokena',
+  solana_review_account_creation: 'Uplatite sredstva na novi račun',
+  solana_review_fee_settings: 'Postavke mrežne naknade',
+  solana_review_unknown_action: 'Neprepoznata uputa',
+  solana_review_unknown_description:
+    'Neke radnje ili detalji kripto tokena ne mogu se u potpunosti dekodirati. Pregledajte račune instrukcija i neobrađene podatke. Vaš potpis ovlašćuje svaku instrukciju, uključujući radnje unutar programskih poziva koje ovdje nisu navedene kao prijenosi.',
+  solana_review_acknowledge:
+    'Razumijem da se neke radnje ne mogu u potpunosti dekodirati i da potpisivanje autorizira cijelu transakciju.',
+  solana_review_unavailable:
+    'Ovu Solana transakciju nije moguće sigurno pregledati. Potpisivanje je onemogućeno.',
+  solana_review_loading:
+    'Učitavanje tablica za pretraživanje adresa u Solani...',
+  solana_review_lookup_description:
+    'Adrese učitavane iz tablica pretraživanja moraju se razriješiti prije potpisivanja. Potpisivanje ostaje onemogućeno ako se tablice ne mogu pročitati.',
+  solana_review_mint: 'Adresa kovnice tokena',
+  solana_review_authority: 'Ovlaštenje za potpisivanje',
+  solana_review_delegate: 'Odobreni potrošač',
+  solana_review_new_authority: 'Novi autoritet',
+  solana_review_token_source: 'Izvorni račun kripto tokena',
+  solana_review_token_destination: 'Račun odredišnog kripto tokena',
+  solana_review_owner: 'Program za vlasnike računa',
+  solana_review_compute_units: 'Ograničenje izračunatih jedinica',
+  solana_review_compute_price:
+    'Cijena po računalnoj jedinici (mikro-lampaporti)',
+  solana_review_tokens: 'žetoni',
+  solana_review_base_units: 'osnovne jedinice tokena',
+  solana_review_token_fee: 'Naknada za prijenos tokena (uključena u iznos)',
+  solana_review_close_amount:
+    'Preostali saldo računa, utvrđen prilikom izvršenja',
+  solana_review_token_account_creation: 'Izradite povezani račun kripto tokena',
+  solana_review_rent_amount:
+    'SOL depozit za najamninu, utvrđen prilikom potpisivanja',
+  solana_review_instructions_few: '{{count}} upute',
+  solana_review_authority_permission: 'Dopuštenje',
+  solana_review_permission_mint_tokens: 'Kujte nove kripto tokene',
+  solana_review_permission_freeze_account: 'Zamrznite račune kripto tokena',
+  solana_review_permission_account_owner:
+    'Vlasništvo nad računom kripto tokena',
+  solana_review_permission_close_account: 'Zatvorite račune kripto tokena',
+  solana_review_permission_transfer_fee_config:
+    'Konfigurirajte naknade za prijenos kripto tokena',
+  solana_review_permission_withheld_withdraw:
+    'Povlačenje zadržanih naknada za transfer',
+  solana_review_permission_close_mint: 'Zatvori kovnicu kripto tokena',
+  solana_review_permission_interest_rate: 'Konfiguriraj kamatnu stopu',
+  solana_review_permission_permanent_delegate: 'Stalni delegat kripto tokena',
+  solana_review_permission_confidential_transfer_mint:
+    'Konfigurirajte povjerljive prijenose',
+  solana_review_permission_transfer_hook_program:
+    'Konfigurirajte program za prijenos hook-a',
+  solana_review_permission_confidential_transfer_fee:
+    'Konfigurirajte naknade za povjerljivi prijenos',
+  solana_review_permission_metadata_pointer: 'Promijeni pokazivač metapodataka',
+  solana_review_permission_group_pointer: 'Promijeni pokazivač grupe',
+  solana_review_permission_group_member_pointer:
+    'Promijeni pokazivač člana grupe',
+  solana_review_permission_scaled_ui_amount:
+    'Konfigurirajte prikazane količine kripto tokena',
+  solana_review_permission_pausable:
+    'Pauziranje ili ponovno pokretanje kripto tokena',
+  solana_review_permission_permissioned_burn:
+    'Autorizirajte spaljivanje kripto tokena',
   bitcoin_input_signing: 'Ovaj uređaj će potpisati transakciju',
   output_script: 'Izlazni skript za Bitcoin',
   transaction_inputs: 'Bitcoin unosi',
