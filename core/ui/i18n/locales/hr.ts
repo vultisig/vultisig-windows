@@ -762,6 +762,7 @@ export const hr = {
     'Oporavite trezor ili pretvorite seed frazu u trezor',
   referral_annual_fee: 'Godišnja naknada za preporuku',
   referral_code: 'Kod preporuke',
+  referral_code_already_taken: 'Referalni kod je već zauzet',
   referral_code_no_whitespace: 'Razmaci nisu dopušteni',
   referral_code_required: 'Potvrđeni kod preporuke je obavezan',
   referral_costs: 'Troškovi',

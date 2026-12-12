@@ -760,6 +760,7 @@ export const pt = {
     'Recupere seu cofre ou converta sua frase mnemônica em um cofre.',
   referral_annual_fee: 'Taxa anual de indicação',
   referral_code: 'Código de indicação',
+  referral_code_already_taken: 'O código de indicação já está em uso',
   referral_code_no_whitespace: 'Espaços em branco não são permitidos',
   referral_code_required: 'É necessário um código de indicação validado',
   referral_costs: 'Custos',
