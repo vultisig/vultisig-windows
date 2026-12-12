@@ -735,6 +735,8 @@ export const ko = {
     '볼트를 복구하거나 시드 문구를 볼트로 변환하세요.',
   referral_annual_fee: '추천 연회비',
   referral_code: '추천 코드',
+  referral_code_already_taken: '추천 코드가 이미 사용 중입니다',
+  referral_code_invalid_characters: '문자, 숫자, +, -, _만 허용됩니다',
   referral_code_no_whitespace: '공백은 허용되지 않습니다.',
   referral_code_required: '검증된 추천 코드가 필요합니다.',
   referral_costs: '비용',

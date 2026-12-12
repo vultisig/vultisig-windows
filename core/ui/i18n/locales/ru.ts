@@ -754,6 +754,8 @@ export const ru = {
     'Восстановите хранилище или превратите сид-фразу в хранилище',
   referral_annual_fee: 'Ежегодная плата за реферальный код',
   referral_code: 'Реферальный код',
+  referral_code_already_taken: 'Реферальный код уже занят',
+  referral_code_invalid_characters: 'Разрешены только буквы, цифры, +, - и _',
   referral_code_no_whitespace: 'Пробелы запрещены',
   referral_code_required: 'Требуется проверенный реферальный код',
   referral_costs: 'Затраты',
