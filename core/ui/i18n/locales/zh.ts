@@ -700,6 +700,7 @@ export const zh = {
   recover_vault_or_convert_seedphrase: '恢复您的保险库，或将助记词转换为保险库',
   referral_annual_fee: '推荐年费',
   referral_code: '推荐码',
+  referral_code_already_taken: '推荐码已被占用',
   referral_code_no_whitespace: '不能包含空格',
   referral_code_required: '需要有效的推荐码',
   referral_costs: '费用',

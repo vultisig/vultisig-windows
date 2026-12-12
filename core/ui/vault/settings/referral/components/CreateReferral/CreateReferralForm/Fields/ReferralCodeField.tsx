@@ -36,6 +36,7 @@ export const ReferralCodeField = () => {
 
   const {
     mutate: checkAvailability,
+    data: isAvailable,
     error,
     status,
     reset,
@@ -63,7 +64,9 @@ export const ReferralCodeField = () => {
             placeholder={t('enter_up_to_4_characters_placeholder')}
             validation={
               status === 'success'
-                ? 'valid'
+                ? isAvailable
+                  ? 'valid'
+                  : 'invalid'
                 : status === 'error'
                   ? 'invalid'
                   : undefined
@@ -78,7 +81,9 @@ export const ReferralCodeField = () => {
             disabled={isSearchDisabled}
             onClick={() => {
               checkAvailability(trimmedInput, {
-                onSuccess: async () => {
+                onSuccess: async isAvailable => {
+                  if (!isAvailable) return
+
                   setValue('referralName', trimmedInput)
                   clearErrors('referralName')
                   await trigger()
@@ -128,9 +133,15 @@ export const ReferralCodeField = () => {
                 {t('referral_status')}
               </StatusLabel>
               <StatusPill>
-                <AvailableText variant="footnote">
-                  {t('available')}
-                </AvailableText>
+                {isAvailable ? (
+                  <AvailableText variant="footnote">
+                    {t('available')}
+                  </AvailableText>
+                ) : (
+                  <Text color="danger" variant="footnote">
+                    {t('referral_code_already_taken')}
+                  </Text>
+                )}
               </StatusPill>
             </>
           )}

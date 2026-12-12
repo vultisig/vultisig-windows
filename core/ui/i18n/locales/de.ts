@@ -767,6 +767,7 @@ export const de = {
     'Stellen Sie Ihren Tresor wieder her oder wandeln Sie Ihre Seedphrase in einen Tresor um.',
   referral_annual_fee: 'jährliche Empfehlungsgebühr',
   referral_code: 'Empfehlungscode',
+  referral_code_already_taken: 'Empfehlungscode ist bereits vergeben',
   referral_code_no_whitespace: 'Leerzeichen sind nicht erlaubt',
   referral_code_required: 'Ein bestätigter Empfehlungscode ist erforderlich',
   referral_costs: 'Kosten',

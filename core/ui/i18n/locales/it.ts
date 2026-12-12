@@ -763,6 +763,7 @@ export const it = {
     'Recupera il tuo vault o converti la tua seedphrase in un vault',
   referral_annual_fee: 'Quota annuale del referral',
   referral_code: 'Codice referral',
+  referral_code_already_taken: 'Il codice di riferimento è già in uso',
   referral_code_no_whitespace: 'Gli spazi non sono consentiti',
   referral_code_required: 'Serve un codice referral valido',
   referral_costs: 'Costi',
