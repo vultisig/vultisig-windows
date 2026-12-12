@@ -23,6 +23,7 @@ import { isChainOfKind } from '@vultisig/core-chain/ChainKind'
 import { getCosmosChainId } from '@vultisig/core-chain/chains/cosmos/chainInfo'
 import { cosmosFeeCoinDenom } from '@vultisig/core-chain/chains/cosmos/cosmosFeeCoinDenom'
 import { getCosmosStakingGasLimit } from '@vultisig/core-chain/chains/cosmos/cosmosGasLimitRecord'
+import { TERRA_CLASSIC_STAKING_ULUNA_FEE_BASE_UNITS } from '@vultisig/core-chain/chains/cosmos/gas'
 import { getThorchainInboundAddress } from '@vultisig/core-chain/chains/cosmos/thor/getThorchainInboundAddress'
 import { thorchainLpChainCode } from '@vultisig/core-chain/chains/cosmos/thor/thorchainLp'
 import {
@@ -51,7 +52,10 @@ import { getBlockchainSpecificValue } from '@vultisig/core-mpc/keysign/chainSpec
 import { getKeysignUtxoInfo } from '@vultisig/core-mpc/keysign/utxo/getKeysignUtxoInfo'
 import { KeysignLibType } from '@vultisig/core-mpc/mpcLib'
 import { toCommCoin } from '@vultisig/core-mpc/types/utils/commCoin'
-import { TransactionType } from '@vultisig/core-mpc/types/vultisig/keysign/v1/blockchain_specific_pb'
+import {
+  CosmosSpecificSchema,
+  TransactionType,
+} from '@vultisig/core-mpc/types/vultisig/keysign/v1/blockchain_specific_pb'
 import { KeysignPayloadSchema } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
 import {
   CosmosCoinSchema,
@@ -720,7 +724,7 @@ const applyCosmosStakingSignData = ({
   // as base64 strings ready for `SignDirect`. QBTC builds them via its manual
   // ML-DSA protobuf path (no WalletCore key); Terra-family chains use the
   // shared secp256k1 encoder.
-  const { bodyBytes, authInfoBytes, chainId } = isQbtc
+  const { bodyBytes, authInfoBytes, chainId, signedFee } = isQbtc
     ? (() => {
         const gasLimit = getQbtcStakingGasLimit(msgCount)
         // `toEncodeObjects` returns cosmjs `EncodeObject[]` ({ typeUrl, value });
@@ -742,7 +746,12 @@ const applyCosmosStakingSignData = ({
             gas: gasLimit.toString(),
           },
         })
-        return { bodyBytes, authInfoBytes, chainId: qbtcChainId }
+        return {
+          bodyBytes,
+          authInfoBytes,
+          chainId: qbtcChainId,
+          signedFee: undefined,
+        }
       })()
     : (() => {
         // `isCosmosStakingChain` narrowed `coin.chain`, but `coin` itself is
@@ -765,8 +774,13 @@ const applyCosmosStakingSignData = ({
         const singleMsgGasLimit = getCosmosStakingGasLimit({
           chain: stakingChain,
         })
+        // The send fee in `gas` is priced for 300k gas; Terra Classic's 4M
+        // staking limit needs the SDK's paired staking fee instead.
         const feeScale = scaleCosmosStakingFee({
-          gas,
+          gas:
+            stakingChain === Chain.TerraClassic
+              ? TERRA_CLASSIC_STAKING_ULUNA_FEE_BASE_UNITS
+              : gas,
           gasLimit,
           singleMsgGasLimit,
         })
@@ -784,6 +798,7 @@ const applyCosmosStakingSignData = ({
           bodyBytes: toBase64(built.bodyBytes),
           authInfoBytes: toBase64(built.authInfoBytes),
           chainId: getCosmosChainId(stakingChain),
+          signedFee: feeScale,
         }
       })()
 
@@ -804,6 +819,17 @@ const applyCosmosStakingSignData = ({
 
   return create(KeysignPayloadSchema, {
     ...keysignPayload,
+    // The Verify fee row reads `cosmosSpecific.gas`; show the signed fee.
+    blockchainSpecific:
+      coin.chain === Chain.TerraClassic && signedFee !== undefined
+        ? {
+            case: 'cosmosSpecific',
+            value: create(CosmosSpecificSchema, {
+              ...blockchainSpecific.value,
+              gas: signedFee,
+            }),
+          }
+        : keysignPayload.blockchainSpecific,
     contractPayload: { case: undefined },
     memo: '',
     toAddress,
