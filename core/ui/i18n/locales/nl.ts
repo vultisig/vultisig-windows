@@ -753,6 +753,8 @@ export const nl = {
   referral_annual_fee: 'Jaarlijkse referralkosten',
   referral_code: 'Referralcode',
   referral_code_already_taken: 'Verwijzingscode is al in gebruik',
+  referral_code_invalid_characters:
+    'Alleen letters, cijfers, +, - en _ zijn toegestaan',
   referral_code_no_whitespace: 'Spaties niet toegestaan',
   referral_code_required: 'Gevalideerde referralcode is verplicht',
   referral_costs: 'Kosten',

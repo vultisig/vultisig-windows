@@ -768,6 +768,8 @@ export const de = {
   referral_annual_fee: 'jährliche Empfehlungsgebühr',
   referral_code: 'Empfehlungscode',
   referral_code_already_taken: 'Empfehlungscode ist bereits vergeben',
+  referral_code_invalid_characters:
+    'Nur Buchstaben, Zahlen, +, - und _ sind erlaubt',
   referral_code_no_whitespace: 'Leerzeichen sind nicht erlaubt',
   referral_code_required: 'Ein bestätigter Empfehlungscode ist erforderlich',
   referral_costs: 'Kosten',

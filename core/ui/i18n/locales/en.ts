@@ -928,6 +928,8 @@ export const en = {
   referral_annual_fee: 'Referral annual fee',
   referral_code: 'Referral Code',
   referral_code_already_taken: 'Referral code is already taken',
+  referral_code_invalid_characters:
+    'Only letters, numbers, +, - and _ are allowed',
   referral_code_no_whitespace: 'Whitespace not allowed',
   referral_code_required: 'Validated referral code is required',
   referral_costs: 'Costs',

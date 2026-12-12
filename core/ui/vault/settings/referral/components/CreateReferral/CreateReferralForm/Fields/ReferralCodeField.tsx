@@ -22,6 +22,9 @@ import {
   ReferralTextInput,
 } from '../../../Referrals.styled'
 
+/** Characters THORChain accepts in a THORName (THORNode `IsValidTHORName`). */
+const thorNameCharacters = /^[a-zA-Z0-9+_-]+$/
+
 /** The Create Referral name field, its availability search and the status it returns. */
 export const ReferralCodeField = () => {
   const [localInput, setLocalInput] = useState('')
@@ -46,10 +49,28 @@ export const ReferralCodeField = () => {
   const isInputTooLong = trimmedInput.length > 4
   const isInputEmpty = trimmedInput.length === 0
   const hasWhitespace = /\s/.test(trimmedInput)
+  const hasInvalidCharacters =
+    !isInputEmpty && !thorNameCharacters.test(trimmedInput)
   const isSearchDisabled =
-    isInputEmpty || isInputTooLong || hasWhitespace || status === 'pending'
+    isInputEmpty ||
+    isInputTooLong ||
+    hasInvalidCharacters ||
+    status === 'pending'
 
-  const inputError = isInputTooLong ? t('max_4_characters') : ''
+  const inputError = isInputTooLong
+    ? t('max_4_characters')
+    : hasWhitespace
+      ? t('referral_code_no_whitespace')
+      : hasInvalidCharacters
+        ? t('referral_code_invalid_characters')
+        : ''
+
+  // `trigger` disables Create; the error is dropped as the user has not submitted anything.
+  const clearReferralName = async () => {
+    setValue('referralName', '')
+    await trigger('referralName')
+    clearErrors('referralName')
+  }
 
   return (
     <VStack gap={14}>
@@ -74,12 +95,14 @@ export const ReferralCodeField = () => {
             onValueChange={value => {
               setLocalInput(value)
               reset()
-              setValue('referralName', '')
+              clearReferralName()
             }}
           />
           <SearchButton
             disabled={isSearchDisabled}
             onClick={() => {
+              // A recheck must not leave the previously accepted name behind.
+              clearReferralName()
               checkAvailability(trimmedInput, {
                 onSuccess: async isAvailable => {
                   if (!isAvailable) return
@@ -87,9 +110,6 @@ export const ReferralCodeField = () => {
                   setValue('referralName', trimmedInput)
                   clearErrors('referralName')
                   await trigger()
-                },
-                onError: () => {
-                  setValue('referralName', '')
                 },
               })
             }}

@@ -760,6 +760,8 @@ export const es = {
   referral_annual_fee: 'Comisión anual de referido',
   referral_code: 'Código de referido',
   referral_code_already_taken: 'El código de referido ya está en uso',
+  referral_code_invalid_characters:
+    'Solo se permiten letras, números, +, - y _',
   referral_code_no_whitespace: 'No se permiten espacios en blanco',
   referral_code_required: 'Se requiere un código de referido validado',
   referral_costs: 'Costos',

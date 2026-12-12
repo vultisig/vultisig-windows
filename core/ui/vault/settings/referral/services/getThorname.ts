@@ -9,7 +9,9 @@ import { midgardBaseUrl } from '../config'
  */
 export const checkAvailability = async (name: string): Promise<boolean> => {
   try {
-    await queryUrl(`${midgardBaseUrl}/thorname/lookup/${name}`)
+    await queryUrl(
+      `${midgardBaseUrl}/thorname/lookup/${encodeURIComponent(name)}`
+    )
     return false
   } catch (error) {
     if (error instanceof HttpResponseError && error.status === 404) return true
