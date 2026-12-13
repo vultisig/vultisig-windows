@@ -3,7 +3,7 @@ import { isOneOf } from '@vultisig/lib-utils/array/isOneOf'
 
 /**
  * EVM chains whose approvals can be listed: the networks the 1inch History
- * and Balance APIs cover. Blast, Mantle and Sei are not covered.
+ * and Balance APIs cover. Mantle and Sei are not covered.
  */
 export const tokenApprovalsEvmChains = [
   EvmChain.Ethereum,
