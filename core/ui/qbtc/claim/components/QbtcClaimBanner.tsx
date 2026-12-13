@@ -1,4 +1,5 @@
 import { useCoreNavigate } from '@core/ui/navigation/hooks/useCoreNavigate'
+import { hasMldsa65Key } from '@core/ui/qbtc/utils/hasMldsa65Key'
 import {
   useDismissBanner,
   useDismissedBanners,
@@ -44,7 +45,7 @@ export const QbtcClaimBanner = () => {
   const utxosQuery = useClaimableUtxosQuery({ btcAddress })
   const disabledQuery = useClaimWithProofDisabledQuery()
 
-  const hasMldsaKey = Boolean(vault.publicKeyMldsa)
+  const hasMldsaKey = hasMldsa65Key(vault)
   const claimEnabled = disabledQuery.data === false
   const hasClaimableUtxos = (utxosQuery.data?.length ?? 0) > 0
 

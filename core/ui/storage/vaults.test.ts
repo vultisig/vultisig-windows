@@ -1,5 +1,6 @@
 import { Chain } from '@vultisig/core-chain/Chain'
 import { AccountCoin } from '@vultisig/core-chain/coin/AccountCoin'
+import { chainFeeCoin } from '@vultisig/core-chain/coin/chainFeeCoin'
 import { Vault } from '@vultisig/core-mpc/vault/Vault'
 import { describe, expect, it } from 'vitest'
 
@@ -54,4 +55,43 @@ describe('restored vault coin projection', () => {
     expect(input).toStrictEqual(persisted)
     expect(mergeVaultsWithCoins(input)).toStrictEqual([active])
   })
+
+  it.each([
+    ['without a post-quantum key', undefined, false],
+    ['with a legacy ML-DSA-44 key', 'cd'.repeat(1312), false],
+    ['with an ML-DSA-65 key', 'ab'.repeat(1952), true],
+  ] as const)(
+    'shows stored QBTC coins of a vault %s only when it can sign for them',
+    (_, publicKeyMldsa, expectQbtc) => {
+      const vault: Vault = {
+        name: 'PQ fixture',
+        publicKeys: { ecdsa: 'pq-id', eddsa: 'pq-eddsa' },
+        keyShares: { ecdsa: 'share', eddsa: 'share' },
+        hexChainCode: 'code',
+        signers: [],
+        localPartyId: 'party',
+        libType: 'DKLS',
+        isBackedUp: true,
+        order: 0,
+        publicKeyMldsa,
+      }
+      const qbtc: AccountCoin = {
+        ...chainFeeCoin[Chain.QBTC],
+        address: 'qbtc1fixture',
+      }
+      const solana: AccountCoin = {
+        ...chainFeeCoin[Chain.Solana],
+        address: 'solana-fixture',
+      }
+
+      const [active] = mergeVaultsWithCoins({
+        vaults: [vault],
+        coins: { 'pq-id': [qbtc, solana] },
+      })
+
+      expect(active.coins.map(coin => coin.chain)).toEqual(
+        expectQbtc ? [Chain.QBTC, Chain.Solana] : [Chain.Solana]
+      )
+    }
+  )
 })

@@ -1,5 +1,6 @@
 import { isEvmChain } from '@core/ui/address-book/AddressBookChainType'
 import { getChainDisplayName } from '@core/ui/chain/metadata/getChainDisplayName'
+import { hasMldsa65Key } from '@core/ui/qbtc/utils/hasMldsa65Key'
 import { Match } from '@lib/ui/base/Match'
 import { Button } from '@lib/ui/buttons/Button'
 import { borderRadius } from '@lib/ui/css/borderRadius'
@@ -84,7 +85,7 @@ export const AddressBookModalContent = ({
           return acc
         }
 
-        if (coin.chain === Chain.QBTC && !vault.publicKeyMldsa) {
+        if (coin.chain === Chain.QBTC && !hasMldsa65Key(vault)) {
           return acc
         }
 
