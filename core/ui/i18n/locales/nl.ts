@@ -437,8 +437,8 @@ export const nl = {
   vault_backup_banner_title: 'Vraag volledige controle over je kluis aan',
   referral_banner_caption: 'Mis deze beloningen niet!',
   referral_banner_title: 'Voeg je verwijzingscode toe',
-  kamino_banner_caption: 'Nieuw op Solana',
-  kamino_banner_title: 'Begin met geld verdienen via Kamino',
+  kamino_banner_caption: 'Met Kamino',
+  kamino_banner_title: 'Laat ongebruikte USDC voor je werken',
   from: 'Van',
   freeze: 'Freeze',
   function_arguments: 'Functie-argumenten',
@@ -539,9 +539,14 @@ export const nl = {
   invalid_email: 'Voer een geldig e-mailadres in',
   invalid_file_format: 'Ongeldig bestandsformaat',
   invalid_node_address: 'Node-adres is ongeldig',
+  invalid_provider_address: 'Provider-adres is ongeldig',
   incorrect_passcode: 'Onjuiste toegangscode.',
   invalid_passcode: 'Ongeldige pincode',
   join_keygen: 'Deelnemen aan Keygen',
+  join_keygen_link_confirm: 'Deelnemen',
+  join_keygen_link_message:
+    'Deze link wil deelnemen aan een keygen- of reshare-sessie van een kluis. Ga alleen verder als je die op een ander apparaat hebt gestart.',
+  join_keygen_link_title: 'Deelnemen aan keygen-sessie?',
   join_keysign: 'Deelnemen aan Keysign',
   join_transaction: 'Deelnemen aan transactie',
   foreground_notification_generic: 'Transactie wacht op goedkeuring',
@@ -639,6 +644,15 @@ export const nl = {
   available_nodes: 'Beschikbare nodes',
   request_to_bond: 'Verzoek om te bonden',
   wait_until_node_churned: 'Wacht tot de node is uitgechurned',
+  bond_yield: 'Uitbetaling van beloningen',
+  rewards_payout_description:
+    'Ontvang een deel van je bondbeloningen als uitbetaling in RUNE.',
+  payout_asset: 'Uitbetalingsasset',
+  payout_percentage: 'Uitbetalingspercentage',
+  rewards_payout_caption:
+    '{{percentage}}% van je bondbeloningen wordt uitbetaald. De rest wordt aan je gebonde bedrag toegevoegd.',
+  rewards_payout_caption_none:
+    'Al je bondbeloningen worden aan je gebonde bedrag toegevoegd.',
   unstake_available_on: 'Unstake beschikbaar op {{date}}',
   bond_to_node: 'Bonden naar node',
   liquidity_pools: 'Liquiditeitspools',
@@ -669,6 +683,8 @@ export const nl = {
   onboarding_description_4:
     '{{productName}} is een wallet zonder seedphrases. In plaats daarvan gebruikt het eenvoudig te beheren kluisdelen. Elk apparaat heeft een eigen kluisdeel waarvan je apart een back-up moet maken.',
   operator_fee: 'Operatorkosten',
+  operator_fee_range_error:
+    'Operatorkosten moeten een geheel getal van 0 tot 10000 basispunten zijn',
   basis_points: 'Basispunten',
   optionalDevice: 'Optioneel apparaat',
   other: 'Overig',
@@ -736,6 +752,9 @@ export const nl = {
     'Herstel je kluis of zet je seed phrase om naar een kluis',
   referral_annual_fee: 'Jaarlijkse referralkosten',
   referral_code: 'Referralcode',
+  referral_code_already_taken: 'Verwijzingscode is al in gebruik',
+  referral_code_invalid_characters:
+    'Alleen letters, cijfers, +, - en _ zijn toegestaan',
   referral_code_no_whitespace: 'Spaties niet toegestaan',
   referral_code_required: 'Gevalideerde referralcode is verplicht',
   referral_costs: 'Kosten',
@@ -1471,6 +1490,7 @@ export const nl = {
   sui_arguments: 'Argumenten',
   sui_call_balance_destroy_zero: 'Vernietig lege balans',
   sui_call_balance_join: 'Saldi samenvoegen',
+  sui_call_balance_send_funds: 'Saldo naar adressaldo sturen',
   sui_call_balance_split: 'Splitsing van de balans',
   sui_call_balance_value: 'Lees de saldowaarde',
   sui_call_balance_zero: 'Maak een lege balans aan',
@@ -1479,6 +1499,8 @@ export const nl = {
   sui_call_coin_from_balance: 'Omwikkel het saldo in munten',
   sui_call_coin_into_balance: 'Munt uitpakken naar saldo',
   sui_call_coin_join: 'Munten samenvoegen',
+  sui_call_coin_redeem_funds: 'Adressaldo opnemen als munt',
+  sui_call_coin_send_funds: 'Munt naar adressaldo sturen',
   sui_call_coin_split: 'Split Coin',
   sui_call_coin_value: 'Lees de muntwaarde',
   sui_call_coin_zero: 'Maak een lege munt aan',
@@ -1488,8 +1510,13 @@ export const nl = {
   sui_commands: "Commando's ({{count}})",
   sui_dependencies: 'Afhankelijkheden',
   sui_elements: 'Elementen',
+  sui_funds_withdrawal_from_allowance: 'Tot {{amount}} uit machtiging',
+  sui_base_units: '{{amount}} basiseenheden',
+  sui_funds_withdrawal_from_sender: 'Tot {{amount}} van afzender',
+  sui_funds_withdrawal_from_sponsor: 'Tot {{amount}} van sponsor',
   sui_gas_budget: 'Gasbudget',
   sui_gas_price: 'Gasprijs',
+  sui_input_funds_withdrawal: 'Opname van adressaldo',
   sui_input_pure: 'Zuiver',
   sui_inputs: 'Invoer ({{count}})',
   sui_make_move_vec: 'Maak Move-vector',
@@ -1509,6 +1536,7 @@ export const nl = {
   sui_param_object: 'object',
   sui_param_recipient: 'ontvanger',
   sui_param_source: 'bron',
+  sui_param_withdrawal: 'opname',
   sui_publish: 'Pakket publiceren',
   sui_split_amounts: 'Bedragen ({{count}})',
   sui_split_coins: 'Splits munten',
@@ -1653,6 +1681,8 @@ export const nl = {
   ton_unstake_unsupported_pool:
     'Deze implementatie van de pool wordt niet ondersteund voor unstaken.',
   ton_withdrawal_pending: 'Opname in behandeling — ontgrendelt {{date}}',
+  ton_withdrawal_ready:
+    'Opname gereed - stuur opnieuw "Withdraw" om je tegoed te claimen.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'Het netwerk heeft deze transactie geweigerd.',
   broadcast_error_description:
@@ -1912,6 +1942,13 @@ export const nl = {
   swap_route_eta_minutes: '~{{minutes}}m',
   swap_limit_is_worth: 'waard is',
   swap_limit_when_one: 'Wanneer 1',
+  kamino_earn_insufficient_sol:
+    'Niet genoeg SOL. Voeg SOL toe aan je kluis en probeer het opnieuw.',
+  kamino_earn_insufficient_sol_amounts:
+    'Niet genoeg SOL. Deze storting heeft ongeveer {{needed}} nodig; je kluis heeft {{available}}.',
+  kamino_earn_insufficient_token: 'Niet genoeg {{ticker}}.',
+  kamino_earn_simulation_failed:
+    'Deze transactie zou op Solana mislukken: {{reason}}',
   kamino_earn_apy_30d: 'APY (30d)',
   kamino_earn_positions_unavailable:
     "Saldo's konden niet worden geladen. De weergegeven kluizen zijn actueel.",
@@ -2112,4 +2149,14 @@ export const nl = {
   revoke_approval_new_allowance: 'Nieuwe bestedingslimiet',
   revoke_approvals: 'Goedkeuringen intrekken',
   token_approvals_count: 'Goedkeuringen: {{count}}',
+  transaction_not_fully_summarized:
+    'Een deel van deze transactie wordt hier niet samengevat. Lees de volledige details hieronder door voordat u tekent.',
+  keysign_many_inputs_one:
+    '{{count}} input wordt ondertekend. Dit duurt langer dan normaal.',
+  keysign_many_inputs_other:
+    '{{count}} inputs worden ondertekend. Dit duurt langer dan normaal.',
+  bitcoin_input_signing: 'Dit apparaat zal de transactie ondertekenen.',
+  output_script: 'Bitcoin-uitvoerscript',
+  transaction_inputs: 'Bitcoin-inputs',
+  transaction_outputs: 'Bitcoin-uitgangen',
 }

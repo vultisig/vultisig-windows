@@ -442,8 +442,8 @@ export const pt = {
   vault_backup_banner_title: 'Solicitar custódia total do cofre.',
   referral_banner_caption: 'Não perca as recompensas',
   referral_banner_title: 'Adicione seu código de indicação',
-  kamino_banner_caption: 'Novidades em Solana',
-  kamino_banner_title: 'Comece a ganhar dinheiro com a Kamino',
+  kamino_banner_caption: 'Com a Kamino',
+  kamino_banner_title: 'Coloque seus USDC parados para render',
   from: 'De',
   freeze: 'Freeze',
   function_arguments: 'Argumentos da função',
@@ -545,9 +545,14 @@ export const pt = {
   invalid_email: 'Por favor, insira um endereço de e-mail válido.',
   invalid_file_format: 'Formato de arquivo inválido',
   invalid_node_address: 'O endereço do nó é inválido.',
+  invalid_provider_address: 'O endereço do fornecedor é inválido.',
   incorrect_passcode: 'Código de acesso incorreto.',
   invalid_passcode: 'Código de acesso inválido',
   join_keygen: 'Junte-se ao Keygen',
+  join_keygen_link_confirm: 'Participar',
+  join_keygen_link_message:
+    'Este link quer participar de uma sessão de keygen ou reshare de um cofre. Continue apenas se você a iniciou em outro dispositivo.',
+  join_keygen_link_title: 'Participar da sessão de keygen?',
   join_keysign: 'Junte-se à Keysign',
   join_transaction: 'Participar da transação',
   foreground_notification_generic: 'Transação pendente de aprovação.',
@@ -646,6 +651,15 @@ export const pt = {
   available_nodes: 'Nós disponíveis',
   request_to_bond: 'Solicitar vínculo',
   wait_until_node_churned: 'Aguarde até o nó ser rotacionado',
+  bond_yield: 'Pagamento de recompensas',
+  rewards_payout_description:
+    'Receba parte das suas recompensas de bond como pagamento em RUNE.',
+  payout_asset: 'Ativo de pagamento',
+  payout_percentage: 'Porcentagem de pagamento',
+  rewards_payout_caption:
+    '{{percentage}}% das suas recompensas de bond são pagas. O restante é adicionado ao seu valor vinculado.',
+  rewards_payout_caption_none:
+    'Todas as suas recompensas de bond são adicionadas ao seu valor vinculado.',
   unstake_available_on: 'Desbloqueio disponível em {{date}}',
   bond_to_node: 'Vincular ao nó',
   liquidity_pools: 'Pools de liquidez',
@@ -676,6 +690,8 @@ export const pt = {
   onboarding_description_4:
     '{{productName}} é uma carteira sem frases-semente. Em vez disso, usa partes do cofre fáceis de gerenciar. Cada dispositivo tem sua própria parte do cofre, que precisa de um backup separado.',
   operator_fee: 'Taxa de Operador',
+  operator_fee_range_error:
+    'A taxa de operador deve ser um número inteiro de 0 a 10000 pontos base',
   basis_points: 'Pontos base',
   optionalDevice: 'Dispositivo opcional',
   other: 'Outro',
@@ -744,6 +760,9 @@ export const pt = {
     'Recupere seu cofre ou converta sua frase mnemônica em um cofre.',
   referral_annual_fee: 'Taxa anual de indicação',
   referral_code: 'Código de indicação',
+  referral_code_already_taken: 'O código de indicação já está em uso',
+  referral_code_invalid_characters:
+    'Apenas letras, números, +, - e _ são permitidos',
   referral_code_no_whitespace: 'Espaços em branco não são permitidos',
   referral_code_required: 'É necessário um código de indicação validado',
   referral_costs: 'Custos',
@@ -1488,6 +1507,7 @@ export const pt = {
   sui_arguments: 'Argumentos',
   sui_call_balance_destroy_zero: 'Destruir saldo vazio',
   sui_call_balance_join: 'Consolidar saldos',
+  sui_call_balance_send_funds: 'Enviar saldo para o saldo do endereço',
   sui_call_balance_split: 'Saldo dividido',
   sui_call_balance_value: 'Leia o valor do saldo',
   sui_call_balance_zero: 'Criar saldo vazio',
@@ -1496,6 +1516,8 @@ export const pt = {
   sui_call_coin_from_balance: 'Enrole o saldo em moedas',
   sui_call_coin_into_balance: 'Desembrulhe a moeda para saldo.',
   sui_call_coin_join: 'Combinar moedas',
+  sui_call_coin_redeem_funds: 'Sacar saldo do endereço como moeda',
+  sui_call_coin_send_funds: 'Enviar moeda para o saldo do endereço',
   sui_call_coin_split: 'Moeda dividida',
   sui_call_coin_value: 'Leia o valor da moeda',
   sui_call_coin_zero: 'Criar moeda vazia',
@@ -1505,8 +1527,13 @@ export const pt = {
   sui_commands: 'Comandos ({{count}})',
   sui_dependencies: 'Dependências',
   sui_elements: 'Elementos',
+  sui_funds_withdrawal_from_allowance: 'Até {{amount}} de permissão',
+  sui_base_units: '{{amount}} unidades base',
+  sui_funds_withdrawal_from_sender: 'Até {{amount}} do remetente',
+  sui_funds_withdrawal_from_sponsor: 'Até {{amount}} do patrocinador',
   sui_gas_budget: 'orçamento de gás',
   sui_gas_price: 'Preço do gás',
+  sui_input_funds_withdrawal: 'Saque do saldo do endereço',
   sui_input_pure: 'Puro',
   sui_inputs: 'Entradas ({{count}})',
   sui_make_move_vec: 'Vetor de movimento',
@@ -1526,6 +1553,7 @@ export const pt = {
   sui_param_object: 'objeto',
   sui_param_recipient: 'destinatário',
   sui_param_source: 'fonte',
+  sui_param_withdrawal: 'saque',
   sui_publish: 'Publicar pacote',
   sui_split_amounts: 'Quantidades ({{count}})',
   sui_split_coins: 'Moedas divididas',
@@ -1670,6 +1698,8 @@ export const pt = {
   ton_unstake_unsupported_pool:
     'Esta implementação pool não é suportada para desinvestimento.',
   ton_withdrawal_pending: 'Saque pendente — desbloqueia {{date}}',
+  ton_withdrawal_ready:
+    'Saque pronto - envie "Withdraw" novamente para resgatar seus fundos.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'A rede rejeitou esta transação.',
   broadcast_error_description:
@@ -1930,6 +1960,13 @@ export const pt = {
   swap_route_eta_minutes: '~{{minutes}}m',
   swap_limit_is_worth: 'valer',
   swap_limit_when_one: 'Quando 1',
+  kamino_earn_insufficient_sol:
+    'SOL insuficiente. Adicione SOL ao seu cofre e tente novamente.',
+  kamino_earn_insufficient_sol_amounts:
+    'SOL insuficiente. Este depósito precisa de cerca de {{needed}}; seu cofre tem {{available}}.',
+  kamino_earn_insufficient_token: '{{ticker}} insuficiente.',
+  kamino_earn_simulation_failed:
+    'Esta transação falharia na Solana: {{reason}}',
   kamino_earn_apy_30d: 'APY (30 dias)',
   kamino_earn_positions_unavailable:
     'Não foi possível carregar os saldos. Os cofres exibidos estão atualizados.',
@@ -2128,4 +2165,14 @@ export const pt = {
   revoke_approval_new_allowance: 'Novo limite de gastos',
   revoke_approvals: 'Revogar aprovações',
   token_approvals_count: 'Aprovações: {{count}}',
+  transaction_not_fully_summarized:
+    'Parte desta transação não está resumida aqui. Consulte os detalhes completos abaixo antes de assinar.',
+  keysign_many_inputs_one:
+    'Assinando {{count}} entrada. Isso leva mais tempo que o normal.',
+  keysign_many_inputs_other:
+    'Assinando {{count}} entradas. Isso leva mais tempo que o normal.',
+  bitcoin_input_signing: 'Este dispositivo assinará a transação.',
+  output_script: 'Script de saída Bitcoin',
+  transaction_inputs: 'Entradas de Bitcoin',
+  transaction_outputs: 'Saídas do Bitcoin',
 }

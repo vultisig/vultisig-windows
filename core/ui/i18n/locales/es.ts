@@ -442,8 +442,8 @@ export const es = {
   vault_backup_banner_title: 'Solicitar custodia total de la bóveda',
   referral_banner_caption: 'No te pierdas las recompensas',
   referral_banner_title: 'Agrega tu código de referido',
-  kamino_banner_caption: 'Novedades en Solana',
-  kamino_banner_title: 'Empieza a ganar dinero con Kamino.',
+  kamino_banner_caption: 'Con Kamino',
+  kamino_banner_title: 'Pon a trabajar tus USDC inactivos',
   from: 'De',
   freeze: 'Congelar',
   function_arguments: 'Argumentos de función',
@@ -544,9 +544,14 @@ export const es = {
   invalid_email: 'Ingresa una dirección de correo electrónico válida',
   invalid_file_format: 'Formato de archivo no válido',
   invalid_node_address: 'La dirección del nodo no es válida',
+  invalid_provider_address: 'La dirección del proveedor no es válida',
   incorrect_passcode: 'Código de acceso incorrecto.',
   invalid_passcode: 'Código de acceso no válido',
   join_keygen: 'Unirse al Keygen',
+  join_keygen_link_confirm: 'Unirse',
+  join_keygen_link_message:
+    'Este enlace quiere unirse a una sesión de keygen o reshare de una bóveda. Continúa solo si la iniciaste en otro dispositivo.',
+  join_keygen_link_title: '¿Unirse a la sesión de keygen?',
   join_keysign: 'Unirse al Keysign',
   join_transaction: 'Unirse a la transacción',
   foreground_notification_generic: 'Transacción pendiente de aprobación',
@@ -645,6 +650,15 @@ export const es = {
   available_nodes: 'Nodos disponibles',
   request_to_bond: 'Solicitar vinculación',
   wait_until_node_churned: 'Espera a que el nodo salga del conjunto activo',
+  bond_yield: 'Pago de recompensas',
+  rewards_payout_description:
+    'Recibe parte de tus recompensas de bond como pago en RUNE.',
+  payout_asset: 'Activo de pago',
+  payout_percentage: 'Porcentaje de pago',
+  rewards_payout_caption:
+    'Se paga el {{percentage}}% de tus recompensas de bond. El resto se añade a tu monto vinculado.',
+  rewards_payout_caption_none:
+    'Todas tus recompensas de bond se añaden a tu monto vinculado.',
   unstake_available_on: 'Desbloqueo disponible el {{date}}',
   bond_to_node: 'Vincular al nodo',
   liquidity_pools: 'Pools de liquidez',
@@ -675,6 +689,8 @@ export const es = {
   onboarding_description_4:
     '{{productName}} es una billetera sin frases semilla. En su lugar, usa fragmentos de bóveda fáciles de gestionar. Cada dispositivo tiene su propio fragmento, que necesita una copia de seguridad aparte.',
   operator_fee: 'Comisión del operador',
+  operator_fee_range_error:
+    'La comisión del operador debe ser un número entero de 0 a 10000 puntos básicos',
   basis_points: 'Puntos básicos',
   optionalDevice: 'Dispositivo opcional',
   other: 'Otro',
@@ -743,6 +759,9 @@ export const es = {
     'Recupera tu bóveda o convierte tu frase semilla en una bóveda',
   referral_annual_fee: 'Comisión anual de referido',
   referral_code: 'Código de referido',
+  referral_code_already_taken: 'El código de referido ya está en uso',
+  referral_code_invalid_characters:
+    'Solo se permiten letras, números, +, - y _',
   referral_code_no_whitespace: 'No se permiten espacios en blanco',
   referral_code_required: 'Se requiere un código de referido validado',
   referral_costs: 'Costos',
@@ -1485,6 +1504,7 @@ export const es = {
   sui_arguments: 'Argumentos',
   sui_call_balance_destroy_zero: 'Destruir saldo vacío',
   sui_call_balance_join: 'Combinar saldos',
+  sui_call_balance_send_funds: 'Enviar saldo al saldo de la dirección',
   sui_call_balance_split: 'Dividir saldo',
   sui_call_balance_value: 'Leer el valor del saldo',
   sui_call_balance_zero: 'Crear saldo vacío',
@@ -1493,6 +1513,8 @@ export const es = {
   sui_call_coin_from_balance: 'Envolver saldo en moneda',
   sui_call_coin_into_balance: 'Desenvolver moneda a saldo',
   sui_call_coin_join: 'Fusionar monedas',
+  sui_call_coin_redeem_funds: 'Retirar saldo de la dirección como moneda',
+  sui_call_coin_send_funds: 'Enviar moneda al saldo de la dirección',
   sui_call_coin_split: 'Dividir la moneda',
   sui_call_coin_value: 'Leer el valor de la moneda',
   sui_call_coin_zero: 'Crear moneda vacía',
@@ -1502,8 +1524,13 @@ export const es = {
   sui_commands: 'Comandos ({{count}})',
   sui_dependencies: 'Dependencias',
   sui_elements: 'Elementos',
+  sui_funds_withdrawal_from_allowance: 'Hasta {{amount}} de asignación',
+  sui_base_units: '{{amount}} unidades base',
+  sui_funds_withdrawal_from_sender: 'Hasta {{amount}} del remitente',
+  sui_funds_withdrawal_from_sponsor: 'Hasta {{amount}} del patrocinador',
   sui_gas_budget: 'Presupuesto de gas',
   sui_gas_price: 'Precio del gas',
+  sui_input_funds_withdrawal: 'Retiro del saldo de la dirección',
   sui_input_pure: 'Puro',
   sui_inputs: 'Entradas ({{count}})',
   sui_make_move_vec: 'Crear vector Move',
@@ -1523,6 +1550,7 @@ export const es = {
   sui_param_object: 'objeto',
   sui_param_recipient: 'beneficiario',
   sui_param_source: 'fuente',
+  sui_param_withdrawal: 'retiro',
   sui_publish: 'Publicar paquete',
   sui_split_amounts: 'Cantidades ({{count}})',
   sui_split_coins: 'Dividir monedas',
@@ -1667,6 +1695,8 @@ export const es = {
   ton_unstake_unsupported_pool:
     'Esta implementación pool no es compatible con el retiro de staking.',
   ton_withdrawal_pending: 'Retiro pendiente: desbloquea {{date}}',
+  ton_withdrawal_ready:
+    'Retiro listo: envía "Withdraw" de nuevo para reclamar tus fondos.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'La red rechazó esta transacción.',
   broadcast_error_description:
@@ -1928,6 +1958,13 @@ export const es = {
   swap_route_eta_minutes: '~{{minutes}}m',
   swap_limit_is_worth: 'valga',
   swap_limit_when_one: 'Cuando 1',
+  kamino_earn_insufficient_sol:
+    'No hay suficiente SOL. Agrega SOL a tu bóveda e inténtalo de nuevo.',
+  kamino_earn_insufficient_sol_amounts:
+    'No hay suficiente SOL. Este depósito necesita unos {{needed}}; tu bóveda tiene {{available}}.',
+  kamino_earn_insufficient_token: 'No hay suficiente {{ticker}}.',
+  kamino_earn_simulation_failed:
+    'Esta transacción fallaría en Solana: {{reason}}',
   kamino_earn_apy_30d: 'APY (30 días)',
   kamino_earn_positions_unavailable:
     'No se pudieron cargar los saldos. Los vaults mostrados están actualizados.',
@@ -2123,4 +2160,14 @@ export const es = {
   revoke_approval_new_allowance: 'Nuevo límite de gasto',
   revoke_approvals: 'Revocar aprobaciones',
   token_approvals_count: 'Aprobaciones: {{count}}',
+  transaction_not_fully_summarized:
+    'Parte de esta transacción no se resume aquí. Revise todos los detalles a continuación antes de firmar.',
+  keysign_many_inputs_one:
+    'Firmando {{count}} entrada. Esto tarda más de lo habitual.',
+  keysign_many_inputs_other:
+    'Firmando {{count}} entradas. Esto tarda más de lo habitual.',
+  bitcoin_input_signing: 'Este dispositivo firmará la transacción.',
+  output_script: 'Script de salida de Bitcoin',
+  transaction_inputs: 'Entradas de Bitcoin',
+  transaction_outputs: 'Salidas de Bitcoin',
 }

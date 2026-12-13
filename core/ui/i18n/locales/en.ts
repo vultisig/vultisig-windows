@@ -16,6 +16,7 @@ export const en = {
   add_to_address_book: 'Add to Address Book',
   add_suggested_token: 'Add Suggested Token',
   bech32_prefix: 'Address Prefix',
+  bitcoin_input_signing: 'This device will sign the transaction',
   chain_id: 'Chain ID',
   fee_currency: 'Fee Currency',
   rest_endpoint: 'REST Endpoint',
@@ -530,8 +531,8 @@ export const en = {
   vault_backup_banner_title: 'Request full vault custody',
   referral_banner_caption: 'Don’t miss rewards',
   referral_banner_title: 'Add your referral code',
-  kamino_banner_caption: 'New on Solana',
-  kamino_banner_title: 'Start earning with Kamino',
+  kamino_banner_caption: 'With Kamino',
+  kamino_banner_title: 'Put idle USDC to work',
   from: 'From',
   freeze: 'Freeze',
   function_arguments: 'Function Arguments',
@@ -630,9 +631,14 @@ export const en = {
   invalid_email: 'Please enter a valid email address',
   invalid_file_format: 'Invalid File Format',
   invalid_node_address: 'Node Address is invalid',
+  invalid_provider_address: 'Provider Address is invalid',
   incorrect_passcode: 'Incorrect passcode.',
   invalid_passcode: 'Invalid passcode',
   join_keygen: 'Join Keygen',
+  join_keygen_link_confirm: 'Join',
+  join_keygen_link_message:
+    'This link wants to join a vault keygen or reshare session. Only continue if you started it on another device.',
+  join_keygen_link_title: 'Join Keygen Session?',
   join_keysign: 'Join Keysign',
   join_transaction: 'Join transaction',
   foreground_notification_generic: 'Transaction pending approval',
@@ -758,6 +764,15 @@ export const en = {
   available_nodes: 'Available Nodes',
   request_to_bond: 'Request to bond',
   wait_until_node_churned: 'Wait until node is churned out',
+  bond_yield: 'Rewards Payout',
+  rewards_payout_description:
+    'Receive part of your bond rewards as a RUNE payout.',
+  payout_asset: 'Payout asset',
+  payout_percentage: 'Payout percentage',
+  rewards_payout_caption:
+    '{{percentage}}% of your bond rewards are paid out. The rest is added back to your bonded amount.',
+  rewards_payout_caption_none:
+    'All of your bond rewards are added back to your bonded amount.',
   unstake_available_on: 'Unstake available on {{date}}',
   bond_to_node: 'Bond to Node',
   liquidity_pools: 'Liquidity Pools',
@@ -796,9 +811,12 @@ export const en = {
   onboarding_description_4:
     '{{productName}} is a wallet without seed phrases. It uses easy-to-manage vault shares instead. Every device has its unique vault share that needs a separate backup.',
   operator_fee: "Operator's Fee",
+  operator_fee_range_error:
+    "Operator's Fee must be a whole number from 0 to 10000 basis points",
   basis_points: 'Basis Points',
   optionalDevice: 'Optional Device',
   other: 'Other',
+  output_script: 'Bitcoin output script',
   overview: 'Overview',
   passcodes_do_not_match: 'Passcodes do not match.',
   password: 'Password',
@@ -909,6 +927,9 @@ export const en = {
     'Recover your vault or convert your seedphrase to a vault',
   referral_annual_fee: 'Referral annual fee',
   referral_code: 'Referral Code',
+  referral_code_already_taken: 'Referral code is already taken',
+  referral_code_invalid_characters:
+    'Only letters, numbers, +, - and _ are allowed',
   referral_code_no_whitespace: 'Whitespace not allowed',
   referral_code_required: 'Validated referral code is required',
   referral_costs: 'Costs',
@@ -1230,6 +1251,7 @@ export const en = {
   sui_arguments: 'Arguments',
   sui_call_balance_destroy_zero: 'Destroy empty Balance',
   sui_call_balance_join: 'Merge Balances',
+  sui_call_balance_send_funds: 'Send Balance to address balance',
   sui_call_balance_split: 'Split Balance',
   sui_call_balance_value: 'Read Balance value',
   sui_call_balance_zero: 'Create empty Balance',
@@ -1238,6 +1260,8 @@ export const en = {
   sui_call_coin_from_balance: 'Wrap Balance in Coin',
   sui_call_coin_into_balance: 'Unwrap Coin to Balance',
   sui_call_coin_join: 'Merge Coins',
+  sui_call_coin_redeem_funds: 'Withdraw address balance to Coin',
+  sui_call_coin_send_funds: 'Send Coin to address balance',
   sui_call_coin_split: 'Split Coin',
   sui_call_coin_value: 'Read Coin value',
   sui_call_coin_zero: 'Create empty Coin',
@@ -1247,8 +1271,13 @@ export const en = {
   sui_commands: 'Commands ({{count}})',
   sui_dependencies: 'Dependencies',
   sui_elements: 'Elements',
+  sui_funds_withdrawal_from_allowance: 'Up to {{amount}} from allowance',
+  sui_base_units: '{{amount}} base units',
+  sui_funds_withdrawal_from_sender: 'Up to {{amount}} from sender',
+  sui_funds_withdrawal_from_sponsor: 'Up to {{amount}} from sponsor',
   sui_gas_budget: 'Gas budget',
   sui_gas_price: 'Gas price',
+  sui_input_funds_withdrawal: 'Address balance withdrawal',
   sui_input_pure: 'Pure',
   sui_inputs: 'Inputs ({{count}})',
   sui_make_move_vec: 'Make Move vector',
@@ -1268,6 +1297,7 @@ export const en = {
   sui_param_object: 'object',
   sui_param_recipient: 'recipient',
   sui_param_source: 'source',
+  sui_param_withdrawal: 'withdrawal',
   sui_publish: 'Publish package',
   sui_split_amounts: 'Amounts ({{count}})',
   sui_split_coins: 'Split coins',
@@ -1458,6 +1488,10 @@ export const en = {
   track: 'Track',
   transaction: 'Transaction',
   transaction_details: 'Transaction Details',
+  transaction_inputs: 'Bitcoin inputs',
+  transaction_outputs: 'Bitcoin outputs',
+  transaction_not_fully_summarized:
+    "Part of this transaction isn't summarized here. Review the full details below before you sign.",
   transaction_has_risk:
     '{{riskLevel}} risk transaction detected by <provider></provider>',
   transaction_failed: 'Transaction <error>failed</error>',
@@ -1588,6 +1622,13 @@ export const en = {
   kamino_earn_unreadable_description:
     'It reaches a Kamino vault, but this app cannot read what it does, so it will not sign it.',
   kamino_earn_unreadable_title: 'This transaction cannot be verified',
+  kamino_earn_insufficient_sol:
+    'Not enough SOL. Add SOL to your vault and try again.',
+  kamino_earn_insufficient_sol_amounts:
+    'Not enough SOL. This deposit needs about {{needed}}; your vault has {{available}}.',
+  kamino_earn_insufficient_token: 'Not enough {{ticker}}.',
+  kamino_earn_simulation_failed:
+    'This transaction would fail on Solana: {{reason}}',
   kamino_earn_apy_30d: 'APY (30d)',
   kamino_earn_card_deposit: 'Deposit',
   kamino_earn_card_withdraw: 'Withdraw',
@@ -1646,6 +1687,8 @@ export const en = {
   ton_unstake_unsupported_pool:
     'This pool implementation is not supported for unstaking.',
   ton_withdrawal_pending: 'Withdrawal pending — unlocks {{date}}',
+  ton_withdrawal_ready:
+    'Withdrawal ready — send "Withdraw" again to claim your funds.',
   value: 'Value',
   vault: 'Vault',
   vaultCheckUpdatePage: {
@@ -2069,4 +2112,8 @@ export const en = {
   signed_awaiting_broadcast: 'Signed, not yet sent to the network',
   signed_awaiting_broadcast_description:
     'This transaction was signed but not sent. The application that requested it is responsible for sending it to the network; the status updates once the network sees it.',
+  keysign_many_inputs_one:
+    'Signing {{count}} input. This takes longer than usual.',
+  keysign_many_inputs_other:
+    'Signing {{count}} inputs. This takes longer than usual.',
 }

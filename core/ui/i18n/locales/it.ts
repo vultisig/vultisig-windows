@@ -447,8 +447,8 @@ export const it = {
   vault_backup_banner_title: 'Richiedi la custodia completa del vault',
   referral_banner_caption: 'Non perderti i premi',
   referral_banner_title: 'Inserisci il tuo codice referral',
-  kamino_banner_caption: 'Novità su Solana',
-  kamino_banner_title: 'Inizia a guadagnare con Kamino',
+  kamino_banner_caption: 'Con Kamino',
+  kamino_banner_title: 'Fai fruttare i tuoi USDC inattivi',
   from: 'Da',
   freeze: 'Freeze',
   function_arguments: 'Argomenti della funzione',
@@ -549,9 +549,14 @@ export const it = {
   invalid_email: 'Inserisci un indirizzo email valido',
   invalid_file_format: 'Formato file non valido',
   invalid_node_address: "L'indirizzo del nodo non è valido",
+  invalid_provider_address: "L'indirizzo del fornitore non è valido",
   incorrect_passcode: 'Codice di accesso errato.',
   invalid_passcode: 'Codice di accesso non valido',
   join_keygen: 'Unisciti a Keygen',
+  join_keygen_link_confirm: 'Partecipa',
+  join_keygen_link_message:
+    "Questo link vuole partecipare a una sessione di keygen o reshare di un vault. Continua solo se l'hai avviata su un altro dispositivo.",
+  join_keygen_link_title: 'Partecipare alla sessione di keygen?',
   join_keysign: 'Unisciti a Keysign',
   join_transaction: 'Partecipa alla transazione',
   foreground_notification_generic: 'Transazione in attesa di approvazione',
@@ -649,6 +654,15 @@ export const it = {
   available_nodes: 'Nodi disponibili',
   request_to_bond: 'Richiedi bond',
   wait_until_node_churned: 'Attendi che il nodo venga churnato',
+  bond_yield: 'Pagamento ricompense',
+  rewards_payout_description:
+    'Ricevi parte delle ricompense del bond come pagamento in RUNE.',
+  payout_asset: 'Asset di pagamento',
+  payout_percentage: 'Percentuale di pagamento',
+  rewards_payout_caption:
+    'Il {{percentage}}% delle tue ricompense del bond viene pagato. Il resto viene aggiunto al tuo importo in bond.',
+  rewards_payout_caption_none:
+    'Tutte le ricompense del bond vengono aggiunte al tuo importo in bond.',
   unstake_available_on: 'Sblocco disponibile il {{date}}',
   bond_to_node: 'Bond al nodo',
   liquidity_pools: 'Pool di liquidità',
@@ -679,6 +693,8 @@ export const it = {
   onboarding_description_4:
     '{{productName}} è un wallet senza frase seed. Usa invece quote del vault facili da gestire. Ogni dispositivo ha la sua quota unica, che richiede un backup separato.',
   operator_fee: "Tariffa dell'operatore",
+  operator_fee_range_error:
+    "La tariffa dell'operatore deve essere un numero intero da 0 a 10000 punti base",
   basis_points: 'Punti base',
   optionalDevice: 'Dispositivo opzionale',
   other: 'Altro',
@@ -747,6 +763,9 @@ export const it = {
     'Recupera il tuo vault o converti la tua seedphrase in un vault',
   referral_annual_fee: 'Quota annuale del referral',
   referral_code: 'Codice referral',
+  referral_code_already_taken: 'Il codice di riferimento è già in uso',
+  referral_code_invalid_characters:
+    'Sono consentiti solo lettere, numeri, +, - e _',
   referral_code_no_whitespace: 'Gli spazi non sono consentiti',
   referral_code_required: 'Serve un codice referral valido',
   referral_costs: 'Costi',
@@ -1492,6 +1511,7 @@ export const it = {
   sui_arguments: 'Argomenti',
   sui_call_balance_destroy_zero: 'Distruggi il saldo vuoto',
   sui_call_balance_join: 'Saldi di fusione',
+  sui_call_balance_send_funds: 'Invia saldo al saldo dell’indirizzo',
   sui_call_balance_split: 'Saldo diviso',
   sui_call_balance_value: 'Leggi il valore del saldo',
   sui_call_balance_zero: 'Crea saldo vuoto',
@@ -1500,6 +1520,8 @@ export const it = {
   sui_call_coin_from_balance: 'Avvolgi il saldo in moneta',
   sui_call_coin_into_balance: 'Scarta la moneta in saldo',
   sui_call_coin_join: 'Unisci monete',
+  sui_call_coin_redeem_funds: 'Preleva il saldo dell’indirizzo come moneta',
+  sui_call_coin_send_funds: 'Invia moneta al saldo dell’indirizzo',
   sui_call_coin_split: 'Dividere la moneta',
   sui_call_coin_value: 'Leggi il valore della moneta',
   sui_call_coin_zero: 'Crea moneta vuota',
@@ -1509,8 +1531,13 @@ export const it = {
   sui_commands: 'Comandi ({{count}})',
   sui_dependencies: 'Dipendenze',
   sui_elements: 'Elementi',
+  sui_funds_withdrawal_from_allowance: 'Fino a {{amount}} da delega',
+  sui_base_units: '{{amount}} unità base',
+  sui_funds_withdrawal_from_sender: 'Fino a {{amount}} dal mittente',
+  sui_funds_withdrawal_from_sponsor: 'Fino a {{amount}} dallo sponsor',
   sui_gas_budget: 'Bilancio del gas',
   sui_gas_price: 'Prezzo del gas',
+  sui_input_funds_withdrawal: 'Prelievo dal saldo dell’indirizzo',
   sui_input_pure: 'Puro',
   sui_inputs: 'Input ({{count}})',
   sui_make_move_vec: 'Crea vettore Move',
@@ -1530,6 +1557,7 @@ export const it = {
   sui_param_object: 'oggetto',
   sui_param_recipient: 'destinatario',
   sui_param_source: 'fonte',
+  sui_param_withdrawal: 'prelievo',
   sui_publish: 'Pubblica il pacchetto',
   sui_split_amounts: 'Importi ({{count}})',
   sui_split_coins: 'monete divise',
@@ -1673,6 +1701,8 @@ export const it = {
   ton_unstake_unsupported_pool:
     'Questa implementazione pool non è supportata per lo sblocco in staking.',
   ton_withdrawal_pending: 'Prelievo in sospeso — sblocca {{date}}',
+  ton_withdrawal_ready:
+    'Prelievo pronto: invia di nuovo "Withdraw" per riscuotere i tuoi fondi.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'La rete ha rifiutato questa transazione',
   broadcast_error_description:
@@ -1931,6 +1961,13 @@ export const it = {
   swap_route_eta_minutes: '~{{minutes}}m',
   swap_limit_is_worth: 'vale',
   swap_limit_when_one: 'Quando 1',
+  kamino_earn_insufficient_sol:
+    'SOL insufficienti. Aggiungi SOL al tuo vault e riprova.',
+  kamino_earn_insufficient_sol_amounts:
+    'SOL insufficienti. Questo deposito richiede circa {{needed}}; il tuo vault ha {{available}}.',
+  kamino_earn_insufficient_token: '{{ticker}} insufficienti.',
+  kamino_earn_simulation_failed:
+    'Questa transazione fallirebbe su Solana: {{reason}}',
   kamino_earn_apy_30d: 'APY (30 giorni)',
   kamino_earn_positions_unavailable:
     'Impossibile caricare i saldi. I fondi visualizzati sono aggiornati.',
@@ -2129,4 +2166,14 @@ export const it = {
   revoke_approval_new_allowance: 'Nuovo limite di spesa',
   revoke_approvals: 'Revoca approvazioni',
   token_approvals_count: 'Approvazioni: {{count}}',
+  transaction_not_fully_summarized:
+    'Una parte di questa transazione non è riassunta qui. Si prega di leggere attentamente tutti i dettagli di seguito prima di firmare.',
+  keysign_many_inputs_one:
+    'Firma di {{count}} input in corso. Richiede più tempo del solito.',
+  keysign_many_inputs_other:
+    'Firma di {{count}} input in corso. Richiede più tempo del solito.',
+  bitcoin_input_signing: 'Questo dispositivo firmerà la transazione',
+  output_script: 'Script di output Bitcoin',
+  transaction_inputs: 'Input Bitcoin',
+  transaction_outputs: 'output di Bitcoin',
 }

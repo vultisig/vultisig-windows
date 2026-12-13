@@ -47,26 +47,60 @@ const topLevelTranslationOverrides: Partial<
     // on a transaction approval surface. Keep the THORChain operation name.
     signed_tx_you_are_rebonding: '재본딩 중이에요',
     signed_tx_rebonded: '재본딩됨',
+    // "Withdraw" is the Whales pool memo; keep it untranslated.
+    ton_withdrawal_ready:
+      '출금 준비됨 - "Withdraw"를 다시 보내 자금을 받으세요.',
+  },
+  de: {
+    // "Withdraw" is the Whales pool memo; keep it untranslated.
+    ton_withdrawal_ready:
+      'Auszahlung bereit - sende erneut "Withdraw", um deine Mittel abzuholen.',
   },
   es: {
     // Machine translation leaves stray spaces before punctuation around placeholders.
     ton_gasless_description:
       'No se necesita GRAM: un relé paga el gas de la red y cobra en su lugar una pequeña comisión en {{ticker}}.',
+    // "Withdraw" is the Whales pool memo; keep it untranslated.
+    ton_withdrawal_ready:
+      'Retiro listo: envía "Withdraw" de nuevo para reclamar tus fondos.',
   },
   hr: {
     // Machine translation leaves stray spaces before punctuation around placeholders.
     ton_gasless_description:
       'Nije potreban GRAM: relej plaća mrežni plin i umjesto toga naplaćuje malu proviziju u {{ticker}}.',
+    // "Withdraw" is the Whales pool memo; keep it untranslated.
+    ton_withdrawal_ready:
+      'Isplata spremna - pošaljite "Withdraw" ponovno kako biste preuzeli sredstva.',
   },
   pt: {
     // Machine translation leaves stray spaces before punctuation around placeholders.
     ton_gasless_description:
       'Não é necessário GRAM: um relay paga o gás da rede e cobra, em vez disso, uma pequena comissão em {{ticker}}.',
+    // "Withdraw" is the Whales pool memo; keep it untranslated.
+    ton_withdrawal_ready:
+      'Saque pronto - envie "Withdraw" novamente para resgatar seus fundos.',
   },
   it: {
     // Machine translation leaves stray spaces before punctuation around placeholders.
     ton_gasless_description:
       'GRAM non è necessario: un relay paga il gas di rete e addebita invece una piccola commissione in {{ticker}}.',
+    // "Withdraw" is the Whales pool memo; keep it untranslated.
+    ton_withdrawal_ready:
+      'Prelievo pronto: invia di nuovo "Withdraw" per riscuotere i tuoi fondi.',
+  },
+  nl: {
+    // "Withdraw" is the Whales pool memo; keep it untranslated.
+    ton_withdrawal_ready:
+      'Opname gereed - stuur opnieuw "Withdraw" om je tegoed te claimen.',
+  },
+  ru: {
+    // "Withdraw" is the Whales pool memo; keep it untranslated.
+    ton_withdrawal_ready:
+      'Вывод готов - отправьте "Withdraw" ещё раз, чтобы получить средства.',
+  },
+  zh: {
+    // "Withdraw" is the Whales pool memo; keep it untranslated.
+    ton_withdrawal_ready: '提取已就绪--再次发送 "Withdraw" 以领取资金。',
   },
 }
 

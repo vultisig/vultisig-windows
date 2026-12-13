@@ -33,7 +33,7 @@ export const KaminoWithdrawPage = () => {
   const [{ vaultAddress }] = useCoreViewState<'kaminoWithdraw'>()
   const owner = useCurrentVaultAddress(Chain.Solana)
   const vaultsQuery = useKaminoVaultsQuery()
-  const positionsQuery = useKaminoPositionsQuery(owner)
+  const positionsQuery = useKaminoPositionsQuery({ owner })
 
   // A vault with no Solana address has nothing to act on, and the position
   // read is disabled without one — so it would otherwise sit on a spinner

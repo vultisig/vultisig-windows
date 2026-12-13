@@ -1,7 +1,6 @@
 import { useCoinPricesQuery } from '@core/ui/chain/coin/price/queries/useCoinPricesQuery'
 import { cosmosStakedFiat } from '@core/ui/chain/cosmos/staking/cosmosStakedFiat'
 import { useCosmosDelegationsQuery } from '@core/ui/chain/cosmos/staking/queries/useCosmosDelegationsQuery'
-import { useSolanaStakeAccountsQuery } from '@core/ui/chain/solana/staking/queries/useSolanaStakeAccountsQuery'
 import { useTonStakePositionQuery } from '@core/ui/chain/ton/staking/queries/useTonStakePositionQuery'
 import { useIsCircleIncluded } from '@core/ui/storage/circleVisibility'
 import { useTronAccountResourcesQuery } from '@core/ui/vault/chain/tron/useTronAccountResourcesQuery'
@@ -16,12 +15,12 @@ import { useMemo } from 'react'
 import { useDefiChains } from '../../../storage/defiChains'
 import { useDefiPositions } from '../../../storage/defiPositions'
 import { tronDefiCoins } from '../../chain/queries/tokens'
-import { useMayaDefiPositionsQuery } from '../../chain/queries/useMayaDefiPositionsQuery'
-import { useThorchainDefiPositionsQuery } from '../../chain/queries/useThorchainDefiPositionsQuery'
-import { aggregateDefiPositions } from '../../chain/services/defiPositionAggregator'
+import { useSolanaDefiPortfolio } from '../../chain/solana/useSolanaDefiPortfolio'
+import { useDefiChainPortfolio } from '../../chain/useDefiChainPortfolio'
 import { useCircleAccountUsdcFiatBalanceQuery } from '../../protocols/circle/queries/useCircleAccountUsdcFiatBalanceQuery'
 import { getDefiPortfolioBalance } from '../utils/getDefiPortfolioBalance'
 
+/** One enabled chain's row on the DeFi page: its fiat total and position count. */
 export type DefiChainPortfolio = {
   chain: Chain
   totalFiat: number
@@ -29,13 +28,24 @@ export type DefiChainPortfolio = {
   isLoading: boolean
 }
 
+/**
+ * Per-chain DeFi totals for every enabled chain. Each chain's figure is the
+ * sum of the positions its chain page lists, so the row here matches the
+ * banner on that page.
+ */
 export const useDefiChainPortfolios = () => {
   const enabledChains = useDefiChains()
-  const thorchainSelectedPositions = useDefiPositions(Chain.THORChain)
-  const mayaSelectedPositions = useDefiPositions(Chain.MayaChain)
   const tonSelectedPositions = useDefiPositions(Chain.Ton)
-  const thorchainQuery = useThorchainDefiPositionsQuery()
-  const mayaQuery = useMayaDefiPositionsQuery({
+
+  // THORChain and MayaChain: selected bond, stake and LP positions. Shared
+  // with each chain's banner so the row here and the banner there always
+  // agree.
+  const thorchainPortfolio = useDefiChainPortfolio({
+    chain: Chain.THORChain,
+    enabled: enabledChains.includes(Chain.THORChain),
+  })
+  const mayaPortfolio = useDefiChainPortfolio({
+    chain: Chain.MayaChain,
     enabled: enabledChains.includes(Chain.MayaChain),
   })
   const tronResourcesQuery = useTronAccountResourcesQuery()
@@ -75,57 +85,39 @@ export const useDefiChainPortfolios = () => {
     coins: [{ ...chainFeeCoin[Chain.QBTC], chain: Chain.QBTC }],
   })
 
-  // TON nominator-pool staking. The aggregated position (active + pending
-  // deposit) is read live from tonapi; its TON value × spot price rolls into
-  // the DeFi total. Opt-in like the other chains: the rollup below is gated on
-  // `tonSelectedPositions` so a disabled position contributes nothing.
+  // TON nominator-pool staking. Funded nominator pools (active, pending, and
+  // ready withdrawals) are read live from tonapi; their TON value × spot price
+  // rolls into the DeFi total. Opt-in like the other chains: the rollup below
+  // is gated on `tonSelectedPositions` so a disabled position contributes
+  // nothing.
   const tonAddress = useCurrentVaultAddress(Chain.Ton)
   const tonStakePositionQuery = useTonStakePositionQuery(tonAddress)
   const tonPricesQuery = useCoinPricesQuery({
     coins: [{ ...chainFeeCoin[Chain.Ton], chain: Chain.Ton }],
   })
 
-  // Solana native staking: total staked = sum of the delegated stake across the
-  // wallet's on-chain stake accounts (discovered on-chain, no opt-in), rolled
-  // up at spot price. One card per wallet, count = number of delegations.
-  const solanaAddress = useCurrentVaultAddress(Chain.Solana)
-  const solanaStakeAccountsQuery = useSolanaStakeAccountsQuery(
-    solanaAddress ?? ''
-  )
-  const solanaPricesQuery = useCoinPricesQuery({
-    coins: [{ ...chainFeeCoin[Chain.Solana], chain: Chain.Solana }],
-  })
+  // Solana: native stake plus enabled Kamino Earn positions. Shared with the
+  // Solana chain banner so the row here and the banner there always agree.
+  const solanaPortfolio = useSolanaDefiPortfolio()
 
   const data = useMemo<DefiChainPortfolio[]>(() => {
     const portfolios: DefiChainPortfolio[] = []
 
     if (enabledChains.includes(Chain.THORChain)) {
-      const aggregates = aggregateDefiPositions({
-        chain: Chain.THORChain,
-        selectedPositionIds: thorchainSelectedPositions,
-        thorchain: thorchainQuery.data,
-      })
-
       portfolios.push({
         chain: Chain.THORChain,
-        totalFiat: aggregates.totalFiat,
-        positionsWithBalanceCount: aggregates.positionsWithBalanceCount,
-        isLoading: thorchainQuery.isPending,
+        totalFiat: thorchainPortfolio.totalFiat,
+        positionsWithBalanceCount: thorchainPortfolio.positionsWithBalanceCount,
+        isLoading: thorchainPortfolio.isLoading,
       })
     }
 
     if (enabledChains.includes(Chain.MayaChain)) {
-      const aggregates = aggregateDefiPositions({
-        chain: Chain.MayaChain,
-        selectedPositionIds: mayaSelectedPositions,
-        maya: mayaQuery.data,
-      })
-
       portfolios.push({
         chain: Chain.MayaChain,
-        totalFiat: aggregates.totalFiat,
-        positionsWithBalanceCount: aggregates.positionsWithBalanceCount,
-        isLoading: mayaQuery.isPending,
+        totalFiat: mayaPortfolio.totalFiat,
+        positionsWithBalanceCount: mayaPortfolio.positionsWithBalanceCount,
+        isLoading: mayaPortfolio.isLoading,
       })
     }
 
@@ -209,21 +201,20 @@ export const useDefiChainPortfolios = () => {
       // Respect the position opt-in: a disabled `ton-stake-ton` hides the
       // balance and count, matching the "No positions selected" empty state.
       const isSelected = tonSelectedPositions.length > 0
-      const position = isSelected ? tonStakePositionQuery.data : undefined
+      const positions = isSelected ? (tonStakePositionQuery.data ?? []) : []
       const price = tonPricesQuery.data?.[coinKeyToString({ chain: Chain.Ton })]
-      const stakedUi = position
-        ? Number(
-            fromChainAmount(
-              position.stakedAmount,
-              chainFeeCoin[Chain.Ton].decimals
-            )
-          )
-        : 0
+      const stakedAmount = positions.reduce(
+        (total, position) => total + position.stakedAmount,
+        0n
+      )
+      const stakedUi = Number(
+        fromChainAmount(stakedAmount, chainFeeCoin[Chain.Ton].decimals)
+      )
 
       portfolios.push({
         chain: Chain.Ton,
         totalFiat: price !== undefined ? stakedUi * price : 0,
-        positionsWithBalanceCount: position ? 1 : 0,
+        positionsWithBalanceCount: positions.length,
         isLoading:
           isSelected &&
           (tonStakePositionQuery.isPending || tonPricesQuery.isPending),
@@ -231,37 +222,14 @@ export const useDefiChainPortfolios = () => {
     }
 
     if (enabledChains.includes(Chain.Solana)) {
-      const accounts = (solanaStakeAccountsQuery.data ?? []).filter(
-        account => account.delegation !== undefined
-      )
-      const stakedLamports = accounts.reduce(
-        (total, account) => total + (account.delegation?.stake ?? 0n),
-        0n
-      )
-      const stakedUi = Number(
-        fromChainAmount(stakedLamports, chainFeeCoin[Chain.Solana].decimals)
-      )
-      const price =
-        solanaPricesQuery.data?.[coinKeyToString({ chain: Chain.Solana })]
-
-      portfolios.push({
-        chain: Chain.Solana,
-        totalFiat: price !== undefined ? stakedUi * price : 0,
-        positionsWithBalanceCount: accounts.length,
-        isLoading:
-          solanaStakeAccountsQuery.isPending || solanaPricesQuery.isPending,
-      })
+      portfolios.push({ chain: Chain.Solana, ...solanaPortfolio })
     }
 
     return portfolios
   }, [
     enabledChains,
-    thorchainQuery.data,
-    mayaQuery.data,
-    thorchainSelectedPositions,
-    mayaSelectedPositions,
-    thorchainQuery.isPending,
-    mayaQuery.isPending,
+    thorchainPortfolio,
+    mayaPortfolio,
     tronResourcesQuery.data,
     tronResourcesQuery.isPending,
     tronPricesQuery.data,
@@ -283,15 +251,12 @@ export const useDefiChainPortfolios = () => {
     tonStakePositionQuery.isPending,
     tonPricesQuery.data,
     tonPricesQuery.isPending,
-    solanaStakeAccountsQuery.data,
-    solanaStakeAccountsQuery.isPending,
-    solanaPricesQuery.data,
-    solanaPricesQuery.isPending,
+    solanaPortfolio,
   ])
 
   const isPending =
-    (enabledChains.includes(Chain.THORChain) && thorchainQuery.isPending) ||
-    (enabledChains.includes(Chain.MayaChain) && mayaQuery.isPending) ||
+    (enabledChains.includes(Chain.THORChain) && thorchainPortfolio.isLoading) ||
+    (enabledChains.includes(Chain.MayaChain) && mayaPortfolio.isLoading) ||
     (enabledChains.includes(Chain.Tron) &&
       (tronResourcesQuery.isPending || tronPricesQuery.isPending)) ||
     (enabledChains.includes(Chain.Terra) &&
@@ -304,14 +269,13 @@ export const useDefiChainPortfolios = () => {
     (enabledChains.includes(Chain.Ton) &&
       tonSelectedPositions.length > 0 &&
       (tonStakePositionQuery.isPending || tonPricesQuery.isPending)) ||
-    (enabledChains.includes(Chain.Solana) &&
-      (solanaStakeAccountsQuery.isPending || solanaPricesQuery.isPending))
+    (enabledChains.includes(Chain.Solana) && solanaPortfolio.isLoading)
 
   const isTronEnabled = enabledChains.includes(Chain.Tron)
 
   const error =
-    thorchainQuery.error ??
-    mayaQuery.error ??
+    thorchainPortfolio.error ??
+    mayaPortfolio.error ??
     (isTronEnabled
       ? (tronResourcesQuery.error ?? tronPricesQuery.errors[0])
       : null) ??

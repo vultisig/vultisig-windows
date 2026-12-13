@@ -448,8 +448,8 @@ export const de = {
   vault_backup_banner_title: 'Volle Kontrolle über Ihren Tresor anfordern',
   referral_banner_caption: 'Verpassen Sie keine Belohnungen',
   referral_banner_title: 'Fügen Sie Ihren Empfehlungscode hinzu',
-  kamino_banner_caption: 'Neu bei Solana',
-  kamino_banner_title: 'Verdienen Sie Geld mit Kamino',
+  kamino_banner_caption: 'Mit Kamino',
+  kamino_banner_title: 'Ungenutzte USDC arbeiten lassen',
   from: 'Von',
   freeze: 'Einfrieren',
   function_arguments: 'Funktionsargumente',
@@ -550,9 +550,14 @@ export const de = {
   invalid_email: 'Bitte geben Sie eine gültige E-Mail-Adresse ein',
   invalid_file_format: 'Ungültiges Dateiformat',
   invalid_node_address: 'Die Knotenadresse ist ungültig.',
+  invalid_provider_address: 'Die Anbieteradresse ist ungültig.',
   incorrect_passcode: 'Falscher Passcode.',
   invalid_passcode: 'Ungültiger Passcode',
   join_keygen: 'Keygen beitreten',
+  join_keygen_link_confirm: 'Beitreten',
+  join_keygen_link_message:
+    'Dieser Link möchte einer Keygen- oder Reshare-Sitzung für einen Tresor beitreten. Fahren Sie nur fort, wenn Sie diese auf einem anderen Gerät gestartet haben.',
+  join_keygen_link_title: 'Keygen-Sitzung beitreten?',
   join_keysign: 'Keysign beitreten',
   join_transaction: 'Transaktion beitreten',
   foreground_notification_generic: 'Transaktion wartet auf Freigabe',
@@ -653,6 +658,15 @@ export const de = {
   available_nodes: 'Verfügbare Knoten',
   request_to_bond: 'Bond anfordern',
   wait_until_node_churned: 'Warten Sie, bis der Node rotiert wird',
+  bond_yield: 'Auszahlung der Belohnungen',
+  rewards_payout_description:
+    'Erhalte einen Teil deiner Bond-Belohnungen als RUNE-Auszahlung.',
+  payout_asset: 'Auszahlungs-Asset',
+  payout_percentage: 'Auszahlungsanteil',
+  rewards_payout_caption:
+    '{{percentage}} % deiner Bond-Belohnungen werden ausgezahlt. Der Rest wird deinem gebondeten Betrag hinzugefügt.',
+  rewards_payout_caption_none:
+    'Alle deine Bond-Belohnungen werden deinem gebondeten Betrag hinzugefügt.',
   unstake_available_on: 'Unstake verfügbar am {{date}}',
   bond_to_node: 'An Node bonden',
   liquidity_pools: 'Liquiditätspools',
@@ -683,6 +697,8 @@ export const de = {
   onboarding_description_4:
     '{{productName}} ist eine Wallet ohne Seed-Phrasen. Stattdessen verwendet sie einfach zu verwaltende Tresoranteile. Jedes Gerät hat einen eigenen Tresoranteil, der separat gesichert werden muss.',
   operator_fee: 'Betreibergebühr',
+  operator_fee_range_error:
+    'Die Betreibergebühr muss eine ganze Zahl von 0 bis 10000 Basispunkten sein',
   basis_points: 'Basispunkte',
   optionalDevice: 'Optionales Gerät',
   other: 'Andere',
@@ -751,6 +767,9 @@ export const de = {
     'Stellen Sie Ihren Tresor wieder her oder wandeln Sie Ihre Seedphrase in einen Tresor um.',
   referral_annual_fee: 'jährliche Empfehlungsgebühr',
   referral_code: 'Empfehlungscode',
+  referral_code_already_taken: 'Empfehlungscode ist bereits vergeben',
+  referral_code_invalid_characters:
+    'Nur Buchstaben, Zahlen, +, - und _ sind erlaubt',
   referral_code_no_whitespace: 'Leerzeichen sind nicht erlaubt',
   referral_code_required: 'Ein bestätigter Empfehlungscode ist erforderlich',
   referral_costs: 'Kosten',
@@ -1500,6 +1519,7 @@ export const de = {
   sui_arguments: 'Argumente',
   sui_call_balance_destroy_zero: 'Leeres Guthaben vernichten',
   sui_call_balance_join: 'Guthaben zusammenführen',
+  sui_call_balance_send_funds: 'Guthaben an Adressguthaben senden',
   sui_call_balance_split: 'Guthaben aufteilen',
   sui_call_balance_value: 'Guthabenwert lesen',
   sui_call_balance_zero: 'Leeres Guthaben erstellen',
@@ -1508,6 +1528,8 @@ export const de = {
   sui_call_coin_from_balance: 'Guthaben in Coin verpacken',
   sui_call_coin_into_balance: 'Coin in Guthaben entpacken',
   sui_call_coin_join: 'Coins zusammenführen',
+  sui_call_coin_redeem_funds: 'Adressguthaben als Coin abheben',
+  sui_call_coin_send_funds: 'Coin an Adressguthaben senden',
   sui_call_coin_split: 'Coin aufteilen',
   sui_call_coin_value: 'Coin-Wert lesen',
   sui_call_coin_zero: 'Leeren Coin erstellen',
@@ -1517,8 +1539,13 @@ export const de = {
   sui_commands: 'Befehle ({{count}})',
   sui_dependencies: 'Abhängigkeiten',
   sui_elements: 'Elemente',
+  sui_funds_withdrawal_from_allowance: 'Bis zu {{amount}} aus Freigabe',
+  sui_base_units: '{{amount}} Basiseinheiten',
+  sui_funds_withdrawal_from_sender: 'Bis zu {{amount}} vom Absender',
+  sui_funds_withdrawal_from_sponsor: 'Bis zu {{amount}} vom Sponsor',
   sui_gas_budget: 'Gas-Budget',
   sui_gas_price: 'Gas-Preis',
+  sui_input_funds_withdrawal: 'Abhebung vom Adressguthaben',
   sui_input_pure: 'Rein',
   sui_inputs: 'Eingaben ({{count}})',
   sui_make_move_vec: 'Move-Vektor erstellen',
@@ -1538,6 +1565,7 @@ export const de = {
   sui_param_object: 'Objekt',
   sui_param_recipient: 'Empfänger',
   sui_param_source: 'Quelle',
+  sui_param_withdrawal: 'Abhebung',
   sui_publish: 'Paket veröffentlichen',
   sui_split_amounts: 'Beträge ({{count}})',
   sui_split_coins: 'Coins aufteilen',
@@ -1685,6 +1713,8 @@ export const de = {
   ton_unstake_unsupported_pool:
     'Diese Pool-Implementierung wird für das Unstaking nicht unterstützt.',
   ton_withdrawal_pending: 'Auszahlung ausstehend – verfügbar ab {{date}}',
+  ton_withdrawal_ready:
+    'Auszahlung bereit - sende erneut "Withdraw", um deine Mittel abzuholen.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'Das Netzwerk hat diese Transaktion abgelehnt.',
   broadcast_error_description:
@@ -1945,6 +1975,13 @@ export const de = {
   swap_route_eta_minutes: '~{{minutes}}m',
   swap_limit_is_worth: 'wert ist',
   swap_limit_when_one: 'Wenn 1',
+  kamino_earn_insufficient_sol:
+    'Nicht genug SOL. Fügen Sie Ihrem Tresor SOL hinzu und versuchen Sie es erneut.',
+  kamino_earn_insufficient_sol_amounts:
+    'Nicht genug SOL. Diese Einzahlung benötigt etwa {{needed}}; Ihr Tresor hat {{available}}.',
+  kamino_earn_insufficient_token: 'Nicht genug {{ticker}}.',
+  kamino_earn_simulation_failed:
+    'Diese Transaktion würde auf Solana fehlschlagen: {{reason}}',
   kamino_earn_apy_30d: 'Jahreszins (30 Tage)',
   kamino_earn_positions_unavailable:
     'Die Salden konnten nicht geladen werden. Die angezeigten Tresore sind aktuell.',
@@ -2144,4 +2181,14 @@ export const de = {
   revoke_approval_new_allowance: 'Neue Ausgabenobergrenze',
   revoke_approvals: 'Genehmigungen widerrufen',
   token_approvals_count: 'Genehmigungen: {{count}}',
+  transaction_not_fully_summarized:
+    'Ein Teil dieser Transaktion ist hier nicht zusammengefasst. Bitte lesen Sie die vollständigen Details unten durch, bevor Sie unterschreiben.',
+  keysign_many_inputs_one:
+    '{{count}} Input wird signiert. Das dauert länger als üblich.',
+  keysign_many_inputs_other:
+    '{{count}} Inputs werden signiert. Das dauert länger als üblich.',
+  bitcoin_input_signing: 'Dieses Gerät wird die Transaktion signieren.',
+  output_script: 'Bitcoin-Ausgabeskript',
+  transaction_inputs: 'Bitcoin-Eingaben',
+  transaction_outputs: 'Bitcoin-Ausgaben',
 }

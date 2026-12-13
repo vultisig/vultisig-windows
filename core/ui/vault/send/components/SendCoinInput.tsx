@@ -20,6 +20,8 @@ import { useTranslation } from 'react-i18next'
 
 import { useSortedByBalanceCoins } from '../../chain/coin/hooks/useSortedByBalanceCoins'
 import { useChainSummaries } from '../../swap/form/hooks/useChainSummaries'
+import { useFrozenChainOrder } from '../../swap/form/hooks/useFrozenChainOrder'
+import { sortByChainBalance } from '../../swap/form/sortByChainBalance'
 import { useSendFormFieldState } from '../state/formFields'
 import { ChainOption } from './ChainOption'
 import { SendCoinInputField } from './SendCoinInputField'
@@ -35,6 +37,14 @@ export const SendCoinInput: FC<InputProps<CoinKey>> = ({ value, onChange }) => {
   const coin = useCurrentVaultCoin(value)
   const sortedSwapCoinsForChain = useSortedByBalanceCoins(coin.chain)
   const chainSummaries = useChainSummaries()
+  const chainOptions = useFrozenChainOrder({
+    items: sortByChainBalance({
+      items: coins.filter(isFeeCoin),
+      chainSummaries: chainSummaries.data,
+    }),
+    isOpen: isChainModalOpen,
+    isOrderReady: chainSummaries.data !== undefined,
+  })
 
   const handleAutoAdvance = () => {
     setFormFieldState(state => ({
@@ -129,7 +139,7 @@ export const SendCoinInput: FC<InputProps<CoinKey>> = ({ value, onChange }) => {
                 }
                 setIsChainModalOpen(false)
               }}
-              options={coins.filter(isFeeCoin)}
+              options={chainOptions}
               filterFunction={(option, query) =>
                 getChainDisplayName(option.chain)
                   .toLowerCase()

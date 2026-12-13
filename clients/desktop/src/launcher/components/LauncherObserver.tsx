@@ -18,7 +18,10 @@ export const LauncherObserver = () => {
       const filePath = args.find(arg => arg.endsWith('.vult'))
 
       if (url) {
-        navigate({ id: 'deeplink', state: { url } })
+        navigate({
+          id: 'deeplink',
+          state: { url, requiresJoinConfirmation: true },
+        })
       } else if (filePath) {
         navigate({ id: 'importVaultFromFile', state: { filePath } })
       }

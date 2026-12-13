@@ -438,8 +438,8 @@ export const ru = {
   vault_backup_banner_title: 'Запросить полный контроль над хранилищем',
   referral_banner_caption: 'Не упустите награды!',
   referral_banner_title: 'Введите свой реферальный код',
-  kamino_banner_caption: 'Новое на Солане',
-  kamino_banner_title: 'Начните зарабатывать с Kamino!',
+  kamino_banner_caption: 'С Kamino',
+  kamino_banner_title: 'Заставьте свободные USDC работать',
   from: 'От',
   freeze: 'Freeze',
   function_arguments: 'Аргументы функции',
@@ -540,9 +540,14 @@ export const ru = {
   invalid_email: 'Введите корректный e-mail адрес',
   invalid_file_format: 'Неверный формат файла',
   invalid_node_address: 'Неверный адрес ноды',
+  invalid_provider_address: 'Неверный адрес провайдера',
   incorrect_passcode: 'Неверный код доступа.',
   invalid_passcode: 'Неверный пин-код',
   join_keygen: 'Присоединиться к Keygen',
+  join_keygen_link_confirm: 'Присоединиться',
+  join_keygen_link_message:
+    'Эта ссылка хочет присоединиться к сессии генерации ключей или перераспределения хранилища. Продолжайте, только если вы запустили её на другом устройстве.',
+  join_keygen_link_title: 'Присоединиться к сессии Keygen?',
   join_keysign: 'Присоединиться к Keysign',
   join_transaction: 'Присоединиться к транзакции',
   foreground_notification_generic: 'Транзакция ожидает подтверждения',
@@ -640,6 +645,15 @@ export const ru = {
   available_nodes: 'Доступные ноды',
   request_to_bond: 'Запрос на бонд',
   wait_until_node_churned: 'Дождитесь, пока нода будет выведена (churned out)',
+  bond_yield: 'Выплата наград',
+  rewards_payout_description:
+    'Получайте часть наград за бонд в виде выплаты в RUNE.',
+  payout_asset: 'Актив выплаты',
+  payout_percentage: 'Доля выплаты',
+  rewards_payout_caption:
+    '{{percentage}}% ваших наград за бонд выплачивается. Остальное добавляется к сумме в бонде.',
+  rewards_payout_caption_none:
+    'Все ваши награды за бонд добавляются к сумме в бонде.',
   unstake_available_on: 'Вывод из стейкинга доступен с {{date}}',
   bond_to_node: 'Внести бонд в узел',
   liquidity_pools: 'Пулы ликвидности',
@@ -670,6 +684,8 @@ export const ru = {
   onboarding_description_4:
     '{{productName}} — кошелёк без сид-фразы. Вместо неё используются удобные доли хранилища. У каждого устройства своя доля, и для каждой нужна отдельная резервная копия.',
   operator_fee: 'Комиссия оператора',
+  operator_fee_range_error:
+    'Комиссия оператора должна быть целым числом от 0 до 10000 базисных пунктов',
   basis_points: 'Базисные пункты',
   optionalDevice: 'Необязательное устройство',
   other: 'Другое',
@@ -738,6 +754,8 @@ export const ru = {
     'Восстановите хранилище или превратите сид-фразу в хранилище',
   referral_annual_fee: 'Ежегодная плата за реферальный код',
   referral_code: 'Реферальный код',
+  referral_code_already_taken: 'Реферальный код уже занят',
+  referral_code_invalid_characters: 'Разрешены только буквы, цифры, +, - и _',
   referral_code_no_whitespace: 'Пробелы запрещены',
   referral_code_required: 'Требуется проверенный реферальный код',
   referral_costs: 'Затраты',
@@ -1480,6 +1498,7 @@ export const ru = {
   sui_arguments: 'Аргументы',
   sui_call_balance_destroy_zero: 'Уничтожьте пустой баланс',
   sui_call_balance_join: 'Объединение балансов',
+  sui_call_balance_send_funds: 'Отправить баланс на баланс адреса',
   sui_call_balance_split: 'Разделение баланса',
   sui_call_balance_value: 'Прочитать значение баланса',
   sui_call_balance_zero: 'Создать пустой баланс',
@@ -1488,6 +1507,8 @@ export const ru = {
   sui_call_coin_from_balance: 'Обернуть баланс в монеты',
   sui_call_coin_into_balance: 'Распаковать монету в баланс',
   sui_call_coin_join: 'Слияние монет',
+  sui_call_coin_redeem_funds: 'Вывести баланс адреса в монету',
+  sui_call_coin_send_funds: 'Отправить монету на баланс адреса',
   sui_call_coin_split: 'Разделить монету',
   sui_call_coin_value: 'Узнайте стоимость монеты',
   sui_call_coin_zero: 'Создать пустую монету',
@@ -1497,8 +1518,13 @@ export const ru = {
   sui_commands: 'Команды ({{count}})',
   sui_dependencies: 'Зависимости',
   sui_elements: 'Элементы',
+  sui_funds_withdrawal_from_allowance: 'До {{amount}} из лимита',
+  sui_base_units: '{{amount}} базовых единиц',
+  sui_funds_withdrawal_from_sender: 'До {{amount}} от отправителя',
+  sui_funds_withdrawal_from_sponsor: 'До {{amount}} от спонсора',
   sui_gas_budget: 'Газовый бюджет',
   sui_gas_price: 'Цена газа',
+  sui_input_funds_withdrawal: 'Вывод с баланса адреса',
   sui_input_pure: 'Чистый',
   sui_inputs: 'Входные данные ({{count}})',
   sui_make_move_vec: 'Создать вектор Move',
@@ -1518,6 +1544,7 @@ export const ru = {
   sui_param_object: 'объект',
   sui_param_recipient: 'получатель',
   sui_param_source: 'источник',
+  sui_param_withdrawal: 'вывод',
   sui_publish: 'Опубликовать пакет',
   sui_split_amounts: 'Суммы ({{count}})',
   sui_split_coins: 'Разделенные монеты',
@@ -1664,6 +1691,8 @@ export const ru = {
   ton_unstake_unsupported_pool:
     'Данная реализация pool не поддерживается для вывода средств из стейкинга.',
   ton_withdrawal_pending: 'Ожидается вывод средств — разблокирует {{date}}',
+  ton_withdrawal_ready:
+    'Вывод готов - отправьте "Withdraw" ещё раз, чтобы получить средства.',
   ton_stake_pool_picker_header: 'Пул',
   broadcast_error: 'Сеть отклонила эту транзакцию.',
   broadcast_error_description:
@@ -1917,6 +1946,13 @@ export const ru = {
   swap_route_eta_minutes: '~{{minutes}}мин',
   swap_limit_is_worth: 'стоит',
   swap_limit_when_one: 'Когда 1',
+  kamino_earn_insufficient_sol:
+    'Недостаточно SOL. Пополните хранилище SOL и попробуйте снова.',
+  kamino_earn_insufficient_sol_amounts:
+    'Недостаточно SOL. Для депозита нужно около {{needed}}; в хранилище {{available}}.',
+  kamino_earn_insufficient_token: 'Недостаточно {{ticker}}.',
+  kamino_earn_simulation_failed:
+    'Эта транзакция не прошла бы в Solana: {{reason}}',
   kamino_earn_apy_30d: 'Годовая процентная доходность (30 дней)',
   kamino_earn_positions_unavailable:
     'Не удалось загрузить данные о балансе. Отображаемые данные по хранилищам актуальны.',
@@ -2111,4 +2147,18 @@ export const ru = {
   revoke_approval_new_allowance: 'Новый лимит расходов',
   revoke_approvals: 'Отозвать разрешения',
   token_approvals_count: 'Подтверждения: {{count}}',
+  transaction_not_fully_summarized:
+    'Часть условий данной сделки здесь не описана. Перед подписанием ознакомьтесь с полными подробностями ниже.',
+  keysign_many_inputs_one:
+    'Подписывается {{count}} вход. Это занимает больше времени, чем обычно.',
+  keysign_many_inputs_few:
+    'Подписываются {{count}} входа. Это занимает больше времени, чем обычно.',
+  keysign_many_inputs_many:
+    'Подписывается {{count}} входов. Это занимает больше времени, чем обычно.',
+  keysign_many_inputs_other:
+    'Подписывается {{count}} входа. Это занимает больше времени, чем обычно.',
+  bitcoin_input_signing: 'Это устройство подпишет транзакцию.',
+  output_script: 'скрипт вывода биткоинов',
+  transaction_inputs: 'Входные данные биткоина',
+  transaction_outputs: 'Выходы биткоина',
 }

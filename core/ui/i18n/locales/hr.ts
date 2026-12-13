@@ -440,8 +440,8 @@ export const hr = {
   vault_backup_banner_title: 'Zatražite potpuno skrbništvo nad trezorom',
   referral_banner_caption: 'Ne propustite nagrade',
   referral_banner_title: 'Dodajte svoj referalni kod',
-  kamino_banner_caption: 'Novo na Solani',
-  kamino_banner_title: 'Počnite zarađivati ​​s Kaminom',
+  kamino_banner_caption: 'Uz Kamino',
+  kamino_banner_title: 'Neka neiskorišteni USDC radi za vas',
   from: 'Iz',
   freeze: 'Zamrzni',
   function_arguments: 'Argumenti funkcije',
@@ -541,9 +541,14 @@ export const hr = {
   invalid_email: 'Molimo unesite važeću adresu e-pošte',
   invalid_file_format: 'Nevažeći format datoteke',
   invalid_node_address: 'Adresa čvora nije važeća',
+  invalid_provider_address: 'Adresa pružatelja usluga nije važeća',
   incorrect_passcode: 'Netočan pristupni kod.',
   invalid_passcode: 'Nevažeći pristupni kod',
   join_keygen: 'Pridružite se Keygenu',
+  join_keygen_link_confirm: 'Pridruži se',
+  join_keygen_link_message:
+    'Ova se poveznica želi pridružiti sesiji generiranja ključeva ili ponovnog dijeljenja trezora. Nastavite samo ako ste je pokrenuli na drugom uređaju.',
+  join_keygen_link_title: 'Pridružiti se keygen sesiji?',
   join_keysign: 'Pridruži se Keysignu',
   join_transaction: 'Pridruži se transakciji',
   foreground_notification_generic: 'Transakcija čeka odobrenje',
@@ -642,6 +647,14 @@ export const hr = {
   available_nodes: 'Dostupni čvorovi',
   request_to_bond: 'Zatraži vezanje',
   wait_until_node_churned: 'Pričekajte dok čvor završi rotaciju',
+  bond_yield: 'Isplata nagrada',
+  rewards_payout_description: 'Primi dio nagrada od bonda kao isplatu u RUNE.',
+  payout_asset: 'Imovina isplate',
+  payout_percentage: 'Postotak isplate',
+  rewards_payout_caption:
+    '{{percentage}}% tvojih nagrada od bonda se isplaćuje. Ostatak se dodaje tvom vezanom iznosu.',
+  rewards_payout_caption_none:
+    'Sve tvoje nagrade od bonda dodaju se tvom vezanom iznosu.',
   unstake_available_on: 'Unstake dostupan {{date}}',
   bond_to_node: 'Veži na čvor',
   liquidity_pools: 'Likvidnosni poolovi',
@@ -672,6 +685,8 @@ export const hr = {
   onboarding_description_4:
     '{{productName}} je novčanik bez seed fraza. Umjesto njih koristi udjele trezora kojima se lako upravlja. Svaki uređaj ima svoj jedinstveni udio trezora za koji je potrebna zasebna sigurnosna kopija.',
   operator_fee: 'Naknada operatera',
+  operator_fee_range_error:
+    'Naknada operatera mora biti cijeli broj od 0 do 10000 baznih bodova',
   basis_points: 'Bazni bodovi',
   optionalDevice: 'Dodatni uređaj',
   other: 'Ostalo',
@@ -747,6 +762,9 @@ export const hr = {
     'Oporavite trezor ili pretvorite seed frazu u trezor',
   referral_annual_fee: 'Godišnja naknada za preporuku',
   referral_code: 'Kod preporuke',
+  referral_code_already_taken: 'Referalni kod je već zauzet',
+  referral_code_invalid_characters:
+    'Dopuštena su samo slova, brojevi, +, - i _',
   referral_code_no_whitespace: 'Razmaci nisu dopušteni',
   referral_code_required: 'Potvrđeni kod preporuke je obavezan',
   referral_costs: 'Troškovi',
@@ -1484,6 +1502,7 @@ export const hr = {
   sui_arguments: 'Argumenti',
   sui_call_balance_destroy_zero: 'Uništi prazan saldo',
   sui_call_balance_join: 'Spoji stanja',
+  sui_call_balance_send_funds: 'Pošalji stanje na stanje adrese',
   sui_call_balance_split: 'Podijeli stanje',
   sui_call_balance_value: 'Pročitaj vrijednost stanja',
   sui_call_balance_zero: 'Stvori prazan saldo',
@@ -1492,6 +1511,8 @@ export const hr = {
   sui_call_coin_from_balance: 'Omotaj stanje u token',
   sui_call_coin_into_balance: 'Odmotaj token u stanje',
   sui_call_coin_join: 'Spoji kovanice',
+  sui_call_coin_redeem_funds: 'Isplati stanje adrese u novčić',
+  sui_call_coin_send_funds: 'Pošalji novčić na stanje adrese',
   sui_call_coin_split: 'Podijeli token',
   sui_call_coin_value: 'Pročitajte vrijednost kovanice',
   sui_call_coin_zero: 'Napravi prazan novčić',
@@ -1501,8 +1522,13 @@ export const hr = {
   sui_commands: 'Naredbe ({{count}})',
   sui_dependencies: 'Ovisnosti',
   sui_elements: 'Elementi',
+  sui_funds_withdrawal_from_allowance: 'Do {{amount}} iz dopuštenja',
+  sui_base_units: '{{amount}} osnovnih jedinica',
+  sui_funds_withdrawal_from_sender: 'Do {{amount}} od pošiljatelja',
+  sui_funds_withdrawal_from_sponsor: 'Do {{amount}} od sponzora',
   sui_gas_budget: 'Gas budžet',
   sui_gas_price: 'Cijena gasa',
+  sui_input_funds_withdrawal: 'Isplata sa stanja adrese',
   sui_input_pure: 'Čisto',
   sui_inputs: 'Ulazi ({{count}})',
   sui_make_move_vec: 'Izradi Move vektor',
@@ -1522,6 +1548,7 @@ export const hr = {
   sui_param_object: 'objekt',
   sui_param_recipient: 'primatelj',
   sui_param_source: 'izvor',
+  sui_param_withdrawal: 'isplata',
   sui_publish: 'Objavi paket',
   sui_split_amounts: 'Iznosi ({{count}})',
   sui_split_coins: 'Podijeli tokene',
@@ -1657,6 +1684,8 @@ export const hr = {
   ton_unstake_unsupported_pool:
     'Ova implementacija poola nije podržana za povlačenje uloga.',
   ton_withdrawal_pending: 'Isplata na čekanju — otključava {{date}}',
+  ton_withdrawal_ready:
+    'Isplata spremna - pošaljite "Withdraw" ponovno kako biste preuzeli sredstva.',
   ton_stake_pool_picker_header: 'Pool',
   broadcast_error: 'Mreža je odbila ovu transakciju',
   broadcast_error_description:
@@ -1909,6 +1938,13 @@ export const hr = {
   swap_route_eta_minutes: '~{{minutes}}m',
   swap_limit_is_worth: 'vrijedi',
   swap_limit_when_one: 'Kada 1',
+  kamino_earn_insufficient_sol:
+    'Nema dovoljno SOL-a. Dodajte SOL u svoj trezor i pokušajte ponovno.',
+  kamino_earn_insufficient_sol_amounts:
+    'Nema dovoljno SOL-a. Ovaj polog treba oko {{needed}}; vaš trezor ima {{available}}.',
+  kamino_earn_insufficient_token: 'Nema dovoljno {{ticker}}.',
+  kamino_earn_simulation_failed:
+    'Ova transakcija bi na Solani propala: {{reason}}',
   kamino_earn_apy_30d: 'APY (30d)',
   kamino_earn_positions_unavailable:
     'Stanje nije moguće učitati. Prikazani trezori su ažurirani.',
@@ -2105,4 +2141,16 @@ export const hr = {
   revoke_approval_new_allowance: 'Novo ograničenje potrošnje',
   revoke_approvals: 'Opoziv odobrenja',
   token_approvals_count: 'Odobrenja: {{count}}',
+  transaction_not_fully_summarized:
+    'Dio ove transakcije nije ovdje sažet. Prije potpisivanja pregledajte sve detalje u nastavku.',
+  keysign_many_inputs_one:
+    'Potpisuje se {{count}} ulaz. To traje dulje nego inače.',
+  keysign_many_inputs_few:
+    'Potpisuju se {{count}} ulaza. To traje dulje nego inače.',
+  keysign_many_inputs_other:
+    'Potpisuje se {{count}} ulaza. To traje dulje nego inače.',
+  bitcoin_input_signing: 'Ovaj uređaj će potpisati transakciju',
+  output_script: 'Izlazni skript za Bitcoin',
+  transaction_inputs: 'Bitcoin unosi',
+  transaction_outputs: 'Izlazi Bitcoina',
 }
