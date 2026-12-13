@@ -90,6 +90,11 @@ export type SendTransactionData = {
    * cleared when one heals, so `getRecordFailureReason` — not this field —
    * decides what a row shows. */
   failureReason?: SendFailureReason
+  /** TON jetton sends only: when the indexer was asked whether `txHash` is a
+   * gasless (W5) send's signed body hash, and, if it was, `txHash` swapped for
+   * the trace id explorers resolve. Present means never ask again. Absent
+   * before confirmation and on records written before it was carried. */
+  tonTraceCheckedAt?: string
 }
 
 export type SwapTransactionData = {

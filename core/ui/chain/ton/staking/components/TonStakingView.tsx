@@ -14,12 +14,14 @@ import { coinKeyToString, extractCoinKey } from '@vultisig/core-chain/coin/Coin'
 import { useTranslation } from 'react-i18next'
 
 import { useStakeTonAsSend } from '../hooks/useStakeTonAsSend'
+import { TonStakePosition } from '../queries/resolveTonStakePositions'
 
 /**
- * TON nominator-pool staking on the DeFi/Earn "Staked" tab. The position is read
- * live from tonapi (a wallet stakes into one nominator pool at a time). Like the
- * other chains it is opt-in: `StakedPositions` renders the empty state when the
- * `ton-stake-ton` position is disabled, so this view only renders when enabled.
+ * TON nominator-pool staking on the DeFi/Earn "Staked" tab. Positions are read
+ * live from tonapi — a wallet may be funded in more than one nominator pool.
+ * Like the other chains it is opt-in: `StakedPositions` renders the empty state
+ * when the `ton-stake-ton` position is disabled, so this view only renders when
+ * enabled.
  */
 export const TonStakingView = () => {
   const { t, i18n } = useTranslation()
@@ -82,9 +84,9 @@ export const TonStakingView = () => {
     )
   }
 
-  const position = positionQuery.data
+  const positions = positionQuery.data ?? []
 
-  if (!position) {
+  if (positions.length === 0) {
     return (
       <VStack gap={16} style={{ marginBottom: 100 }}>
         <VStack gap={8} alignItems="center">
@@ -102,66 +104,83 @@ export const TonStakingView = () => {
     )
   }
 
-  const stakedUi = Number(
-    fromChainAmount(position.stakedAmount, tonCoin.decimals)
-  )
-  const fiat = priceUsd !== undefined ? stakedUi * priceUsd : 0
+  const renderPosition = (position: TonStakePosition) => {
+    const stakedUi = Number(
+      fromChainAmount(position.stakedAmount, tonCoin.decimals)
+    )
+    const fiat = priceUsd !== undefined ? stakedUi * priceUsd : 0
 
-  const withdrawComment = tonStakingWithdrawComment(position.poolImplementation)
-  // Block unstake when no comment can be resolved (unknown pool implementation)
-  // — sending a guessed comment would be rejected on-chain.
-  const unstakeBlocked = position.withdrawalPending || !withdrawComment
+    const withdrawComment = tonStakingWithdrawComment(
+      position.poolImplementation
+    )
+    // Block unstake only while a request is still pending (not ready). Ready
+    // withdrawals need another Withdraw send — Whales pools solidify first,
+    // then the same comment claims the funds.
+    const unstakeBlocked = position.withdrawalPending || !withdrawComment
 
-  const unlockDate =
-    position.withdrawalUnlockTime !== undefined
-      ? new Date(position.withdrawalUnlockTime * 1000)
-      : undefined
+    const unlockDate =
+      position.withdrawalUnlockTime !== undefined
+        ? new Date(position.withdrawalUnlockTime * 1000)
+        : undefined
 
-  const handleUnstake = () => {
-    if (unstakeBlocked || !withdrawComment) return
-    stakeAsSend({
-      coin: tonCoin,
-      poolAddress: position.poolAddress,
-      memo: withdrawComment,
-      kind: 'unstake',
-    })
+    const handleUnstake = () => {
+      if (unstakeBlocked || !withdrawComment) return
+      stakeAsSend({
+        coin: tonCoin,
+        poolAddress: position.poolAddress,
+        memo: withdrawComment,
+        kind: 'unstake',
+      })
+    }
+
+    return (
+      <VStack key={position.poolAddress} gap={8}>
+        <StakeCard
+          coin={tonCoin}
+          title={position.poolName ?? t('ton_nominator_pool')}
+          amount={position.stakedAmount}
+          fiat={fiat}
+          apr={position.apr}
+          canUnstake={!unstakeBlocked}
+          unstakeLabel={position.withdrawalReady ? t('withdraw') : undefined}
+          unstakeAvailableDate={
+            position.withdrawalPending ? unlockDate : undefined
+          }
+          actionsDisabled={position.withdrawalPending}
+          actionsDisabledReason={
+            position.withdrawalPending
+              ? t('ton_withdrawal_pending', {
+                  date: unlockDate
+                    ? formatDateShort(unlockDate, i18n.language)
+                    : t('pending'),
+                })
+              : undefined
+          }
+          onStake={() =>
+            goToStake({
+              address: position.poolAddress,
+              implementation: position.poolImplementation,
+            })
+          }
+          onUnstake={handleUnstake}
+        />
+        {position.withdrawalReady ? (
+          <Text size={12} color="warning">
+            {t('ton_withdrawal_ready')}
+          </Text>
+        ) : null}
+        {!position.withdrawalPending && !withdrawComment ? (
+          <Text size={12} color="warning">
+            {t('ton_unstake_unsupported_pool')}
+          </Text>
+        ) : null}
+      </VStack>
+    )
   }
 
   return (
     <VStack gap={12} style={{ marginBottom: 100 }}>
-      <StakeCard
-        coin={tonCoin}
-        title={position.poolName ?? t('ton_nominator_pool')}
-        amount={position.stakedAmount}
-        fiat={fiat}
-        apr={position.apr}
-        canUnstake={!unstakeBlocked}
-        unstakeAvailableDate={
-          position.withdrawalPending ? unlockDate : undefined
-        }
-        actionsDisabled={position.withdrawalPending}
-        actionsDisabledReason={
-          position.withdrawalPending
-            ? t('ton_withdrawal_pending', {
-                date: unlockDate
-                  ? formatDateShort(unlockDate, i18n.language)
-                  : t('pending'),
-              })
-            : undefined
-        }
-        onStake={() =>
-          goToStake({
-            address: position.poolAddress,
-            implementation: position.poolImplementation,
-          })
-        }
-        onUnstake={handleUnstake}
-      />
-      {!position.withdrawalPending && !withdrawComment ? (
-        <Text size={12} color="warning">
-          {t('ton_unstake_unsupported_pool')}
-        </Text>
-      ) : null}
+      {positions.map(renderPosition)}
     </VStack>
   )
 }

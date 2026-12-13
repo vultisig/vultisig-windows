@@ -1,15 +1,15 @@
-import { CoinIcon } from '@core/ui/chain/coin/icon/CoinIcon'
-import { useGetCoin } from '@core/ui/chain/coin/useGetCoin'
 import { BlockaidTxScan } from '@core/ui/chain/security/blockaid/tx/BlockaidTxScan'
+import { DecodedContractCallItem } from '@core/ui/chain/tx/DecodedContractCallItem'
 import { getRippleKeysignDisplay } from '@core/ui/chain/tx/getRippleKeysignDisplay'
 import {
   getTronStakingDisplay,
   tronStakingTitleKey,
 } from '@core/ui/chain/tx/getTronStakingDisplay'
+import { TxOverviewEvmMemo } from '@core/ui/chain/tx/TxOverviewEvmMemo'
 import { TxOverviewMemo } from '@core/ui/chain/tx/TxOverviewMemo'
-import { extractTokenAndAmount } from '@core/ui/chain/tx/utils/extractTokenAndAmount'
-import { formatTokenAmount } from '@core/ui/chain/tx/utils/formatTokenAmount'
-import { useEvmContractCallInfoQuery } from '@core/ui/chain/tx/utils/useEvmContractCallInfoQuery'
+import { getTronContractCall } from '@core/ui/chain/tx/utils/getTronContractCall'
+import { toTronContractCallInfo } from '@core/ui/chain/tx/utils/toTronContractCallInfo'
+import { useDecodedContractCall } from '@core/ui/chain/tx/utils/useDecodedContractCall'
 import { useThorchainInboundAddresses } from '@core/ui/mpc/keysign/transaction-decoding/useThorchainInboundAddresses'
 import { VerifyTransactionOverview } from '@core/ui/mpc/keysign/verify/VerifyTransactionOverview'
 import { useAddressBookNameForAddress } from '@core/ui/vault/hooks/useAddressBookNameForAddress'
@@ -17,30 +17,30 @@ import { useVaultNameForAddress } from '@core/ui/vault/hooks/useVaultNameForAddr
 import { useCurrentVault } from '@core/ui/vault/state/currentVault'
 import { FuelIcon } from '@lib/ui/icons/FuelIcon'
 import { IconWrapper } from '@lib/ui/icons/IconWrapper'
-import { TriangleAlertIcon } from '@lib/ui/icons/TriangleAlertIcon'
-import { HStack } from '@lib/ui/layout/Stack'
+import { List } from '@lib/ui/list'
 import { ListItem } from '@lib/ui/list/item'
 import { ValueProp } from '@lib/ui/props'
 import { getResolvedQuery } from '@lib/ui/query/Query'
 import { WarningBlock } from '@lib/ui/status/WarningBlock'
-import { Text } from '@lib/ui/text'
-import { useQuery } from '@tanstack/react-query'
 import { isChainOfKind } from '@vultisig/core-chain/ChainKind'
 import { feeSettingsChains } from '@vultisig/core-mpc/keysign/chainSpecific/FeeSettings'
 import { fromCommCoin } from '@vultisig/core-mpc/types/utils/commCoin'
 import { KeysignPayload } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
 import { isOneOf } from '@vultisig/lib-utils/array/isOneOf'
 import { shouldBePresent } from '@vultisig/lib-utils/assert/shouldBePresent'
-import { capitalizeFirstLetter } from '@vultisig/lib-utils/capitalizeFirstLetter'
 import { assertField } from '@vultisig/lib-utils/record/assertField'
 import { useTranslation } from 'react-i18next'
 
 import { SignAminoDisplay } from '../../tx/components/SignAminoDisplay'
 import { SignDirectDisplay } from '../../tx/components/SignDirectDisplay'
+import { getCosmosSignDataReview } from '../../tx/cosmos/getCosmosSignDataReview'
+import { KeysignFeeAmount } from '../../tx/FeeAmount'
 import { getWasmExecuteTxDisplay } from '../../tx/getWasmExecuteTxDisplay'
 import { SignRippleDisplay } from '../../tx/ripple/SignRippleDisplay'
 import { parseSuiTx } from '../../tx/sui/parser'
 import { SignSuiDisplay } from '../../tx/sui/SignSuiDisplay'
+import { getJoinCosmosSignDataView } from './getJoinCosmosSignDataView'
+import { JoinKeysignCosmosSignDataOverview } from './JoinKeysignCosmosSignDataOverview'
 
 /**
  * Joiner verify view for a regular transfer. Renders the same card-based
@@ -71,11 +71,35 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
   // `contractPayload`, so derive the amount / asset / destination the co-signer
   // verifies from it rather than the (empty, spoofable) toAmount/toAddress.
   const wasmDisplay = getWasmExecuteTxDisplay(value)
+  // Cosmos sign data is signed as given, so the card's receiver and amount
+  // are read from the signed data (a vote has neither, so its card has no
+  // "To" row); anything a single amount can't describe gets the per-transfer
+  // overview instead.
+  const cosmosSignDataReview = getCosmosSignDataReview(value)
+  const cosmosSignDataView = cosmosSignDataReview
+    ? getJoinCosmosSignDataView({
+        keysignPayload: value,
+        review: cosmosSignDataReview,
+        coin,
+      })
+    : undefined
+  const cosmosCard =
+    cosmosSignDataView && 'card' in cosmosSignDataView
+      ? cosmosSignDataView.card
+      : undefined
+  const cosmosCardAmount = cosmosCard?.amount
   const displayCoin = wasmDisplay?.coin ?? coin
-  const displayAmount = wasmDisplay
-    ? BigInt(wasmDisplay.fundAmount)
-    : BigInt(value.toAmount)
-  const displayReceiver = wasmDisplay?.receiver ?? toAddress
+  const displayAmount =
+    value.signData.case === 'signBitcoin' || value.signData.case === 'signTon'
+      ? 0n
+      : cosmosCard
+        ? (cosmosCardAmount ?? 0n)
+        : wasmDisplay
+          ? BigInt(wasmDisplay.fundAmount)
+          : BigInt(value.toAmount)
+  const displayReceiver = cosmosCard
+    ? cosmosCard.receiver
+    : (wasmDisplay?.receiver ?? toAddress)
 
   const receiverVaultName = useVaultNameForAddress({
     address: displayReceiver,
@@ -94,48 +118,17 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
 
   // Decode the EVM calldata so the joiner sees the same `[icon] Approve / amount TICKER`
   // (and the unlimited-approval warning) the initiator shows on its pre-sign popup.
-  // The query shares its memo-keyed react-query cache with the initiator's path,
-  // so we don't refetch the 4byte signature.
-  const getCoin = useGetCoin()
-  const contractCallQuery = useEvmContractCallInfoQuery({
-    memo,
-    enabled: isChainOfKind(coin.chain, 'evm'),
+  // A Tron dApp contract call is signed from the contract's data, not the memo,
+  // and targets the contract rather than the reviewed recipient (a TRC-20
+  // transfer names its recipient in the data), so that call is decoded instead.
+  const tronContractCall = getTronContractCall(value)
+  const decodedCall = useDecodedContractCall({
+    calldata: tronContractCall?.data ?? memo,
+    callTarget: tronContractCall?.contractAddress ?? toAddress,
+    chain: coin.chain,
+    enabled: isChainOfKind(coin.chain, 'evm') || !!tronContractCall,
+    formatInfo: tronContractCall ? toTronContractCallInfo : undefined,
   })
-  const tokenPair = contractCallQuery.data
-    ? extractTokenAndAmount(
-        contractCallQuery.data.functionSignature,
-        contractCallQuery.data.functionArguments,
-        toAddress
-      )
-    : null
-  const tokenQuery = useQuery({
-    queryKey: ['resolveToken', tokenPair?.tokenAddress, coin.chain],
-    queryFn: () => getCoin({ id: tokenPair!.tokenAddress, chain: coin.chain }),
-    enabled: !!tokenPair,
-    staleTime: Infinity,
-  })
-  const rawFunctionName =
-    contractCallQuery.data?.functionSignature.split('(')[0]
-  const decodedCall =
-    tokenQuery.data && tokenPair && rawFunctionName
-      ? (() => {
-          const fmt = formatTokenAmount({
-            rawAmount: BigInt(tokenPair.rawAmount),
-            decimals: tokenQuery.data.decimals,
-            functionName: rawFunctionName,
-          })
-          // MAX_UINT256 in a non-approval (withdraw/repay) — exact amount
-          // depends on on-chain state, so skip the row entirely.
-          if (!fmt.display) return null
-          const amountLabel = fmt.isSentinel ? t('unlimited') : fmt.display
-          return {
-            coin: tokenQuery.data,
-            functionName: capitalizeFirstLetter(rawFunctionName),
-            display: `${amountLabel} ${tokenQuery.data.ticker}`,
-            isUnlimited: fmt.isSentinel,
-          }
-        })()
-      : null
 
   // A TRON freeze/unfreeze is signed as a staking contract, not a transfer, and
   // carries its operation as an internal memo marker. Name the operation and
@@ -144,10 +137,35 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
   const amountLabel = tronStaking
     ? t(tronStakingTitleKey[tronStaking.operation])
     : undefined
-  const memoValue = tronStaking ? tronStaking.resource : displayMemo
+  const memoValue = tronStaking
+    ? tronStaking.resource
+    : cosmosSignDataReview
+      ? cosmosSignDataReview.memo
+      : displayMemo
 
   const keysignPayloadQuery = getResolvedQuery(value)
   const thorchainInboundAddresses = useThorchainInboundAddresses(value)
+
+  // The parent renders all signed Bitcoin outputs or TON messages, including
+  // beside swap summaries. Scalar metadata cannot describe these requests.
+  if (
+    value.signData.case === 'signBitcoin' ||
+    value.signData.case === 'signTon'
+  ) {
+    return (
+      <>
+        <BlockaidTxScan keysignPayloadQuery={keysignPayloadQuery} />
+        <List>
+          <ListItem title={t('from')} description={coin.address} />
+          <ListItem title={t('network')} description={coin.chain} />
+          <ListItem
+            title={t('est_network_fee')}
+            description={<KeysignFeeAmount keysignPayload={value} />}
+          />
+        </List>
+      </>
+    )
+  }
 
   // Sui dApp signing carries a pre-built PTB with no transfer amount/recipient,
   // so the standard "You're sending" card would read an empty 0-SUI transfer.
@@ -161,6 +179,10 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
         {suiTxData ? <SignSuiDisplay data={suiTxData} /> : null}
       </>
     )
+  }
+
+  if (cosmosSignDataView && 'overview' in cosmosSignDataView) {
+    return <JoinKeysignCosmosSignDataOverview value={value} />
   }
 
   // A dApp XRPL transaction (offer, payment, trust line) has no single
@@ -191,8 +213,13 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
         keysignPayloadQuery={keysignPayloadQuery}
         decoderContext={{ thorchainInboundAddresses }}
         getPayloadAmount={
-          wasmDisplay ? () => wasmDisplay.fundAmount : undefined
+          cosmosCardAmount !== undefined
+            ? () => cosmosCardAmount
+            : wasmDisplay
+              ? () => wasmDisplay.fundAmount
+              : undefined
         }
+        hideAmount={!!cosmosCard && cosmosCardAmount === undefined}
         renderFeeExtra={
           showFeeIcon
             ? () => (
@@ -203,29 +230,14 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
             : undefined
         }
       >
-        {decodedCall && (
+        {decodedCall && <DecodedContractCallItem value={decodedCall} />}
+        {tronContractCall && (
           <ListItem
             title={
-              <HStack alignItems="center" gap={8}>
-                <CoinIcon coin={decodedCall.coin} style={{ fontSize: 24 }} />
-                <Text size={14} weight={500}>
-                  {decodedCall.functionName}
-                </Text>
-              </HStack>
-            }
-            extra={
-              decodedCall.isUnlimited ? (
-                <HStack alignItems="center" gap={6}>
-                  <Text as={TriangleAlertIcon} color="warning" size={16} />
-                  <Text color="warning" weight={500}>
-                    {decodedCall.display}
-                  </Text>
-                </HStack>
-              ) : (
-                <Text size={14} weight={500}>
-                  {decodedCall.display}
-                </Text>
-              )
+              <TxOverviewEvmMemo
+                value={tronContractCall.data}
+                formatInfo={toTronContractCallInfo}
+              />
             }
           />
         )}

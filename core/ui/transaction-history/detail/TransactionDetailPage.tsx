@@ -17,6 +17,7 @@ import {
   TransactionRecordStatus,
   TrustLineTransactionRecord,
 } from '@core/ui/transaction-history/core'
+import { TransactionMemoText } from '@core/ui/transaction-history/detail/TransactionMemoText'
 import { getRecordTagType } from '@core/ui/transaction-history/recordTagType'
 import {
   FeeBearingRecord,
@@ -41,6 +42,7 @@ import { borderRadius } from '@lib/ui/css/borderRadius'
 import { centerContent } from '@lib/ui/css/centerContent'
 import { sameDimensions } from '@lib/ui/css/sameDimensions'
 import { ChevronRightIcon } from '@lib/ui/icons/ChevronRightIcon'
+import { ClipboardCopyIcon } from '@lib/ui/icons/ClipboardCopyIcon'
 import { SquareArrowOutUpRightIcon } from '@lib/ui/icons/SquareArrowOutUpRightIcon'
 import { ScreenLayout } from '@lib/ui/layout/ScreenLayout/ScreenLayout'
 import { SeparatedByLine } from '@lib/ui/layout/SeparatedByLine'
@@ -50,6 +52,7 @@ import { Panel } from '@lib/ui/panel/Panel'
 import { InfoBlock } from '@lib/ui/status/InfoBlock'
 import { WarningBlock } from '@lib/ui/status/WarningBlock'
 import { Text, TextColor } from '@lib/ui/text'
+import { useToast } from '@lib/ui/toast/ToastProvider'
 import { MiddleTruncate } from '@lib/ui/truncate'
 import { fromChainAmount } from '@vultisig/core-chain/amount/fromChainAmount'
 import {
@@ -59,6 +62,7 @@ import {
 } from '@vultisig/core-chain/coin/Coin'
 import { getBlockExplorerUrl } from '@vultisig/core-chain/utils/getBlockExplorerUrl'
 import { shouldBePresent } from '@vultisig/lib-utils/assert/shouldBePresent'
+import { attempt } from '@vultisig/lib-utils/attempt'
 import { formatAmount } from '@vultisig/lib-utils/formatAmount'
 import { match } from '@vultisig/lib-utils/match'
 import { ReactNode } from 'react'
@@ -117,7 +121,7 @@ type DetailRowProps = {
 }
 
 const DetailRow = ({ label, children }: DetailRowProps) => (
-  <HStack alignItems="center" gap={4} justifyContent="space-between">
+  <HStack alignItems="center" gap={12} justifyContent="space-between">
     <Text color="shy" weight={500}>
       {label}
     </Text>
@@ -262,7 +266,7 @@ const SendDetailPanel = ({ record }: { record: SendTransactionRecord }) => {
         <NetworkFeeDetailRow record={record} />
         {data.memo && (
           <DetailRow label={t('memo')}>
-            <Text>{data.memo}</Text>
+            <TransactionMemoText value={data.memo} />
           </DetailRow>
         )}
       </SeparatedByLine>
@@ -548,9 +552,7 @@ const LimitSwapDetailPanel = ({
           <MiddleTruncate text={data.destinationAddress} width={200} />
         </DetailRow>
         <DetailRow label={t('memo')}>
-          <Text style={{ wordBreak: 'break-all', textAlign: 'right' }}>
-            {data.memo}
-          </Text>
+          <TransactionMemoText value={data.memo} />
         </DetailRow>
       </SeparatedByLine>
     </Panel>
@@ -575,6 +577,30 @@ const SwapTryAgainButton = ({ record }: { record: SwapTransactionRecord }) => {
   return (
     <Button data-testid="swap-try-again" onClick={retrySwap}>
       {t('try_again')}
+    </Button>
+  )
+}
+
+const CopyExplorerLinkButton = ({ explorerUrl }: { explorerUrl: string }) => {
+  const { t } = useTranslation()
+  const { addToast } = useToast()
+
+  const copyLink = async () => {
+    const result = await attempt(() =>
+      navigator.clipboard.writeText(explorerUrl)
+    )
+
+    if ('error' in result) {
+      addToast({ message: t('failed_to_copy_link'), status: 'error' })
+      return
+    }
+
+    addToast({ message: t('link_copied') })
+  }
+
+  return (
+    <Button kind="secondary" onClick={copyLink} icon={<ClipboardCopyIcon />}>
+      {t('copy_link')}
     </Button>
   )
 }
@@ -706,13 +732,16 @@ export const TransactionDetailPage = () => {
 
         {record.type === 'swap' ? <SwapTryAgainButton record={record} /> : null}
 
-        <Button
-          kind="secondary"
-          onClick={() => openExternalUrl(explorerUrl)}
-          icon={<SquareArrowOutUpRightIcon />}
-        >
-          {t('view_on_explorer')}
-        </Button>
+        <HStack gap={12} fullWidth>
+          <Button
+            kind="secondary"
+            onClick={() => openExternalUrl(explorerUrl)}
+            icon={<SquareArrowOutUpRightIcon />}
+          >
+            {t('view_on_explorer')}
+          </Button>
+          <CopyExplorerLinkButton explorerUrl={explorerUrl} />
+        </HStack>
 
         {record.type === 'limitSwap' ? (
           <LimitOrderCancelActions record={record} />

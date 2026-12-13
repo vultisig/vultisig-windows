@@ -78,6 +78,23 @@ export const useTransactionRecords = () => {
   return shouldBePresent(data, 'transaction records')
 }
 
+/**
+ * Reads one record straight from storage, past the query cache, so a caller
+ * that computed an update from an older snapshot can see what is stored now
+ * before writing over it. Resolves to undefined when no record has that id.
+ */
+export const useGetStoredTransactionRecord = () => {
+  const { getTransactionRecords } = useCore()
+  const vaultId = getVaultId(useCurrentVault())
+
+  return async (id: string): Promise<TransactionRecord | undefined> => {
+    const records = await getTransactionRecords(vaultId)
+    const record = records.find(stored => stored.id === id)
+
+    return record ? deserializeRecord(record) : undefined
+  }
+}
+
 export const useSaveTransactionRecordMutation = () => {
   const { saveTransactionRecord } = useCore()
   const vault = useCurrentVault()

@@ -10,6 +10,7 @@ import {
 import { MemoSection } from '@core/inpage-provider/popup/view/resolvers/sendTx/components/MemoSection'
 import { NetworkFeeSection } from '@core/inpage-provider/popup/view/resolvers/sendTx/components/NetworkFeeSection'
 import { SwapAmountDisplay } from '@core/inpage-provider/popup/view/resolvers/sendTx/components/SwapAmountDisplay'
+import { TronContractCallSection } from '@core/inpage-provider/popup/view/resolvers/sendTx/components/TronContractCallSection'
 import { ParsedTx } from '@core/inpage-provider/popup/view/resolvers/sendTx/core/parsedTx'
 import { getGasEstimationQuery } from '@core/inpage-provider/popup/view/resolvers/sendTx/gasEstimation/getGasEstimationQuery'
 import { getNonNativeDappCosmosFeeDisplay } from '@core/inpage-provider/popup/view/resolvers/sendTx/keysignPayload/dappCosmosFee'
@@ -22,13 +23,18 @@ import { useGetCoin } from '@core/ui/chain/coin/useGetCoin'
 import { useAssertWalletCore } from '@core/ui/chain/providers/WalletCoreProvider'
 import { BlockaidEvmSimulationView } from '@core/ui/chain/security/blockaid/tx/blockaidEvmSimulationView'
 import { useEvmContractCallInfoQuery } from '@core/ui/chain/tx/utils/useEvmContractCallInfoQuery'
+import { useIsTronContractCallDecoding } from '@core/ui/chain/tx/utils/useIsTronContractCallDecoding'
 import { useUniversalRouterSwap } from '@core/ui/chain/tx/utils/useUniversalRouterSwap'
 import { getKeysignFeeAmount } from '@core/ui/mpc/keysign/fee/tronMemoFee'
 import { VerifyKeysignStart } from '@core/ui/mpc/keysign/start/VerifyKeysignStart'
+import { CosmosSignDataTransfers } from '@core/ui/mpc/keysign/tx/components/CosmosSignDataTransfers'
 import { SignAminoDisplay } from '@core/ui/mpc/keysign/tx/components/SignAminoDisplay'
+import { SignBitcoinDisplay } from '@core/ui/mpc/keysign/tx/components/SignBitcoinDisplay'
 import { SignDirectDisplay } from '@core/ui/mpc/keysign/tx/components/SignDirectDisplay'
 import { SignSolanaDisplay } from '@core/ui/mpc/keysign/tx/components/SignSolanaDisplay'
 import { SignTonDisplay } from '@core/ui/mpc/keysign/tx/components/SignTonDisplay'
+import { getCosmosSignDataNativeAmount } from '@core/ui/mpc/keysign/tx/cosmos/getCosmosSignDataNativeAmount'
+import { getCosmosSignDataReview } from '@core/ui/mpc/keysign/tx/cosmos/getCosmosSignDataReview'
 import { SignRippleDisplay } from '@core/ui/mpc/keysign/tx/ripple/SignRippleDisplay'
 import { parseSuiTx } from '@core/ui/mpc/keysign/tx/sui/parser'
 import { SignSuiDisplay } from '@core/ui/mpc/keysign/tx/sui/SignSuiDisplay'
@@ -88,6 +94,10 @@ type SendTxOverviewProps = {
   onSendTxOverviewErrorChange?: (isActive: boolean) => void
 }
 
+/**
+ * Review screen for a dApp transaction on the initiating device. The sign action
+ * stays disabled until the payload, the funds check and the decoded call settle.
+ */
 export const SendTxOverview = ({
   parsedTx,
   onSendTxOverviewErrorChange,
@@ -240,15 +250,19 @@ export const SendTxOverview = ({
     // must not be added to the native fee. Ton Connect also batches up to
     // `maxMessages` transfers into a single request while `toAmount` carries
     // only the first, so sum every message's native amount for the Ton gate.
+    const cosmosSignDataReview = getCosmosSignDataReview(payload)
+
     const nativeValue =
       payload.signData.case === 'signTon'
         ? payload.signData.value.tonMessages.reduce(
             (sum, message) => sum + BigInt(message.amount),
             0n
           )
-        : isChainOfKind(chain, 'evm') || isFeeCoin(coin)
-          ? BigInt(payload.toAmount)
-          : 0n
+        : cosmosSignDataReview
+          ? getCosmosSignDataNativeAmount(cosmosSignDataReview)
+          : isChainOfKind(chain, 'evm') || isFeeCoin(coin)
+            ? BigInt(payload.toAmount)
+            : 0n
 
     if (nativeValue + fee > nativeBalance) {
       return nativeValue > 0n
@@ -279,6 +293,10 @@ export const SendTxOverview = ({
   const isContractDecodingFailed =
     isContractMemo && !universalRouterSwap.data && !!contractCallQuery.error
 
+  const isTronContractCallDecoding = useIsTronContractCallDecoding(
+    keysignPayloadQuery.data
+  )
+
   const isSendTxOverviewError = isSendTxOverviewErrorQuery(
     gasEstimationDataQuery
   )
@@ -301,6 +319,7 @@ export const SendTxOverview = ({
     if (
       gasEstimationDataQuery.isPending ||
       isContractDecodingPending ||
+      isTronContractCallDecoding ||
       // Keep the start button disabled until the balance and fee are known, or
       // the insufficient-funds gate below would be bypassed during their load.
       (canCheckFunds &&
@@ -337,6 +356,8 @@ export const SendTxOverview = ({
         success={({ keysignPayload, gasEstimation: estimatedGas }) => {
           const hasSwapPayload =
             keysignPayload.swapPayload && keysignPayload.swapPayload.value
+
+          const cosmosSignDataReview = getCosmosSignDataReview(keysignPayload)
 
           const evmSpecific = isChainOfKind(chain, 'evm')
             ? getBlockchainSpecificValue(
@@ -486,7 +507,25 @@ export const SendTxOverview = ({
               ) : (
                 <>
                   <DappRequestHeader />
-                  {isChainOfKind(chain, 'evm') ? (
+                  {keysignPayload.signData.case === 'signBitcoin' ? (
+                    <>
+                      <List>
+                        <ListItem description={address} title={t('from')} />
+                        <ListItem description={chain} title={t('network')} />
+                      </List>
+                      <MemoSection memo={keysignPayload.memo} chain={chain} />
+                      <NetworkFeeSection
+                        keysignPayload={keysignPayload}
+                        transactionPayload={transactionPayload}
+                        chain={chain}
+                        feeSettings={feeSettings}
+                        setFeeSettings={setFeeSettings}
+                      />
+                      <SignBitcoinDisplay
+                        signBitcoin={keysignPayload.signData.value}
+                      />
+                    </>
+                  ) : isChainOfKind(chain, 'evm') ? (
                     <BlockaidSimulationContent
                       chain={chain}
                       blockaidSimulationQuery={
@@ -600,13 +639,13 @@ export const SendTxOverview = ({
                       <List>
                         <CosmosTxTypeRow keysignPayload={keysignPayload} />
                         <ListItem description={address} title={t('from')} />
-                        {keysignPayload.toAddress && (
+                        {!cosmosSignDataReview && keysignPayload.toAddress && (
                           <ListItem
                             description={keysignPayload.toAddress}
                             title={t('to')}
                           />
                         )}
-                        {keysignPayload.toAmount && (
+                        {!cosmosSignDataReview && keysignPayload.toAmount && (
                           <ListItem
                             description={`${formatUnits(
                               keysignPayload.toAmount,
@@ -620,7 +659,18 @@ export const SendTxOverview = ({
                           title={t('network')}
                         />
                       </List>
-                      <MemoSection memo={keysignPayload.memo} chain={chain} />
+                      {cosmosSignDataReview ? (
+                        <CosmosSignDataTransfers value={cosmosSignDataReview} />
+                      ) : null}
+                      <TronContractCallSection value={keysignPayload} />
+                      <MemoSection
+                        memo={
+                          cosmosSignDataReview
+                            ? cosmosSignDataReview.memo
+                            : keysignPayload.memo
+                        }
+                        chain={chain}
+                      />
                       <VStack bgColor="foreground" radius={borderRadiusPx.lg}>
                         <NetworkFeeSection
                           keysignPayload={keysignPayload}
@@ -634,6 +684,12 @@ export const SendTxOverview = ({
                   )}
                 </>
               )}
+              {hasSwapPayload &&
+              keysignPayload.signData.case === 'signBitcoin' ? (
+                <SignBitcoinDisplay
+                  signBitcoin={keysignPayload.signData.value}
+                />
+              ) : null}
               {keysignPayload.signData.case === 'signAmino' && (
                 <SignAminoDisplay signAmino={keysignPayload.signData.value} />
               )}

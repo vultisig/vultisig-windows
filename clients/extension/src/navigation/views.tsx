@@ -20,7 +20,7 @@ type StaticViewId =
   | 'migrateVault'
 
 const appCustomViewLoaders: ViewLoaders<
-  Exclude<AppViewId, SharedViewId | StaticViewId>
+  Exclude<AppViewId, SharedViewId | StaticViewId> | 'uploadQr'
 > = {
   connectedDapps: () =>
     import('@clients/extension/src/pages/connected-dapps').then(
@@ -35,17 +35,15 @@ const appCustomViewLoaders: ViewLoaders<
       ({ ImportVaultView }) => ImportVaultView
     ),
   joinKeygen: () =>
-    import('@clients/extension/src/mpc/keygen/join/JoinKeygenPage').then(
-      ({ JoinKeygenPage }) => JoinKeygenPage
+    import('./views/JoinKeygenView').then(
+      ({ JoinKeygenView }) => JoinKeygenView
     ),
   joinKeysign: () =>
-    import('@clients/extension/src/mpc/keysign/join/JoinKeysignPage').then(
-      ({ JoinKeysignPage }) => JoinKeysignPage
+    import('./views/JoinKeysignView').then(
+      ({ JoinKeysignView }) => JoinKeysignView
     ),
   keysign: () =>
-    import('@core/extension/keysign/start/StartKeysignView').then(
-      ({ StartKeysignView }) => StartKeysignView
-    ),
+    import('./views/KeysignView').then(({ KeysignView }) => KeysignView),
   notificationSettings: () =>
     import('../components/notifications/ExtensionNotificationSettingsPage').then(
       ({ ExtensionNotificationSettingsPage }) =>
@@ -87,6 +85,8 @@ const appCustomViewLoaders: ViewLoaders<
     import('./views/SetupVaultView').then(
       ({ SetupVaultView }) => SetupVaultView
     ),
+  uploadQr: () =>
+    import('./views/UploadQrView').then(({ UploadQrView }) => UploadQrView),
   stationMigration: () =>
     import('./views/StationMigrationView').then(
       ({ StationMigrationView }) => StationMigrationView

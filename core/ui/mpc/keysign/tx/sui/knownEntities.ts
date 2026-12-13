@@ -46,6 +46,14 @@ const knownSuiModuleCallKeys = {
   [`${sui}::coin::from_balance`]: { labelKey: 'sui_call_coin_from_balance' },
   [`${sui}::coin::into_balance`]: { labelKey: 'sui_call_coin_into_balance' },
   [`${sui}::coin::destroy_zero`]: { labelKey: 'sui_call_coin_destroy_zero' },
+  [`${sui}::coin::redeem_funds`]: {
+    labelKey: 'sui_call_coin_redeem_funds',
+    paramKeys: ['sui_param_withdrawal'],
+  },
+  [`${sui}::coin::send_funds`]: {
+    labelKey: 'sui_call_coin_send_funds',
+    paramKeys: ['sui_param_coin', 'sui_param_recipient'],
+  },
   [`${sui}::balance::value`]: { labelKey: 'sui_call_balance_value' },
   [`${sui}::balance::zero`]: { labelKey: 'sui_call_balance_zero' },
   [`${sui}::balance::join`]: {
@@ -58,6 +66,10 @@ const knownSuiModuleCallKeys = {
   },
   [`${sui}::balance::destroy_zero`]: {
     labelKey: 'sui_call_balance_destroy_zero',
+  },
+  [`${sui}::balance::send_funds`]: {
+    labelKey: 'sui_call_balance_send_funds',
+    paramKeys: ['sui_param_balance', 'sui_param_recipient'],
   },
   [`${sui}::clock::timestamp_ms`]: { labelKey: 'sui_call_clock_timestamp_ms' },
   [`${sui}::transfer::public_transfer`]: {

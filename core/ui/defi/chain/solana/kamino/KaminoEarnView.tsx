@@ -37,7 +37,7 @@ export const KaminoEarnView = () => {
   const selectedPositions = useDefiPositions(Chain.Solana)
 
   const vaultsQuery = useKaminoVaultsQuery()
-  const positionsQuery = useKaminoPositionsQuery(owner)
+  const positionsQuery = useKaminoPositionsQuery({ owner })
   // Deduplicated: the dollar vaults share USDC, and one price is one request.
   const pricesQuery = useCoinPricesQuery({
     coins: Object.values(

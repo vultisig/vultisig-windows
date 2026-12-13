@@ -1,12 +1,20 @@
 import { useAssertWalletCore } from '@core/ui/chain/providers/WalletCoreProvider'
-import { useKeysignAction } from '@core/ui/mpc/keysign/action/state/keysignAction'
+import {
+  KeysignAction,
+  KeysignProgress,
+  useKeysignAction,
+} from '@core/ui/mpc/keysign/action/state/keysignAction'
 import { useKeysignMutationListener } from '@core/ui/mpc/keysign/action/state/keysignMutationListener'
 import {
   customMessageDefaultChain,
   customMessageSupportedChains,
 } from '@core/ui/mpc/keysign/customMessage/chains'
 import { constructPolkadotSigningPayload } from '@core/ui/polkadot/dapp/constructSigningPayload'
-import { PolkadotSignerPayloadJSON } from '@core/ui/polkadot/dapp/PolkadotSignerPayload'
+import { getPolkadotSignedExtrinsicHash } from '@core/ui/polkadot/dapp/getPolkadotSignedExtrinsicHash'
+import {
+  PolkadotSignerPayloadJSON,
+  substrateChains,
+} from '@core/ui/polkadot/dapp/PolkadotSignerPayload'
 import {
   buildQBTCSignDoc,
   buildQBTCSignedTxFromDirect,
@@ -15,7 +23,7 @@ import { useCurrentVault } from '@core/ui/vault/state/currentVault'
 import { fromBase64 } from '@cosmjs/encoding'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { useMutation } from '@tanstack/react-query'
-import { Chain, OtherChain } from '@vultisig/core-chain/Chain'
+import { Chain } from '@vultisig/core-chain/Chain'
 import { getChainKind } from '@vultisig/core-chain/ChainKind'
 import { getCoinType } from '@vultisig/core-chain/coin/coinType'
 import { getPublicKey } from '@vultisig/core-chain/publicKey/getPublicKey'
@@ -55,13 +63,30 @@ import {
   signCowSwapOrder,
 } from '../../cowswap/cowSwapKeysign'
 import { getCustomMessageHex } from '../../customMessage/getCustomMessageHex'
-import { getCosmosKeplrBridgeTxHash } from '../../tx/getCosmosKeplrBridgeTxHash'
+import { getCosmosDAppTxHash } from '../../tx/getCosmosDAppTxHash'
+import { getKeysignTxHash } from '../../tx/getKeysignTxHash'
 
-export const useKeysignMutation = (payload: KeysignMessagePayload) => {
+type UseKeysignMutationInput = {
+  payload: KeysignMessagePayload
+  onMessageCount?: (count: number) => void
+  /** Signature progress of the transaction's own messages, as they finish. */
+  onProgress?: (progress: KeysignProgress) => void
+}
+
+/** Signs and broadcasts the payload; reports the message count before signing starts. */
+export const useKeysignMutation = ({
+  payload,
+  onMessageCount,
+  onProgress,
+}: UseKeysignMutationInput) => {
   const walletCore = useAssertWalletCore()
   const vault = useCurrentVault()
 
-  const keysignAction = useKeysignAction()
+  const baseKeysignAction = useKeysignAction()
+  const keysignAction: KeysignAction = input => {
+    onMessageCount?.(input.msgs.length)
+    return baseKeysignAction({ ...input, onProgress })
+  }
   const mutationListener = useKeysignMutationListener()
 
   return useMutation({
@@ -204,10 +229,7 @@ export const useKeysignMutation = (payload: KeysignMessagePayload) => {
             }
 
             // Substrate dApp signPayload — bypass TW, sign raw payload
-            if (
-              isOneOf(chain, [OtherChain.Polkadot, OtherChain.Bittensor]) &&
-              payload.memo
-            ) {
+            if (isOneOf(chain, substrateChains) && payload.memo) {
               const parseResult = attempt(
                 () => JSON.parse(payload.memo!) as PolkadotSignerPayloadJSON
               )
@@ -218,8 +240,10 @@ export const useKeysignMutation = (payload: KeysignMessagePayload) => {
                 parseResult.data.genesisHash
               ) {
                 const signerPayload = parseResult.data
-                const signingBytes =
-                  constructPolkadotSigningPayload(signerPayload)
+                const signingBytes = constructPolkadotSigningPayload({
+                  payload: signerPayload,
+                  chain,
+                })
                 const hexMessage = Buffer.from(signingBytes).toString('hex')
 
                 const signatureAlgorithm = getSignatureAlgorithm(chain)
@@ -237,8 +261,20 @@ export const useKeysignMutation = (payload: KeysignMessagePayload) => {
                   signatureFormat: signatureFormats[getChainKind(chain)],
                 })
 
+                const publicKey = getPublicKey({
+                  chain,
+                  walletCore,
+                  hexChainCode: vault.hexChainCode,
+                  publicKeys: vault.publicKeys,
+                  chainPublicKeys: vault.chainPublicKeys,
+                })
+
                 const tx: Tx = {
-                  hash: '',
+                  hash: getPolkadotSignedExtrinsicHash({
+                    payload: signerPayload,
+                    publicKey: publicKey.data(),
+                    signature: signatureBytes,
+                  }),
                   data: deserializeSigningOutput(chain, {
                     encoded: Buffer.from(signatureBytes).toString('base64'),
                   }),
@@ -314,7 +350,7 @@ export const useKeysignMutation = (payload: KeysignMessagePayload) => {
                   const signature = cosmosOutput.signature
                   return {
                     data,
-                    hash: getCosmosKeplrBridgeTxHash({
+                    hash: getCosmosDAppTxHash({
                       keysignPayload: payload,
                       signedAminoJson: cosmosOutput.json ?? undefined,
                       signatureBytes: signature
@@ -347,7 +383,7 @@ export const useKeysignMutation = (payload: KeysignMessagePayload) => {
               const lastValidBlockHeight =
                 getKeysignLastValidBlockHeight(payload)
 
-              await chainPromises(
+              const broadcastTxHashes = await chainPromises(
                 txs.map(
                   ({ data }) =>
                     () =>
@@ -358,6 +394,20 @@ export const useKeysignMutation = (payload: KeysignMessagePayload) => {
                       })
                 )
               )
+
+              return {
+                txs: await Promise.all(
+                  txs.map(async (tx, index) => ({
+                    ...tx,
+                    hash: await getKeysignTxHash({
+                      chain,
+                      tx,
+                      broadcastTxHash: broadcastTxHashes[index],
+                      walletAddress: payload.coin?.address,
+                    }),
+                  }))
+                ),
+              }
             }
 
             return { txs }

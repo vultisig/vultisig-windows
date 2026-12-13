@@ -1,14 +1,15 @@
 import { useCoinPricesQuery } from '@core/ui/chain/coin/price/queries/useCoinPricesQuery'
 import { getBalanceQueryOptions } from '@core/ui/chain/coin/queries/useBalancesQuery'
-import { withoutKaminoShareCoins } from '@core/ui/chain/coin/solana/isKaminoShareCoin'
-import { withoutBondedRuneReceiptCoins } from '@core/ui/chain/coin/thorchain/isBondedRuneReceiptCoin'
-import { withoutRujiStakingReceiptCoins } from '@core/ui/chain/coin/thorchain/isRujiStakingReceiptCoin'
+import { withoutDefiOnlyCoins } from '@core/ui/chain/coin/withoutDefiOnlyCoins'
+import { useCachedVaultsDefiNotInWalletFiat } from '@core/ui/defi/home/vaultDefiNotInWalletFiat'
+import { useHomeDisplay } from '@core/ui/storage/homeDisplay'
 import { useVaults } from '@core/ui/storage/vaults'
 import { computeVaultTotalValue } from '@core/ui/vaultsOrganisation/utils/computeVaultTotalValue'
 import { balanceQueryStaleTime } from '@lib/ui/query/utils/options'
 import { useQueries } from '@tanstack/react-query'
 import {
   AccountCoin,
+  accountCoinKeyToString,
   extractAccountCoinKey,
 } from '@vultisig/core-chain/coin/AccountCoin'
 import { areEqualCoins } from '@vultisig/core-chain/coin/Coin'
@@ -33,6 +34,13 @@ type UseVaultsTotalBalancesInput = {
   enabled?: boolean
 }
 
+/**
+ * Fiat total per vault. A vault appears in `totals` once every one of its
+ * coins has a balance, so rows fill in one by one and a failed read leaves out
+ * only its own vault. Under the `combined` home display a vault's cached DeFi
+ * value is added; one with none cached stays wallet-only. Use `sumVaultTotals`
+ * for totals spanning several vaults.
+ */
 export const useVaultsTotalBalances = ({
   vaults: scopedVaults,
   enabled = true,
@@ -45,11 +53,7 @@ export const useVaultsTotalBalances = ({
 
     return vaults.map(vault => ({
       vaultId: getVaultId(vault),
-      coins: withoutKaminoShareCoins(
-        withoutBondedRuneReceiptCoins(
-          withoutRujiStakingReceiptCoins(vault.coins ?? [])
-        )
-      ),
+      coins: withoutDefiOnlyCoins(vault.coins ?? []),
     }))
   }, [enabled, vaults])
 
@@ -92,33 +96,23 @@ export const useVaultsTotalBalances = ({
     })),
   })
 
-  const isBalancesPending = balanceQueries.some(query => query.isPending)
-  const balancesError = balanceQueries.find(query => query.error)?.error ?? null
+  const isCombined = useHomeDisplay() === 'combined'
+  const defiNotInWalletFiat = useCachedVaultsDefiNotInWalletFiat(
+    isCombined ? vaultCoinEntries.map(({ vaultId }) => vaultId) : []
+  )
 
   const priceError =
     'error' in priceQuery ? priceQuery.error : (priceQuery.errors[0] ?? null)
 
-  const isPending = enabled && (priceQuery.isPending || isBalancesPending)
-  const error = priceError ?? balancesError
-
   const totals = useMemo(() => {
     if (!enabled) return {}
 
-    if (
-      isPending ||
-      error ||
-      !priceQuery.data ||
-      balanceQueries.some(query => !query.data)
-    ) {
+    const prices = priceQuery.data
+    if (priceError || priceQuery.isPending || !prices) {
       return undefined
     }
 
-    // Merge every per-coin balance record into a single lookup matching the
-    // shape `computeVaultTotalValue` expects. Each query produces
-    // `{ [accountCoinKeyToString(coin)]: amount }`, so the merged record
-    // is already keyed consistently for the helper. The `balanceQueries.some`
-    // guard above ensures every query has data by the time we reach here, so
-    // `mergeRecords` gets a homogeneous `Record<string, bigint>[]`.
+    // Queries still loading contribute nothing to the merged record.
     const mergedBalances = mergeRecords(
       ...balanceQueries.map(query => query.data ?? {})
     )
@@ -126,26 +120,31 @@ export const useVaultsTotalBalances = ({
     const result: Record<string, number> = {}
 
     vaultCoinEntries.forEach(({ vaultId, coins }) => {
-      result[vaultId] = computeVaultTotalValue({
-        coins,
-        balances: mergedBalances,
-        prices: priceQuery.data ?? {},
-      })
+      const hasEveryBalance = coins.every(
+        coin =>
+          accountCoinKeyToString(extractAccountCoinKey(coin)) in mergedBalances
+      )
+
+      if (hasEveryBalance) {
+        result[vaultId] = computeVaultTotalValue({
+          coins,
+          balances: mergedBalances,
+          prices,
+          defiNotInWalletFiat: defiNotInWalletFiat[vaultId],
+        })
+      }
     })
 
     return result
   }, [
     balanceQueries,
+    defiNotInWalletFiat,
     enabled,
-    error,
-    isPending,
+    priceError,
     priceQuery.data,
+    priceQuery.isPending,
     vaultCoinEntries,
   ])
 
-  return {
-    totals,
-    isPending,
-    error,
-  }
+  return { totals }
 }

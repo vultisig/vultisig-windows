@@ -1,7 +1,9 @@
 import { useCoinPriceQuery } from '@core/ui/chain/coin/price/queries/useCoinPriceQuery'
-import { getFiatCurrencySymbol } from '@core/ui/chain/utils/getFiatCurrencySymbol'
+import { getFiatCurrencyAffixes } from '@core/ui/chain/utils/getFiatCurrencySymbol'
 import { useFiatCurrency } from '@core/ui/storage/fiatCurrency'
+import { AmountInputSource } from '@core/ui/vault/send/amount/amountInputSource'
 import { AmountSuggestion } from '@core/ui/vault/send/amount/AmountSuggestion'
+import { parseSendAmountInput } from '@core/ui/vault/send/amount/BaseSendAmountInput'
 import { useCurrentVaultCoin } from '@core/ui/vault/state/currentVaultCoins'
 import { Match } from '@lib/ui/base/Match'
 import { UnstyledButton } from '@lib/ui/buttons/UnstyledButton'
@@ -10,7 +12,7 @@ import { textInputHeight } from '@lib/ui/css/textInput'
 import { TextInput } from '@lib/ui/inputs/TextInput'
 import { HStack, VStack } from '@lib/ui/layout/Stack'
 import { useStateCorrector } from '@lib/ui/state/useStateCorrector'
-import { Text, text } from '@lib/ui/text'
+import { text } from '@lib/ui/text'
 import { getColor } from '@lib/ui/theme/getters'
 import { fromChainAmount } from '@vultisig/core-chain/amount/fromChainAmount'
 import { toChainAmount } from '@vultisig/core-chain/amount/toChainAmount'
@@ -104,6 +106,7 @@ export const ManageFromAmount = ({ coinPill }: ManageFromAmountProps) => {
   const swapCoin = useCurrentVaultCoin(fromCoinKey)
   const { decimals } = swapCoin
   const fiatCurrency = useFiatCurrency()
+  const fiatAffixes = getFiatCurrencyAffixes(fiatCurrency)
   const priceQuery = useCoinPriceQuery({ coin: swapCoin })
   const price =
     priceQuery.data !== undefined && priceQuery.data > 0
@@ -164,36 +167,37 @@ export const ManageFromAmount = ({ coinPill }: ManageFromAmountProps) => {
     }
   }, [value, trimmedDecimalString, inputValue, decimals, price])
 
-  const handleInputValueChange = (value: string) => {
-    value = value.replace(/-/g, '')
+  const handleInputValueChange = (
+    rawValue: string,
+    source: AmountInputSource = 'typing'
+  ) => {
+    // Shared with the send amount field so a typed comma keeps reading as the
+    // decimal point on both, rather than being dropped and letting the next
+    // digit join the integer part (#5289), while a grouped-thousand paste is
+    // refused on both rather than meaning a thousandth as much.
+    const parsed = parseSendAmountInput({ value: rawValue, decimals, source })
 
-    if (value.startsWith('.')) {
-      value = `0${value}`
-    }
-
-    if (value === '') {
+    if (parsed === null) {
       setInputValue('')
       previousValueRef.current = null
       setValue(null)
       return
     }
 
-    if (!/^\d*\.?\d*$/.test(value)) {
+    if (parsed === undefined) {
       return
     }
 
-    const chainAmount = parseAmountInputValue(value, decimals)
-    if (chainAmount === undefined) {
-      return
-    }
-
-    setInputValue(value)
-    previousValueRef.current = chainAmount
-    setValue(chainAmount)
+    setInputValue(parsed.normalized)
+    previousValueRef.current = parsed.chainAmount
+    setValue(parsed.chainAmount)
   }
 
-  const handleFiatInputValueChange = (rawValue: string) => {
-    const normalized = parseFiatInputValue(rawValue)
+  const handleFiatInputValueChange = (
+    rawValue: string,
+    source: AmountInputSource = 'typing'
+  ) => {
+    const normalized = parseFiatInputValue({ value: rawValue, source })
     if (normalized === undefined) {
       return
     }
@@ -256,7 +260,8 @@ export const ManageFromAmount = ({ coinPill }: ManageFromAmountProps) => {
                     onPaste={event => {
                       event.preventDefault()
                       handleInputValueChange(
-                        event.clipboardData.getData('text')
+                        event.clipboardData.getData('text'),
+                        'paste'
                       )
                     }}
                     data-testid="swap-from-amount-input"
@@ -271,9 +276,7 @@ export const ManageFromAmount = ({ coinPill }: ManageFromAmountProps) => {
               fiat={() => (
                 <>
                   <FiatInputRow alignItems="center" justifyContent="flex-end">
-                    <Text size={22} weight={500} color="contrast">
-                      {getFiatCurrencySymbol(fiatCurrency)}
-                    </Text>
+                    <FiatAffix>{fiatAffixes.prefix}</FiatAffix>
                     <FiatInputSizer>
                       <FiatInputMeasure aria-hidden>
                         {fiatInputValue || fiatInputPlaceholder}
@@ -290,12 +293,14 @@ export const ManageFromAmount = ({ coinPill }: ManageFromAmountProps) => {
                         onPaste={event => {
                           event.preventDefault()
                           handleFiatInputValueChange(
-                            event.clipboardData.getData('text')
+                            event.clipboardData.getData('text'),
+                            'paste'
                           )
                         }}
                         data-testid="swap-from-fiat-amount-input"
                       />
                     </FiatInputSizer>
+                    <FiatAffix>{fiatAffixes.suffix}</FiatAffix>
                   </FiatInputRow>
                   <TokenAmountButton
                     onClick={enterTokenMode}
@@ -416,6 +421,11 @@ const fiatInputFont = css`
   font-family: inherit;
   font-size: 22px;
   font-weight: 500;
+`
+
+const FiatAffix = styled.span`
+  ${text({ color: 'contrast', size: 22, weight: '500' })};
+  white-space: pre;
 `
 
 /**

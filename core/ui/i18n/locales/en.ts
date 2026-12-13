@@ -13,10 +13,10 @@ export const en = {
   add_memo: 'Add MEMO',
   add_new_vault: 'Add New Vault',
   add_referral: 'Add Referral',
-  add_referral_code: 'Save referral code',
   add_to_address_book: 'Add to Address Book',
   add_suggested_token: 'Add Suggested Token',
   bech32_prefix: 'Address Prefix',
+  bitcoin_input_signing: 'This device will sign the transaction',
   chain_id: 'Chain ID',
   fee_currency: 'Fee Currency',
   rest_endpoint: 'REST Endpoint',
@@ -51,8 +51,6 @@ export const en = {
   amount_required: 'Amount is required',
   amount_to_unstake: 'Amount to unstake',
   app_lock_passcode: 'App Lock Passcode',
-  app_lock_passcode_description:
-    'Add an extra layer of security by requiring a passcode to unlock the app.',
   app_locked: 'App Locked',
   app_locked_description: 'Enter your passcode to continue.',
   app_permissions: 'App Permissions',
@@ -99,6 +97,7 @@ export const en = {
   backup_share_sent: 'Backup share sent!',
   backup_share_sent_description:
     'We just sent your backup share to your email. If you don’t see it, check your spam folder.',
+  backup_vault_share: 'Backup Vault Share',
   backup_with_password: 'Backup with password',
   backup_without_password: 'Backup without password',
   balance: 'Balance',
@@ -106,6 +105,7 @@ export const en = {
   balance_changes: 'Balance Changes',
   base_fee: 'Base Fee',
   blockaid_security_scan: 'Blockaid Security Scan',
+  blockaid_security_scan_description: 'Check transactions before you sign',
   blockaid_simulation_failed: 'Transaction Simulation Failed',
   blockaid_simulation_failed_description:
     'Unable to simulate this transaction. You can still proceed, but we recommend reviewing the transaction details carefully.',
@@ -237,7 +237,6 @@ export const en = {
   copy_link: 'Copy Link',
   create_new_vault: 'Create new Vault',
   create_vault: 'Create vault',
-  create_referral_form: 'Create referral',
   create_referral_title: 'Create Referral',
   create_referral: 'Create Referral',
   create_referral_desc:
@@ -341,7 +340,7 @@ export const en = {
   },
   delete: 'Delete',
   delete_folder: 'Delete Folder',
-  delete_vault_description: 'Delete your vault permanently',
+  delete_vault_description: 'Delete your vault share permanently',
   deposit: 'Function',
   description: 'Description',
   destination_address: 'Destination Address',
@@ -357,12 +356,15 @@ export const en = {
   disconnect_all: 'Disconnect All',
   discord: 'Discord',
   complete_fee_waive: 'No Fee',
-  discount_tiers: 'Discount Tiers',
+  discount_tiers: '{{ticker}} Discount Tiers',
   discount_tiers_description: 'Hold $VULT to unlock lower trading fees.',
+  discount_tiers_thorguard_boost:
+    'Holding a ThorGuard instantly boosts your discount tier, up to Platinum.',
   discovering_mediator: 'Discovering mediator service, please wait...',
   done: 'Done',
   earn: 'Earn',
   edit_address: 'Edit Address',
+  edit_address_book: 'Edit Address Book',
   edit_friends_referral: 'Edit Friend Referral',
   edit_referral: 'Edit Referral',
   remove_friends_referral: 'Remove Referral',
@@ -378,10 +380,9 @@ export const en = {
   enable_tss_batching: 'Enable TSS Batching',
   post_quantum_keygen: 'Post-Quantum Key Generation',
   post_quantum_keygen_description:
-    'Generate a post-quantum (MLDSA) key for this vault',
+    'Generate MLDSA-44 key for quantum resistance',
   enable_token_instruction:
     'Enable at least one token to view balances and manage positions.',
-  enter: 'Enter',
   enter_address: 'Enter Address',
   enter_address_here: 'Enter address here',
   external_recipient_tooltip_content:
@@ -399,7 +400,7 @@ export const en = {
   enter_vault_name: 'Enter Vault Name',
   enter_your_email: 'Enter your email',
   enter_your_email_description:
-    'This email is used for cloud backup and shared with no third party',
+    "Used once to send your vault backup. {{productName}} doesn't store it.",
   enter_your_password: 'Enter your password',
   entity_not_scanned: '{{entity}} not scanned by <provider></provider>',
   entity_scanned: '{{entity}} scanned by <provider></provider>',
@@ -408,6 +409,7 @@ export const en = {
   expand_view: 'Expand View',
   on_chain: 'on {{chain}}',
   open_as_side_panel: 'Open as Side Panel',
+  open_as_side_panel_description: 'Keep {{productName}} open beside your tabs',
   opened_in_new_tab: 'Opened in a new tab',
   push_notifications: 'Push Notifications',
   push_notifications_description:
@@ -497,7 +499,7 @@ export const en = {
     },
     connectingWithServer: 'Connecting with server...',
     emailSetupTitle:
-      'This email is used for cloud backup and shared with no third party',
+      "Used once to send your vault backup. {{productName}} doesn't store it.",
     enterEmail: 'Enter your email',
     passwordCannotBeRecovered: 'Password cannot be reset or recovered',
     passwordTooltip:
@@ -529,8 +531,8 @@ export const en = {
   vault_backup_banner_title: 'Request full vault custody',
   referral_banner_caption: 'Don’t miss rewards',
   referral_banner_title: 'Add your referral code',
-  kamino_banner_caption: 'New on Solana',
-  kamino_banner_title: 'Start earning with Kamino',
+  kamino_banner_caption: 'With Kamino',
+  kamino_banner_title: 'Put idle USDC to work',
   from: 'From',
   freeze: 'Freeze',
   function_arguments: 'Function Arguments',
@@ -549,6 +551,7 @@ export const en = {
   go_to_vault: 'Go to vault',
   go_to_wallet: 'Go to wallet',
   home_display: 'Home display',
+  home_display_balance_caption: 'Balance display',
   home_display_separate_description:
     'Your Wallet tab shows your wallet balance only, and your DeFi tab shows your DeFi balance.',
   home_display_separate_title: 'Wallet & DeFi separate',
@@ -628,9 +631,14 @@ export const en = {
   invalid_email: 'Please enter a valid email address',
   invalid_file_format: 'Invalid File Format',
   invalid_node_address: 'Node Address is invalid',
+  invalid_provider_address: 'Provider Address is invalid',
   incorrect_passcode: 'Incorrect passcode.',
   invalid_passcode: 'Invalid passcode',
   join_keygen: 'Join Keygen',
+  join_keygen_link_confirm: 'Join',
+  join_keygen_link_message:
+    'This link wants to join a vault keygen or reshare session. Only continue if you started it on another device.',
+  join_keygen_link_title: 'Join Keygen Session?',
   join_keysign: 'Join Keysign',
   join_transaction: 'Join transaction',
   foreground_notification_generic: 'Transaction pending approval',
@@ -661,6 +669,8 @@ export const en = {
   loading: 'Loading...',
   localMode: "You're in local mode",
   lock_time: 'Lock Time',
+  lock_time_description: 'Set the time until the app locks automatically',
+  lock_time_setting: 'Lock time',
   lock_vultisig_automatically_after:
     'Lock {{productName}} automatically after...',
   looking_for_server: 'Looking for FastVaultServer...',
@@ -669,6 +679,7 @@ export const en = {
   low_24h: '24h Low',
   lp_units: 'LP Units',
   m_of_n_vault: '{{m}}-of-{{n}} Vault',
+  m_of_n: '{{m}}-of-{{n}}',
   make_sure_chains: 'Make sure that the chain you’re looking for is enabled.',
   malicious_dapp_detected: 'Malicious dApp detected',
   malicious_dapp_detected_description:
@@ -690,6 +701,8 @@ export const en = {
   message_to_sign: 'Message to sign',
   method: 'Method',
   method_required: 'Signing method is required',
+  migrate: 'Migrate',
+  migrate_vault_description: 'Migrate GG20 vault to DKLS',
   mint: 'Mint',
   minute_one: '{{count}} minute',
   minute_other: '{{count}} minutes',
@@ -751,6 +764,15 @@ export const en = {
   available_nodes: 'Available Nodes',
   request_to_bond: 'Request to bond',
   wait_until_node_churned: 'Wait until node is churned out',
+  bond_yield: 'Rewards Payout',
+  rewards_payout_description:
+    'Receive part of your bond rewards as a RUNE payout.',
+  payout_asset: 'Payout asset',
+  payout_percentage: 'Payout percentage',
+  rewards_payout_caption:
+    '{{percentage}}% of your bond rewards are paid out. The rest is added back to your bonded amount.',
+  rewards_payout_caption_none:
+    'All of your bond rewards are added back to your bonded amount.',
   unstake_available_on: 'Unstake available on {{date}}',
   bond_to_node: 'Bond to Node',
   liquidity_pools: 'Liquidity Pools',
@@ -778,7 +800,6 @@ export const en = {
   nothing_to_add: 'Nothing to add',
   nothing_to_add_hint: 'All your vaults are already sorted.',
   nothing_to_add_hint_secondary: 'Create a new vault to add it here.',
-  of: 'of',
   off: 'Off',
   on: 'On',
   onboarding_description_1:
@@ -790,11 +811,13 @@ export const en = {
   onboarding_description_4:
     '{{productName}} is a wallet without seed phrases. It uses easy-to-manage vault shares instead. Every device has its unique vault share that needs a separate backup.',
   operator_fee: "Operator's Fee",
+  operator_fee_range_error:
+    "Operator's Fee must be a whole number from 0 to 10000 basis points",
   basis_points: 'Basis Points',
   optionalDevice: 'Optional Device',
   other: 'Other',
+  output_script: 'Bitcoin output script',
   overview: 'Overview',
-  part: 'part',
   passcodes_do_not_match: 'Passcodes do not match.',
   password: 'Password',
   password_do_not_match: 'Passwords do not match',
@@ -821,10 +844,10 @@ export const en = {
   app_install_timeout: 'App Install Timeout (ms)',
   app_install_timeout_invalid: 'Please enter a valid number.',
   app_install_timeout_min: 'Must be 0 or greater.',
-  extension_version: '{{brand}} V{{version}}',
   to_start_plugin_installation: 'To start the plugin installation',
   portfolio_balance: 'Portfolio Balance',
   positions: 'Positions',
+  post_quantum_key: 'Post-Quantum Key',
   powered_by: 'Powered by <provider></provider>',
   price: 'Price',
   price_impact: 'Price Impact',
@@ -834,6 +857,7 @@ export const en = {
   price_impact_high: 'High Impact',
   primary_type: 'Primary type',
   prioritize_vultisig: 'Prioritize {{productName}}',
+  prioritize_vultisig_description: 'Show {{productName}} first when you swap',
   priority: 'Priority',
   priority_fee: 'Priority fee',
   privacy_policy: 'Privacy Policy',
@@ -851,6 +875,8 @@ export const en = {
   qbtc_claim_card_title: 'Claimable QBTC',
   qbtc_claim_tab: 'Claim',
   qbtc_onboarding_title: 'New quantum security',
+  quick_settings: 'Quick settings',
+  rate_app: 'Rate the App',
   qbtc_onboarding_subtitle:
     'Classical keys can be broken by quantum computers. Enabling QBTC requires generating a new key pair.',
   qbtc_onboarding_key_warning:
@@ -901,6 +927,9 @@ export const en = {
     'Recover your vault or convert your seedphrase to a vault',
   referral_annual_fee: 'Referral annual fee',
   referral_code: 'Referral Code',
+  referral_code_already_taken: 'Referral code is already taken',
+  referral_code_invalid_characters:
+    'Only letters, numbers, +, - and _ are allowed',
   referral_code_no_whitespace: 'Whitespace not allowed',
   referral_code_required: 'Validated referral code is required',
   referral_costs: 'Costs',
@@ -951,9 +980,9 @@ export const en = {
   reshare_threshold_not_met_description:
     "You're trying to reduce the number of devices from <w>{{from}} to {{to}}</w>, but this vault <w>requires {{count}} active signers</w> to stay secure.",
   plugin_store_compatible: 'Plugin Store compatible',
-  reshare_backup_old_backups_wont_work: "Old backups won't work",
+  reshare_backup_old_backups_wont_work: 'Make fresh backups',
   reshare_backup_old_backups_wont_work_description:
-    "Backups from previous vault setups can't be used. Only backups created during this setup are valid.",
+    "Backups from before this reshare can't be combined with the new ones. Save a new backup from every device first. After that, old backups still work together, so keep them safe or delete them. If a device was lost or compromised, move your funds to a new vault.",
   reshare_min_devices_required: 'At least {{count}} devices required',
   reshare_vault_description: 'Reshare vault with a new committee',
   reshare_vault_subtitle:
@@ -961,9 +990,9 @@ export const en = {
   reshare_warning_cosigners_title: 'All co-signers must be online',
   reshare_warning_cosigners_description:
     'Every current device in your vault needs to participate in the reshare session.',
-  reshare_warning_old_backups_title: 'Old backups will stop working',
+  reshare_warning_old_backups_title: 'Make fresh backups',
   reshare_warning_old_backups_description:
-    "Any existing .vult files become invalid. You'll need to create fresh backups after resharing.",
+    "Backups from before this reshare can't be combined with the new ones. Save a new backup from every device first. After that, old backups still work together, so keep them safe or delete them. If a device was lost or compromised, move your funds to a new vault.",
   reshare_success_title: 'Vault reshared',
   reshare_success_title_highlight: 'successfully',
   reshare_your_vault: 'Reshare your vault',
@@ -974,6 +1003,13 @@ export const en = {
   revoke_approval_explanation:
     "Sets this contract's allowance to 0, so it can no longer move this token from your vault. You pay a network fee.",
   revoke_approval_new_allowance: 'New spending limit',
+  revoke_approvals: 'Revoke Approvals',
+  revoke_approval_permit2_explanation:
+    "Sets this contract's Permit2 limit to 0. A permit you signed that nobody has used yet can still restore it, so to cut off Permit2 completely, also revoke this token's approval to Permit2. You pay a network fee.",
+  revoke_approval_spl_explanation:
+    'Removes the delegate from this token account, so it can no longer move this token from your vault. You pay a network fee.',
+  revoke_approval_unreadable:
+    'This transaction does not match the approval you chose, so it cannot be signed.',
   ripple_transaction_summary: 'Transaction summary',
   ripple_undecoded_notice:
     'This transaction could not be decoded. Review the raw details below before approving.',
@@ -1035,7 +1071,6 @@ export const en = {
   save_backup_n_of_n_to_cloud:
     'Save backup {{current}} of {{total}} to the cloud',
   save_backup_to_cloud: 'Save backup to the cloud',
-  save_code: 'Save code',
   save_swap_fees_with_referral:
     'Save <blue>10%</blue> on swaps - Add a Referral',
   saving_vault: 'Saving Vault...',
@@ -1072,6 +1107,7 @@ export const en = {
   secure_notifications_description:
     'Receive alerts when another device requests to join your vault or when your signature is required.',
   security: 'Security',
+  security_description: 'Manage your passcode',
   select: 'Select',
   select_asset: 'Select asset',
   select_backup_file: 'Import your vault share',
@@ -1149,6 +1185,8 @@ export const en = {
   session_init_failed: 'Failed to initialize session',
   set_expiration: 'Set Expiration (in years)',
   set_passcode: 'Set Passcode',
+  set_passcode_description:
+    'Choose a 6-digit passcode. Avoid repeating or sequential digits.',
   settings: 'Settings',
   share: 'Share',
   share_app: 'Share The App',
@@ -1213,6 +1251,7 @@ export const en = {
   sui_arguments: 'Arguments',
   sui_call_balance_destroy_zero: 'Destroy empty Balance',
   sui_call_balance_join: 'Merge Balances',
+  sui_call_balance_send_funds: 'Send Balance to address balance',
   sui_call_balance_split: 'Split Balance',
   sui_call_balance_value: 'Read Balance value',
   sui_call_balance_zero: 'Create empty Balance',
@@ -1221,6 +1260,8 @@ export const en = {
   sui_call_coin_from_balance: 'Wrap Balance in Coin',
   sui_call_coin_into_balance: 'Unwrap Coin to Balance',
   sui_call_coin_join: 'Merge Coins',
+  sui_call_coin_redeem_funds: 'Withdraw address balance to Coin',
+  sui_call_coin_send_funds: 'Send Coin to address balance',
   sui_call_coin_split: 'Split Coin',
   sui_call_coin_value: 'Read Coin value',
   sui_call_coin_zero: 'Create empty Coin',
@@ -1230,8 +1271,13 @@ export const en = {
   sui_commands: 'Commands ({{count}})',
   sui_dependencies: 'Dependencies',
   sui_elements: 'Elements',
+  sui_funds_withdrawal_from_allowance: 'Up to {{amount}} from allowance',
+  sui_base_units: '{{amount}} base units',
+  sui_funds_withdrawal_from_sender: 'Up to {{amount}} from sender',
+  sui_funds_withdrawal_from_sponsor: 'Up to {{amount}} from sponsor',
   sui_gas_budget: 'Gas budget',
   sui_gas_price: 'Gas price',
+  sui_input_funds_withdrawal: 'Address balance withdrawal',
   sui_input_pure: 'Pure',
   sui_inputs: 'Inputs ({{count}})',
   sui_make_move_vec: 'Make Move vector',
@@ -1251,6 +1297,7 @@ export const en = {
   sui_param_object: 'object',
   sui_param_recipient: 'recipient',
   sui_param_source: 'source',
+  sui_param_withdrawal: 'withdrawal',
   sui_publish: 'Publish package',
   sui_split_amounts: 'Amounts ({{count}})',
   sui_split_coins: 'Split coins',
@@ -1417,21 +1464,22 @@ export const en = {
   today: 'Today',
   token: 'Token',
   token_approval: 'Token Approval',
-  token_approvals: 'Token Approvals',
+  granted_approvals: 'Granted Approvals',
+  token_approvals_delegate: 'Delegate',
+  token_approvals_partial:
+    'Permit2 approvals could not be fully checked on: {{chains}}',
+  token_approvals_not_checked: 'Not checked yet: {{chains}}',
+  token_approvals_all_chains: 'All chains',
+  token_approvals_checking: 'Still checking: {{chains}}',
   token_approvals_count: 'Approvals: {{count}}',
-  token_approvals_description:
-    'Review and revoke contracts that can spend your tokens',
   token_approvals_disconnect_note:
     'Disconnecting a dApp doesn’t remove these approvals. Each revoke is a separate on-chain transaction with a network fee.',
   token_approvals_empty_description:
-    'Contracts you allow to spend your tokens on this network will show up here.',
-  token_approvals_empty_title: 'No active approvals on {{chain}}',
-  token_approvals_not_supported: 'Not supported',
-  token_approvals_switch_network: 'Choose another network',
+    'Contracts you allow to spend your tokens on this vault’s chains will show up here.',
+  token_approvals_empty_title: 'No active approvals',
+  token_approvals_failed: 'Could not check: {{chains}}',
   token_approvals_unlimited_count: 'Unlimited: {{count}}',
-  token_approvals_unsupported_description:
-    'Token approvals on this network can’t be shown yet. Choose another network to review them.',
-  token_approvals_unsupported_title: 'Not available on {{chain}}',
+  token_approvals_via: 'Approved through',
   token_info: 'Token Info',
   token_not_found_description:
     'Possible reasons: wrong contract, unsupported chain, or token removed from registries.',
@@ -1440,6 +1488,10 @@ export const en = {
   track: 'Track',
   transaction: 'Transaction',
   transaction_details: 'Transaction Details',
+  transaction_inputs: 'Bitcoin inputs',
+  transaction_outputs: 'Bitcoin outputs',
+  transaction_not_fully_summarized:
+    "Part of this transaction isn't summarized here. Review the full details below before you sign.",
   transaction_has_risk:
     '{{riskLevel}} risk transaction detected by <provider></provider>',
   transaction_failed: 'Transaction <error>failed</error>',
@@ -1473,7 +1525,7 @@ export const en = {
   try_again: 'Try Again',
   turn_your_vault_into_rewards_machine:
     'Turn your vault into a rewards machine. Create your referral now and start earning.',
-  twitter: 'X (Twitter)',
+  twitter: 'X',
   tx_hash: 'Transaction hash',
   tx_hash_copied: 'Transaction hash copied',
   type: 'Type',
@@ -1483,7 +1535,7 @@ export const en = {
   ultimate: 'Ultimate',
   unlock_discount_tier: 'Unlock <b>{{tier}}</b> Tier',
   unlock_discount_tier_description:
-    "By holding {{minBalance}}, you'll unlock the {{tier}} Tier and receive a <b>{{bps}} bps trading fee discount</b> on all swaps.",
+    "By holding {{minBalance}}, you'll unlock the {{tier}} Tier and receive a <b>{{percent}} Vultisig swap fee discount</b> on all swaps.",
   unlock_discount_tier_description_ultimate:
     "By holding {{minBalance}}, you'll unlock the {{tier}} Tier and receive a <b>complete Vultisig fee waiver</b> on all swaps.",
   unlock_tier: 'Unlock Tier',
@@ -1508,7 +1560,6 @@ export const en = {
   upload_qr_code_to_join_keysign: 'Upload QR Code to join Keysign',
   upload_qr_code_with_address: 'Upload QR code with address',
   use_external_recipient: 'Use External Recipient',
-  use_referral_code: 'Use referral Code',
   used_referral_error:
     'Used referral code can not be the same as your referral code',
   validator_address: 'Validator Address',
@@ -1571,6 +1622,13 @@ export const en = {
   kamino_earn_unreadable_description:
     'It reaches a Kamino vault, but this app cannot read what it does, so it will not sign it.',
   kamino_earn_unreadable_title: 'This transaction cannot be verified',
+  kamino_earn_insufficient_sol:
+    'Not enough SOL. Add SOL to your vault and try again.',
+  kamino_earn_insufficient_sol_amounts:
+    'Not enough SOL. This deposit needs about {{needed}}; your vault has {{available}}.',
+  kamino_earn_insufficient_token: 'Not enough {{ticker}}.',
+  kamino_earn_simulation_failed:
+    'This transaction would fail on Solana: {{reason}}',
   kamino_earn_apy_30d: 'APY (30d)',
   kamino_earn_card_deposit: 'Deposit',
   kamino_earn_card_withdraw: 'Withdraw',
@@ -1629,11 +1687,13 @@ export const en = {
   ton_unstake_unsupported_pool:
     'This pool implementation is not supported for unstaking.',
   ton_withdrawal_pending: 'Withdrawal pending — unlocks {{date}}',
+  ton_withdrawal_ready:
+    'Withdrawal ready — send "Withdraw" again to claim your funds.',
   value: 'Value',
   vault: 'Vault',
   vaultCheckUpdatePage: {
     applicationUpToDate: 'Application is up to date.',
-    downloadButton: 'Update now',
+    downloadButton: 'Update App',
     errorFetchingLatestVersion: 'Error fetching latest version: {{error}}',
     fetchingLatestVersion: 'Fetching latest version...',
     title: 'Check Update',
@@ -1641,7 +1701,7 @@ export const en = {
     version: 'Version {{latestVersion}}',
   },
   vault_already_exists: 'Vault "{{name}}" already exists',
-  vault_cannot_be_opened: `"{{name}}" can't be opened on this device`,
+  vault_cannot_be_opened: '"{{name}}" can\'t be opened on this device',
   vault_cannot_be_opened_backup_description:
     'Your .vult backup is the way back. Import it and this vault works again.',
   vault_cannot_be_opened_description:
@@ -1671,12 +1731,10 @@ export const en = {
   vault_details_description: 'View vault name, part and type',
   vault_details_edit_vault_description: 'Edit your vault name',
   vault_details_page_signer_word: 'Signer',
-  vault_details_page_vault_ECDSA: 'ECDSA',
-  vault_details_page_vault_EDDSA: 'EdDSA',
   vault_details_page_vault_MLDSA: 'MLDSA key',
   vault_details_page_vault_type: 'Vault Type',
   vault_info: 'Vault Info',
-  vault_management: 'Vault',
+  vault_management: 'Vault Management',
   vault_name: 'Vault Name',
   vault_name_already_exists: 'Please choose a different Vault name.',
   vault_name_description:
@@ -1685,6 +1743,7 @@ export const en = {
   vault_name_required: 'Vault name is required',
   vault_notifications: 'Vault Notifications',
   vault_part: 'Vault Share',
+  vault_share_position: 'Share {{index}} of {{total}}',
   vault_password: 'Vault Password',
   vault_ready_description:
     "You're all set! You stay in control of every transaction.",
@@ -1722,9 +1781,9 @@ export const en = {
   view_on_explorer: 'View on Explorer',
   volume_24h: '24h Volume',
   vote: 'Vote',
+  vult_tier_badge: '{{ticker}} TIER',
   vultisig_community: '{{productName}} Community',
   vultisig_education: '{{productName}} Education',
-  vultisig_website: '{{productName}} Website',
   waitingOnDevices: 'Waiting on devices...',
   waiting_for_devices_to_join: 'Waiting for other devices to join',
   waiting_for_devices_to_join_description:
@@ -1732,6 +1791,7 @@ export const en = {
   waiting_for_keygen_start: 'Waiting for key generation to start...',
   waiting_for_keysign_start: 'Waiting for the signing process to begin...',
   wallet: 'Wallet',
+  website: 'Website',
   withdraw: 'Withdraw',
   withdraw_ruji_rewards: 'Withdraw RUJI Rewards',
   add_cacao_pool: 'Add to CACAO Pool',
@@ -1845,7 +1905,7 @@ export const en = {
   },
   your_friends_referral_code: 'Your friends referral code',
   your_referral_code: 'Your Referral Code',
-  your_referrals: 'Your Referrals',
+  your_referrals: 'My Referral',
   your_seedphrase: 'Your seedphrase',
   your_seedphrase_subtitle: 'Enter it, create a vault, never look back',
   youre_swapping: "You're swapping",
@@ -2052,4 +2112,8 @@ export const en = {
   signed_awaiting_broadcast: 'Signed, not yet sent to the network',
   signed_awaiting_broadcast_description:
     'This transaction was signed but not sent. The application that requested it is responsible for sending it to the network; the status updates once the network sees it.',
+  keysign_many_inputs_one:
+    'Signing {{count}} input. This takes longer than usual.',
+  keysign_many_inputs_other:
+    'Signing {{count}} inputs. This takes longer than usual.',
 }

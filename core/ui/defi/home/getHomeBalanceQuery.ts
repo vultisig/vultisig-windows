@@ -18,6 +18,19 @@ type GetHomeBalanceQueryInput = {
   walletHeldDefiFiat: number
 }
 
+type GetDefiNotInWalletFiatInput = {
+  defiFiat: number | undefined
+  /** DeFi value the wallet total already counts (wallet-held receipt tokens). */
+  walletHeldDefiFiat: number
+}
+
+/** DeFi value the wallet total doesn't already hold, so receipt tokens never count twice. */
+export const getDefiNotInWalletFiat = ({
+  defiFiat,
+  walletHeldDefiFiat,
+}: GetDefiNotInWalletFiatInput): number | undefined =>
+  defiFiat === undefined ? undefined : defiFiat - walletHeldDefiFiat
+
 /** `combined` adds only DeFi value the wallet total doesn't already hold, so receipt tokens never count twice. */
 export const getHomeBalanceQuery = ({
   display,
@@ -34,19 +47,19 @@ export const getHomeBalanceQuery = ({
       isPending: defi.isPending,
       error: defi.error ?? null,
       isUpdating: defi.isUpdating,
-      isIncomplete: false,
+      isIncomplete: defi.error !== null && defi.error !== undefined,
     }
   }
 
-  const isDefiMissing = defi.data === undefined && defi.error !== null
+  const isDefiFailed = defi.error !== null && defi.error !== undefined
   const defiNotInWallet =
-    defi.data === undefined ? 0 : defi.data - walletHeldDefiFiat
+    getDefiNotInWalletFiat({ defiFiat: defi.data, walletHeldDefiFiat }) ?? 0
 
   return {
     data: wallet.data === undefined ? undefined : wallet.data + defiNotInWallet,
     isPending: wallet.isPending,
     error: wallet.error,
     isUpdating: wallet.isUpdating || defi.isUpdating,
-    isIncomplete: wallet.isIncomplete || isDefiMissing,
+    isIncomplete: wallet.isIncomplete || isDefiFailed,
   }
 }
