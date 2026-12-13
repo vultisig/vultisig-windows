@@ -1,7 +1,13 @@
+import { create } from '@bufbuild/protobuf'
 import { OtherChain } from '@vultisig/core-chain/Chain'
+import { CoinSchema } from '@vultisig/core-mpc/types/vultisig/keysign/v1/coin_pb'
+import { KeysignPayloadSchema } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
 import { describe, expect, it } from 'vitest'
 
-import { decodeSubstrateTransfer } from './decodeTransferCall'
+import {
+  decodeSubstrateTransfer,
+  readSubstrateDappCall,
+} from './decodeTransferCall'
 
 const compactEncode = (value: bigint): number[] => {
   if (value < 64n) return [Number(value) << 2]
@@ -237,5 +243,60 @@ describe('decodeSubstrateTransfer', () => {
         chain: OtherChain.Bittensor,
       })
     ).toThrow()
+  })
+})
+
+describe('readSubstrateDappCall', () => {
+  const read = ({
+    memo,
+    chain = OtherChain.Bittensor,
+  }: {
+    memo: string
+    chain?: string
+  }) =>
+    readSubstrateDappCall(
+      create(KeysignPayloadSchema, {
+        coin: create(CoinSchema, { chain }),
+        toAddress: 'someone else',
+        toAmount: '999',
+        memo,
+      })
+    )
+
+  const signerPayload = (method: string) =>
+    JSON.stringify({ method, genesisHash: '0x00' })
+
+  const transferCall = buildTransferCall({
+    callIndex: transferKeepAlive,
+    amount: 5n,
+  })
+
+  it("returns the call's values over the wire ones", () => {
+    expect(read({ memo: signerPayload(transferCall) })).toEqual({
+      transfer: {
+        recipient: '5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY',
+        amount: 5n,
+      },
+    })
+  })
+
+  it('reports a staking call as another call', () => {
+    expect(read({ memo: signerPayload('0x0702') })).toEqual({
+      otherCall: true,
+    })
+  })
+
+  it('reports a truncated transfer as unreadable', () => {
+    expect(read({ memo: signerPayload(transferCall.slice(0, 20)) })).toEqual({
+      unreadable: true,
+    })
+  })
+
+  it('ignores a payload that is not signed as a dApp call', () => {
+    expect(read({ memo: 'hello' })).toBeUndefined()
+    expect(read({ memo: 'null' })).toBeUndefined()
+    expect(
+      read({ memo: signerPayload(transferCall), chain: 'Ethereum' })
+    ).toBeUndefined()
   })
 })
