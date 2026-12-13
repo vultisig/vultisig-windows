@@ -118,7 +118,8 @@ export class UTXO extends EventEmitter {
   async request(data: RequestInput, callback?: Callback) {
     const processRequest = async () => {
       if (data.method === 'signMessage' || data.method === 'sign_message') {
-        const [message, type] = data.params
+        // `params` comes from the page and may be missing or not an array.
+        const [message, type] = Array.isArray(data.params) ? data.params : []
         return signBitcoinMessage({ chain: this.chain, message, type })
       }
       const handlers = getSharedHandlers(this.chain)

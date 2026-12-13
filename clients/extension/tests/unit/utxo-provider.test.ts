@@ -232,6 +232,18 @@ describe('UTXO', () => {
       }
     )
 
+    it.each([
+      '{"method":"signMessage"}',
+      '{"method":"sign_message","params":null}',
+      '{"method":"signMessage","params":"hello"}',
+    ])('rejects malformed params in %s', async json => {
+      await expect(
+        new UTXO(UtxoChain.Bitcoin).request(JSON.parse(json))
+      ).rejects.toThrow(/string message/)
+      expect(callPopup).not.toHaveBeenCalled()
+      expect(mockRequestAccount).not.toHaveBeenCalled()
+    })
+
     it('rejects unsupported signature schemes', async () => {
       await expect(
         new UTXO(UtxoChain.Bitcoin).request({
