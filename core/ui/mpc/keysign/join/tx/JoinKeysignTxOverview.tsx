@@ -101,11 +101,13 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
   const displayAmount =
     value.signData.case === 'signBitcoin' || value.signData.case === 'signTon'
       ? 0n
-      : cosmosCard
-        ? (cosmosCardAmount ?? 0n)
-        : wasmDisplay
-          ? BigInt(wasmDisplay.fundAmount)
-          : BigInt(value.toAmount)
+      : substrateCall
+        ? (substrateTransfer?.amount ?? 0n)
+        : cosmosCard
+          ? (cosmosCardAmount ?? 0n)
+          : wasmDisplay
+            ? BigInt(wasmDisplay.fundAmount)
+            : BigInt(value.toAmount)
   const displayReceiver = substrateCall
     ? substrateTransfer?.recipient
     : cosmosCard
