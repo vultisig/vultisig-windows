@@ -22,6 +22,7 @@ import { useAssertWalletCore } from '../../chain/providers/WalletCoreProvider'
 import {
   readVaultAllKeyShares,
   UnreadableVaultKeySharesError,
+  vaultKeySharesNeedPasscodeUpgrade,
 } from '../../passcodeEncryption/core/vaultKeyShares'
 import { usePasscode } from '../../passcodeEncryption/state/passcode'
 import { useIsPasscodeRequired } from '../../passcodeEncryption/state/useIsPasscodeRequired'
@@ -103,6 +104,70 @@ const vaultWritingViews: ReadonlySet<string> = new Set<CoreViewId>([
   'importVault',
 ])
 
+const areEqualStringRecords = (
+  a: Record<string, string>,
+  b: Record<string, string>
+): boolean => {
+  const keys = Object.keys(a)
+  if (keys.length !== Object.keys(b).length) return false
+  return keys.every(
+    key => Object.prototype.hasOwnProperty.call(b, key) && a[key] === b[key]
+  )
+}
+
+const areEqualOptionalStringRecords = (
+  a: Record<string, string> | undefined,
+  b: Record<string, string> | undefined
+): boolean => {
+  if (a === b) return true
+  if (!a || !b) return false
+  return areEqualStringRecords(a, b)
+}
+
+const areEqualVaultAllKeyShares = (
+  a: VaultAllKeyShares,
+  b: VaultAllKeyShares
+): boolean =>
+  areEqualStringRecords(a.keyShares, b.keyShares) &&
+  areEqualOptionalStringRecords(a.chainKeyShares, b.chainKeyShares) &&
+  a.keyShareMldsa === b.keyShareMldsa
+
+type SecurityContextMatchInput = {
+  resolved: VaultReadabilityInputs
+  current: VaultReadabilityInputs
+  allowMigrateLibType?: boolean
+}
+
+const hasSameSecurityContext = ({
+  resolved,
+  current,
+  allowMigrateLibType = false,
+}: SecurityContextMatchInput): boolean =>
+  resolved.vaultId === current.vaultId &&
+  (resolved.libType === current.libType ||
+    (allowMigrateLibType &&
+      resolved.libType === 'GG20' &&
+      current.libType === 'DKLS')) &&
+  resolved.passcode === current.passcode &&
+  resolved.hasPasscodeEncryption === current.hasPasscodeEncryption &&
+  resolved.validateLegacyVaultKeyShares === current.validateLegacyVaultKeyShares
+
+const isPasscodeUpgradeRewrite = ({
+  resolved,
+  current,
+}: Omit<SecurityContextMatchInput, 'allowMigrateLibType'>): boolean =>
+  hasSameSecurityContext({ resolved, current }) &&
+  current.hasPasscodeEncryption &&
+  current.passcode !== null &&
+  areEqualStringRecords(resolved.publicKeys, current.publicKeys) &&
+  areEqualOptionalStringRecords(
+    resolved.chainPublicKeys,
+    current.chainPublicKeys
+  ) &&
+  resolved.publicKeyMldsa === current.publicKeyMldsa &&
+  vaultKeySharesNeedPasscodeUpgrade(resolved) &&
+  !vaultKeySharesNeedPasscodeUpgrade(current)
+
 /**
  * Holds on to the previous snapshot for as long as `hasSameReadabilityInputs`
  * still accepts it, so the read effect can take a single dependency that
@@ -166,6 +231,7 @@ export const RootCurrentVaultProvider = ({ children }: ChildrenProp) => {
   // re-reads the same bytes, so id-only state could expose a stale result.
   // Stored shares are never provided while readability is unresolved.
   const [shareState, setShareState] = useState<VaultSharesRead | null>(null)
+  const [, setResetCount] = useState(0)
 
   useEffect(() => {
     if (!readabilityInputs) {
@@ -227,11 +293,27 @@ export const RootCurrentVaultProvider = ({ children }: ChildrenProp) => {
 
   const view = navigationHistory?.[navigationHistory.length - 1]
   const viewId = view?.id
+  const keygenOperation =
+    viewId === 'joinKeygen' ? view?.state?.keygenOperation : undefined
   const isPostQuantumKeygenView =
     viewId === 'singleKeygenFast' ||
     viewId === 'singleKeygenSecure' ||
-    (viewId === 'joinKeygen' &&
-      view?.state?.keygenOperation?.singleKeygen === true)
+    (keygenOperation !== undefined &&
+      'singleKeygen' in keygenOperation &&
+      keygenOperation.singleKeygen === true)
+  const isJoinReshare =
+    keygenOperation !== undefined &&
+    'reshare' in keygenOperation &&
+    keygenOperation.reshare !== undefined
+  const isMigrateView =
+    viewId === 'migrateVault' ||
+    (isJoinReshare && keygenOperation.reshare === 'migrate')
+  const isSameVaultWritingView =
+    isPostQuantumKeygenView ||
+    viewId === 'reshareVaultFast' ||
+    viewId === 'reshareVaultSecure' ||
+    isMigrateView ||
+    isJoinReshare
   const isImportView = viewId === 'importVault'
   const isVaultWritingView =
     viewId !== undefined && vaultWritingViews.has(viewId)
@@ -295,25 +377,31 @@ export const RootCurrentVaultProvider = ({ children }: ChildrenProp) => {
         held?.value !== undefined &&
         getVaultId(held.value) === getVaultId(vault)
 
-      // Quantum keygen saves under the same vault id, and sealing the vault
-      // can re-encrypt every share. Hold the entire previously proven snapshot
-      // until this save is validated, so neither device loses ceremony state.
-      // Never pair new metadata with old shares or carry a proof across a
-      // changed security context. The lock gate above still takes precedence.
-      if (
-        isStaleSameVault &&
-        isPostQuantumKeygenView &&
-        held?.proof &&
-        readabilityInputs &&
-        held.proof.source.vaultId === readabilityInputs.vaultId &&
-        held.proof.source.libType === readabilityInputs.libType &&
-        held.proof.source.passcode === readabilityInputs.passcode &&
-        held.proof.source.hasPasscodeEncryption ===
-          readabilityInputs.hasPasscodeEncryption &&
-        held.proof.source.validateLegacyVaultKeyShares ===
-          readabilityInputs.validateLegacyVaultKeyShares
-      ) {
-        return held
+      // Same-vault writes (post-quantum keygen, reshare, GG20 upgrade) and
+      // legacy-to-PBKDF2 re-encryption rewrites save under the same vault id.
+      // Hold the entire previously proven snapshot until the read settles so
+      // ceremonies and open screens stay mounted, never pairing new metadata
+      // with old shares or carrying a proof across a changed security context.
+      if (isStaleSameVault && held?.proof && readabilityInputs) {
+        if (
+          isSameVaultWritingView &&
+          hasSameSecurityContext({
+            resolved: held.proof.source,
+            current: readabilityInputs,
+            allowMigrateLibType: isMigrateView,
+          })
+        ) {
+          return held
+        }
+
+        if (
+          isPasscodeUpgradeRewrite({
+            resolved: held.proof.source,
+            current: readabilityInputs,
+          })
+        ) {
+          return held
+        }
       }
 
       return isVaultWritingView && !isStaleSameVault ? held : null
@@ -327,22 +415,44 @@ export const RootCurrentVaultProvider = ({ children }: ChildrenProp) => {
       return isImportView ? { value: undefined } : null
     }
 
+    const held = heldValue.current
+    if (
+      !isSameVaultWritingView &&
+      held?.proof &&
+      isPasscodeUpgradeRewrite({
+        resolved: held.proof.source,
+        current: settled.source,
+      }) &&
+      !areEqualVaultAllKeyShares(held.proof.shares, settled.shares)
+    ) {
+      return null
+    }
+
     return {
       value: { ...vault, ...settled.shares },
       proof: settled,
     }
   })()
 
+  const settledStatus = settled?.status
+
   // A value given under the lock carries the stored shares, so it is never
   // what a setup flow is held on once the lock is gone.
   useEffect(() => {
     if (provided && !isLocked) {
       heldValue.current = provided
-    } else if (!provided && settled?.status === 'unreadable') {
+    } else if (!provided && settledStatus === 'unreadable') {
       // The recovery page replaced the tree, so no setup flow is left to hold.
       heldValue.current = null
     }
   })
+
+  useEffect(() => {
+    if (!provided && settledStatus === 'ready' && heldValue.current) {
+      heldValue.current = null
+      setResetCount(count => count + 1)
+    }
+  }, [provided, settledStatus])
 
   if (settled?.status === 'error') {
     throw settled.error
