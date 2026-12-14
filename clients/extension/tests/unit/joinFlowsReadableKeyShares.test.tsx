@@ -13,19 +13,28 @@
  * - with App Lock off, the stored plaintext passes through as before
  * - shares that cannot be read never reach the flow, which ends on an error
  * - a flow opened while locked waits for unlock instead of failing
- * - a co-sign locked on its verify step stays mounted, holds only the stored
- *   shares under the lock, and gets the plaintext back on unlock
- * - neither flow unmounts when the stored vault is rewritten underneath it:
- *   the co-sign by the legacy-KDF upgrade after unlock, the keygen by saving
- *   its own result
+ * - a co-sign locked on its verify step stays mounted, is given no share
+ *   material under the lock (not even plaintext left by an interrupted
+ *   passcode removal), and gets the plaintext back on unlock
+ * - neither provider re-reads or unmounts its flow when the stored vault is
+ *   rewritten underneath it (the co-sign by the legacy-KDF upgrade after
+ *   unlock, the keygen by saving its own result), and a co-sign never pairs
+ *   the shares it opened with with a replaced vault's party id
+ * - a keygen join holds the auto-lock only once the shares are read, not on
+ *   the error screen of a join that cannot proceed
  *
  * The passcode cipher is real; only the MPC library's share parser is stubbed,
  * so that it accepts the labeled plaintext shares and rejects ciphertext the
  * way the native parser does.
  */
+import { JoinKeygenProviders } from '@core/ui/mpc/keygen/join/JoinKeygenProviders'
 import { JoinKeygenVaultProvider } from '@core/ui/mpc/keygen/join/state/keygenVault'
 import { useKeygenVault } from '@core/ui/mpc/keygen/state/keygenVault'
 import { JoinKeysignVaultGuard } from '@core/ui/mpc/keysign/join/JoinKeysignVaultGuard'
+import {
+  PasscodeAutoLockHoldsProvider,
+  usePasscodeAutoLockHolds,
+} from '@core/ui/passcodeEncryption/autoLock/passcodeAutoLockHolds'
 import { encryptSample } from '@core/ui/passcodeEncryption/core/sample'
 import { encryptVaultAllKeyShares } from '@core/ui/passcodeEncryption/core/vaultKeyShares'
 import {
@@ -184,13 +193,18 @@ const PasscodeControls = () => {
 let mounts = 0
 
 const CurrentVaultProbe = () => {
-  const { keyShares } = useCurrentVault()
+  const { keyShares, localPartyId } = useCurrentVault()
 
   useEffect(() => {
     mounts++
   }, [])
 
-  return <span data-testid="shares">{JSON.stringify(keyShares)}</span>
+  return (
+    <>
+      <span data-testid="shares">{JSON.stringify(keyShares)}</span>
+      <span data-testid="party">{localPartyId}</span>
+    </>
+  )
 }
 
 const KeygenVaultProbe = () => {
@@ -202,6 +216,14 @@ const KeygenVaultProbe = () => {
 
   return <span data-testid="shares">{JSON.stringify(keyShares)}</span>
 }
+
+const AutoLockHoldsProbe = () => {
+  const [holds] = usePasscodeAutoLockHolds()
+
+  return <span data-testid="holds">{holds}</span>
+}
+
+const noKeyShares = { ecdsa: '', eddsa: '' }
 
 const renderWithStorage = (
   { vault, encryptedSample }: StoredState,
@@ -321,21 +343,64 @@ describe('JoinKeysignVaultGuard', () => {
     expect(await readShares()).toEqual(plainKeyShares)
   })
 
-  it('stays mounted through a lock on the verify step, holding only the stored shares', async () => {
-    const stored = await seedSealedVault()
-    renderGuard(stored, passcode)
+  it('stays mounted through a lock on the verify step, with no shares under the lock', async () => {
+    renderGuard(await seedSealedVault(), passcode)
 
     expect(await readShares()).toEqual(plainKeyShares)
     expect(mounts).toBe(1)
 
     fireEvent.click(screen.getByTestId('lock'))
 
-    expect(await readShares()).toEqual(stored.vault.keyShares)
+    expect(await readShares()).toEqual(noKeyShares)
     expect(mounts).toBe(1)
 
     fireEvent.click(screen.getByTestId('unlock'))
 
     expect(await readShares()).toEqual(plainKeyShares)
+    expect(mounts).toBe(1)
+  })
+
+  it('gives no shares under the lock when storage holds plaintext behind a stale passcode proof', async () => {
+    // An interrupted passcode removal: the shares were written back in
+    // plaintext, but the passcode proof was never cleared.
+    const { encryptedSample } = await seedSealedVault()
+    renderGuard({ vault: baseVault, encryptedSample }, passcode)
+
+    expect(await readShares()).toEqual(plainKeyShares)
+
+    fireEvent.click(screen.getByTestId('lock'))
+
+    expect(await readShares()).toEqual(noKeyShares)
+  })
+
+  it('keeps the shares and party id it opened with when the vault is replaced', async () => {
+    const { rewriteStoredVault } = renderGuard(
+      await seedSealedVault(),
+      passcode
+    )
+
+    expect(await readShares()).toEqual(plainKeyShares)
+
+    const replacement = await encryptVaultAllKeyShares({
+      keyShares: {
+        ecdsa: 'reshared-ecdsa-share',
+        eddsa: 'reshared-eddsa-share',
+      },
+      chainKeyShares: undefined,
+      keyShareMldsa: undefined,
+      key: passcode,
+    })
+
+    rewriteStoredVault({
+      ...baseVault,
+      ...replacement,
+      localPartyId: 'extension-9',
+      signers: ['extension-9', 'iphone-2'],
+    })
+    await act(async () => {})
+
+    expect(await readShares()).toEqual(plainKeyShares)
+    expect(screen.getByTestId('party').textContent).toBe(baseVault.localPartyId)
     expect(mounts).toBe(1)
   })
 
@@ -370,6 +435,9 @@ describe('JoinKeygenVaultProvider', () => {
         hexChainCode: baseVault.hexChainCode,
         oldResharePrefix: '',
         oldParties: baseVault.signers,
+        serviceName: 'service',
+        encryptionKeyHex: 'encryption-key',
+        useVultisigRelay: true,
       },
     }
   })
@@ -431,6 +499,34 @@ describe('JoinKeygenVaultProvider', () => {
       await screen.findByText('vault_cannot_be_opened', {}, asyncTimeout)
     ).toBeTruthy()
     expect(screen.queryByTestId('shares')).toBeNull()
+  })
+
+  it('holds the auto-lock only once the shares are read', async () => {
+    const renderProviders = (stored: StoredState) =>
+      renderWithStorage(
+        stored,
+        passcode,
+        <PasscodeAutoLockHoldsProvider>
+          <AutoLockHoldsProbe />
+          <JoinKeygenProviders>
+            <KeygenVaultProbe />
+          </JoinKeygenProviders>
+        </PasscodeAutoLockHoldsProvider>
+      )
+
+    const unreadable = renderProviders(await seedSealedVault('999999'))
+
+    expect(
+      await screen.findByText('vault_cannot_be_opened', {}, asyncTimeout)
+    ).toBeTruthy()
+    expect(screen.getByTestId('holds').textContent).toBe('0')
+
+    unreadable.unmount()
+
+    renderProviders(await seedSealedVault())
+
+    expect(await readShares()).toEqual(plainKeyShares)
+    expect(screen.getByTestId('holds').textContent).toBe('1')
   })
 
   it('waits for unlock when opened while locked, then reads', async () => {

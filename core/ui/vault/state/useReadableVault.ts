@@ -1,4 +1,5 @@
 import { Vault, VaultAllKeyShares } from '@vultisig/core-mpc/vault/Vault'
+import { recordMap } from '@vultisig/lib-utils/record/recordMap'
 import { useEffect, useState } from 'react'
 
 import { readVaultAllKeyShares } from '../../passcodeEncryption/core/vaultKeyShares'
@@ -22,13 +23,24 @@ type VaultSharesRead = {
 
 /**
  * Where a stored vault's key-share read stands. A ready vault carries the
- * shares a ceremony can use, except under the lock, where it carries the
- * stored ones (see {@link useReadableVault}).
+ * shares a ceremony can use, except under the lock, where it carries none (see
+ * {@link useReadableVault}).
  */
 type ReadableVaultState<T extends Vault> =
   | { status: 'pending' }
   | { status: 'ready'; vault: T }
   | { status: 'error'; error: unknown }
+
+/**
+ * The vault with every share emptied: what the tree gets while the lock holds
+ * the passcode, whatever form the stored shares are in.
+ */
+const withoutKeyShares = <T extends Vault>(vault: T): T =>
+  Object.assign({}, vault, {
+    keyShares: recordMap(vault.keyShares, () => ''),
+    chainKeyShares: undefined,
+    keyShareMldsa: undefined,
+  })
 
 /**
  * Reads a stored vault's key shares the way the current vault reads them, for
@@ -37,10 +49,11 @@ type ReadableVaultState<T extends Vault> =
  *
  * While the app is locked nothing is read, and the state stays pending until
  * unlock. A lock that comes after a successful read keeps the state ready with
- * the stored shares, so the tree stays mounted under the lock screen without
- * being handed a usable share, and the proven shares come back with the
- * passcode. As in `RootCurrentVaultProvider`, the hook itself keeps the proven
- * read in memory across the lock so that the flow does not unmount.
+ * the vault stripped of every share, so the tree stays mounted under the lock
+ * screen without being handed share material (not even stored shares, which an
+ * interrupted passcode removal can leave in plaintext), and the proven shares
+ * come back with the passcode. The hook itself keeps the proven read in memory
+ * across the lock so that the flow does not unmount.
  *
  * Any change to the share bytes passed in is read again, and the tree is
  * withheld until it settles, so a caller whose flow must survive a storage
@@ -129,7 +142,7 @@ export const useReadableVault = <T extends Vault>(
   ) {
     return {
       status: 'ready',
-      vault: isLocked ? vault : { ...vault, ...read.shares },
+      vault: isLocked ? withoutKeyShares(vault) : { ...vault, ...read.shares },
     }
   }
 

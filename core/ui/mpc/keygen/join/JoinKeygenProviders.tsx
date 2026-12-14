@@ -28,25 +28,28 @@ export const JoinKeygenProviders = ({ children }: ChildrenProp) => {
 
   return (
     <IsInitiatingDeviceProvider value={false}>
-      <IsTssBatchingProvider value={isTssBatch}>
-        <MpcServiceNameProvider value={serviceName}>
-          <MpcServerTypeProvider initialValue={serverType}>
-            <MpcSessionIdProvider value={sessionId}>
-              <KeygenOperationProvider value={keygenOperation}>
-                <CurrentHexEncryptionKeyProvider value={encryptionKeyHex}>
-                  <KeyImportChainsProvider value={keyImportChains}>
-                    <DklsInboundSequenceNoProvider initialValue={0}>
-                      <JoinKeygenVaultProvider>
+      {/* Above the keygen operation, which holds the auto-lock for as long as
+      it is mounted: the hold starts once the vault's shares are read, not
+      while the flow waits for unlock or shows that they cannot be. */}
+      <JoinKeygenVaultProvider>
+        <IsTssBatchingProvider value={isTssBatch}>
+          <MpcServiceNameProvider value={serviceName}>
+            <MpcServerTypeProvider initialValue={serverType}>
+              <MpcSessionIdProvider value={sessionId}>
+                <KeygenOperationProvider value={keygenOperation}>
+                  <CurrentHexEncryptionKeyProvider value={encryptionKeyHex}>
+                    <KeyImportChainsProvider value={keyImportChains}>
+                      <DklsInboundSequenceNoProvider initialValue={0}>
                         {children}
-                      </JoinKeygenVaultProvider>
-                    </DklsInboundSequenceNoProvider>
-                  </KeyImportChainsProvider>
-                </CurrentHexEncryptionKeyProvider>
-              </KeygenOperationProvider>
-            </MpcSessionIdProvider>
-          </MpcServerTypeProvider>
-        </MpcServiceNameProvider>
-      </IsTssBatchingProvider>
+                      </DklsInboundSequenceNoProvider>
+                    </KeyImportChainsProvider>
+                  </CurrentHexEncryptionKeyProvider>
+                </KeygenOperationProvider>
+              </MpcSessionIdProvider>
+            </MpcServerTypeProvider>
+          </MpcServiceNameProvider>
+        </IsTssBatchingProvider>
+      </JoinKeygenVaultProvider>
     </IsInitiatingDeviceProvider>
   )
 }
