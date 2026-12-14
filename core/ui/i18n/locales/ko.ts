@@ -2106,5 +2106,5 @@ export const ko = {
   vault_key_shares_unreadable_for_session:
     '이 장치는 이 볼트에 대한 키 공유를 읽을 수 없으므로 이 세션에 참여할 수 없습니다.',
   vault_changed_during_keysign:
-    '이 기기에서 해당 금고가 변경되어 서명 요청이 중단되었습니다. 다른 기기에서 거래를 다시 시작하십시오.',
+    '이 기기에서 해당 금고가 변경되었으므로 이 서명 요청에 참여할 수 없습니다.',
 }

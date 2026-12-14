@@ -8,7 +8,11 @@ import { useTranslation } from 'react-i18next'
 
 import { useReadableVault } from './useReadableVault'
 
-type ReadableVaultGateProps<T extends Vault> = ValueProp<T> & RenderProp<T>
+type ReadableVaultGateProps<T extends Vault> = ValueProp<T> &
+  RenderProp<T> & {
+    /** See `useReadableVault`: only for flows that never write shares. */
+    keepsReadWhenAppLockTurnsOff?: boolean
+  }
 
 /**
  * Renders a flow against a stored vault only once its key shares are read, so
@@ -19,10 +23,14 @@ type ReadableVaultGateProps<T extends Vault> = ValueProp<T> & RenderProp<T>
 export const ReadableVaultGate = <T extends Vault>({
   value,
   render,
+  keepsReadWhenAppLockTurnsOff,
 }: ReadableVaultGateProps<T>) => {
   const { t } = useTranslation()
   const navigate = useCoreNavigate()
-  const state = useReadableVault(value)
+  const state = useReadableVault({
+    vault: value,
+    keepsReadWhenAppLockTurnsOff,
+  })
 
   if (state.status === 'pending') {
     return <FlowPendingPageContent title={t('opening_vault')} />

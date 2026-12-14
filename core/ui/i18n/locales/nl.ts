@@ -2163,5 +2163,5 @@ export const nl = {
     'Dit apparaat kan de sleutels voor deze kluis niet lezen en kan daarom niet deelnemen aan deze sessie.',
   opening_vault: 'Kluis openen',
   vault_changed_during_keysign:
-    'Deze kluis is op dit apparaat gewijzigd, waardoor dit ondertekeningsverzoek is gestopt. Start de transactie opnieuw op het andere apparaat.',
+    'Deze kluis is op dit apparaat gewijzigd, waardoor het niet kan deelnemen aan dit ondertekeningsverzoek.',
 }

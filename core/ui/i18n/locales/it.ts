@@ -2180,5 +2180,5 @@ export const it = {
     'Questo dispositivo non è in grado di leggere le proprie chiavi di accesso a questo vault, pertanto non può partecipare a questa sessione.',
   opening_vault: 'Apertura del caveau',
   vault_changed_during_keysign:
-    "Questo vault è stato modificato su questo dispositivo, pertanto la richiesta di firma è stata interrotta. Riavviare la transazione sull'altro dispositivo.",
+    'Questo vault è stato modificato su questo dispositivo, pertanto non può partecipare a questa richiesta di firma.',
 }

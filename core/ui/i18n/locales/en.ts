@@ -1829,7 +1829,7 @@ export const en = {
   paired: 'Paired',
   paired_address: 'Paired Address',
   vault_changed_during_keysign:
-    'This vault changed on this device, so this signing request was stopped. Start the transaction again on the other device.',
+    "This vault changed on this device, so it can't join this signing request.",
   vault_is_not_loaded: 'Vault is not loaded',
   vault_is_not_loaded_description: 'Please import the correct share.',
   vault_key_shares_unreadable_for_session:

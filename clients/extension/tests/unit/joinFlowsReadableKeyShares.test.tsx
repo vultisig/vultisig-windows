@@ -19,8 +19,15 @@
  * - neither provider re-reads or unmounts its flow when the stored vault is
  *   rewritten underneath it (the co-sign by the legacy-KDF upgrade after
  *   unlock, the keygen by saving its own result), and a co-sign never pairs
- *   the shares it opened with with a replaced vault's party id: one whose
- *   party id, signers or library changed ends the session instead
+ *   the shares it opened with with a replaced vault's party id
+ * - a co-sign stops before joining when the stored vault was deleted or
+ *   changed its party id, signers or library, but once joined it is never
+ *   taken down by a storage change, since its ceremony and broadcast would
+ *   carry on unseen: not by deleting the vault, not by App Lock switching off
+ *   when that deletion removes the last sealed shares, and a vault missing
+ *   when the flow opened stays missing for it
+ * - a keygen join, which saves a vault, does stop when App Lock switches off
+ *   that way, rather than go on to store the result unencrypted
  * - a keygen join holds the auto-lock only once the shares are read, not on
  *   the error screen of a join that cannot proceed
  *
@@ -32,6 +39,7 @@ import { JoinKeygenProviders } from '@core/ui/mpc/keygen/join/JoinKeygenProvider
 import { JoinKeygenVaultProvider } from '@core/ui/mpc/keygen/join/state/keygenVault'
 import { useKeygenVault } from '@core/ui/mpc/keygen/state/keygenVault'
 import { JoinKeysignVaultGuard } from '@core/ui/mpc/keysign/join/JoinKeysignVaultGuard'
+import { JoinKeysignVaultIdentityCheck } from '@core/ui/mpc/keysign/join/JoinKeysignVaultIdentityCheck'
 import {
   PasscodeAutoLockHoldsProvider,
   usePasscodeAutoLockHolds,
@@ -279,11 +287,13 @@ const renderWithStorage = (
     passcodeEncryptionHolder.value
   )
 
-  const tree = (storedVault: Vault) => (
+  const tree = (storedVault: Vault | null) => (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider theme={darkTheme}>
         <PasscodeProvider initialValue={passcodeInMemory}>
-          <VaultsProvider value={[{ ...storedVault, coins: [] }]}>
+          <VaultsProvider
+            value={storedVault ? [{ ...storedVault, coins: [] }] : []}
+          >
             <PasscodeControls />
             {children}
           </VaultsProvider>
@@ -294,8 +304,11 @@ const renderWithStorage = (
 
   const view = render(tree(vault))
 
-  /** Replaces the vault in storage, the way a write to the vaults does. */
-  const rewriteStoredVault = (storedVault: Vault) =>
+  /**
+   * Replaces the vault in storage, the way a write to the vaults does; `null`
+   * deletes it.
+   */
+  const rewriteStoredVault = (storedVault: Vault | null) =>
     view.rerender(tree(storedVault))
 
   return { ...view, rewriteStoredVault }
@@ -338,29 +351,52 @@ describe('JoinKeysignVaultGuard', () => {
     }
   })
 
-  const renderGuard = (stored: StoredState, passcodeInMemory: string | null) =>
+  /**
+   * `verify` stands in for the step before joining, which checks the stored
+   * vault; `signing` for the joined session, which no storage change stops.
+   */
+  type RenderGuardInput = {
+    stored: StoredState
+    passcodeInMemory: string | null
+    step?: 'verify' | 'signing'
+  }
+
+  const renderGuard = ({
+    stored,
+    passcodeInMemory,
+    step = 'signing',
+  }: RenderGuardInput) =>
     renderWithStorage(
       stored,
       passcodeInMemory,
       <JoinKeysignVaultGuard>
-        <CurrentVaultProbe />
+        {step === 'verify' ? (
+          <JoinKeysignVaultIdentityCheck>
+            <CurrentVaultProbe />
+          </JoinKeysignVaultIdentityCheck>
+        ) : (
+          <CurrentVaultProbe />
+        )}
       </JoinKeysignVaultGuard>
     )
 
   it('gives the co-sign flow plaintext shares when they are sealed under the passcode', async () => {
-    renderGuard(await seedSealedVault(), passcode)
+    renderGuard({ stored: await seedSealedVault(), passcodeInMemory: passcode })
 
     expect(await readShares()).toEqual(plainKeyShares)
   })
 
   it('passes stored plaintext shares through with App Lock off', async () => {
-    renderGuard(seedPlainVault(), null)
+    renderGuard({ stored: seedPlainVault(), passcodeInMemory: null })
 
     expect(await readShares()).toEqual(plainKeyShares)
   })
 
   it('never renders the flow when the shares cannot be read', async () => {
-    renderGuard(await seedSealedVault('999999'), passcode)
+    renderGuard({
+      stored: await seedSealedVault('999999'),
+      passcodeInMemory: passcode,
+    })
 
     expect(
       await screen.findByText('vault_cannot_be_opened', {}, asyncTimeout)
@@ -372,7 +408,7 @@ describe('JoinKeysignVaultGuard', () => {
   })
 
   it('waits for unlock when opened while locked, then reads', async () => {
-    renderGuard(await seedSealedVault(), null)
+    renderGuard({ stored: await seedSealedVault(), passcodeInMemory: null })
 
     await act(async () => {})
 
@@ -386,7 +422,11 @@ describe('JoinKeysignVaultGuard', () => {
   })
 
   it('stays mounted through a lock on the verify step, with no shares under the lock', async () => {
-    renderGuard(await seedSealedVault(), passcode)
+    renderGuard({
+      stored: await seedSealedVault(),
+      passcodeInMemory: passcode,
+      step: 'verify',
+    })
 
     expect(await readShares()).toEqual(plainKeyShares)
     expect(readOptionalShares()).toEqual(plainOptionalShares)
@@ -409,7 +449,10 @@ describe('JoinKeysignVaultGuard', () => {
     // An interrupted passcode removal: the shares were written back in
     // plaintext, but the passcode proof was never cleared.
     const { encryptedSample } = await seedSealedVault()
-    renderGuard({ vault: baseVault, encryptedSample }, passcode)
+    renderGuard({
+      stored: { vault: baseVault, encryptedSample },
+      passcodeInMemory: passcode,
+    })
 
     expect(await readShares()).toEqual(plainKeyShares)
     expect(readOptionalShares()).toEqual(plainOptionalShares)
@@ -431,11 +474,12 @@ describe('JoinKeysignVaultGuard', () => {
       key: passcode,
     })
 
-  it('keeps the shares it opened with when the shares are replaced under the same identity', async () => {
-    const { rewriteStoredVault } = renderGuard(
-      await seedSealedVault(),
-      passcode
-    )
+  it('keeps verifying with the shares it opened with when they are replaced under the same identity', async () => {
+    const { rewriteStoredVault } = renderGuard({
+      stored: await seedSealedVault(),
+      passcodeInMemory: passcode,
+      step: 'verify',
+    })
 
     expect(await readShares()).toEqual(plainKeyShares)
 
@@ -448,11 +492,12 @@ describe('JoinKeysignVaultGuard', () => {
     expect(mounts).toBe(1)
   })
 
-  it('ends the co-sign when the vault is replaced by a share with another party id', async () => {
-    const { rewriteStoredVault } = renderGuard(
-      await seedSealedVault(),
-      passcode
-    )
+  it('stops before joining when the vault is replaced by a share with another party id', async () => {
+    const { rewriteStoredVault } = renderGuard({
+      stored: await seedSealedVault(),
+      passcodeInMemory: passcode,
+      step: 'verify',
+    })
 
     expect(await readShares()).toEqual(plainKeyShares)
 
@@ -473,11 +518,12 @@ describe('JoinKeysignVaultGuard', () => {
     expect(navigate).toHaveBeenCalledWith({ id: 'vault' })
   })
 
-  it('ends the co-sign when the replaced vault has other signers', async () => {
-    const { rewriteStoredVault } = renderGuard(
-      await seedSealedVault(),
-      passcode
-    )
+  it('stops before joining when the replaced vault has other signers', async () => {
+    const { rewriteStoredVault } = renderGuard({
+      stored: await seedSealedVault(),
+      passcodeInMemory: passcode,
+      step: 'verify',
+    })
 
     expect(await readShares()).toEqual(plainKeyShares)
 
@@ -493,9 +539,97 @@ describe('JoinKeysignVaultGuard', () => {
     expect(screen.queryByTestId('shares')).toBeNull()
   })
 
+  it('stops before joining when the vault is deleted', async () => {
+    const { rewriteStoredVault } = renderGuard({
+      stored: await seedSealedVault(),
+      passcodeInMemory: passcode,
+      step: 'verify',
+    })
+
+    expect(await readShares()).toEqual(plainKeyShares)
+
+    rewriteStoredVault(null)
+
+    expect(
+      await screen.findByText('vault_changed_during_keysign', {}, asyncTimeout)
+    ).toBeTruthy()
+    expect(screen.queryByTestId('shares')).toBeNull()
+  })
+
+  it('keeps a joined session mounted when the vault is replaced or deleted', async () => {
+    const { rewriteStoredVault } = renderGuard({
+      stored: await seedSealedVault(),
+      passcodeInMemory: passcode,
+    })
+
+    expect(await readShares()).toEqual(plainKeyShares)
+
+    // The ceremony and its broadcast run on whatever happens to the tree, so
+    // taking it down would only hide a signature still being made.
+    rewriteStoredVault({
+      ...baseVault,
+      ...(await sealReplacementShares()),
+      localPartyId: 'iphone-2',
+    })
+    await act(async () => {})
+
+    expect(screen.queryByText('vault_changed_during_keysign')).toBeNull()
+    expect(await readShares()).toEqual(plainKeyShares)
+    expect(screen.getByTestId('party').textContent).toBe(baseVault.localPartyId)
+
+    rewriteStoredVault(null)
+    await act(async () => {})
+
+    expect(screen.queryByText('vault_is_not_loaded')).toBeNull()
+    expect(await readShares()).toEqual(plainKeyShares)
+    expect(mounts).toBe(1)
+  })
+
+  it('stays on vault not loaded when the vault shows up after the flow opened', async () => {
+    const stored = await seedSealedVault()
+    // Storage holds only another vault when the flow opens.
+    const { rewriteStoredVault } = renderGuard({
+      stored: {
+        ...stored,
+        vault: { ...stored.vault, publicKeys: { ecdsa: 'dd', eddsa: 'ee' } },
+      },
+      passcodeInMemory: passcode,
+    })
+
+    expect(screen.getByText('vault_is_not_loaded')).toBeTruthy()
+
+    rewriteStoredVault(stored.vault)
+    await act(async () => {})
+
+    expect(screen.getByText('vault_is_not_loaded')).toBeTruthy()
+    expect(screen.queryByTestId('shares')).toBeNull()
+  })
+
+  it('keeps a joined session mounted when deleting the vault switches App Lock off', async () => {
+    // Passcode recovery state: sealed shares with no passcode proof, so App
+    // Lock is on only because of them, and deleting the vault turns it off.
+    const { vault } = await seedSealedVault()
+    const { rewriteStoredVault } = renderGuard({
+      stored: { vault, encryptedSample: null },
+      passcodeInMemory: passcode,
+    })
+
+    expect(await readShares()).toEqual(plainKeyShares)
+
+    rewriteStoredVault(null)
+    await act(async () => {})
+
+    expect(screen.queryByText('vault_cannot_be_opened')).toBeNull()
+    expect(await readShares()).toEqual(plainKeyShares)
+    expect(mounts).toBe(1)
+  })
+
   it('stays mounted when the stored shares are rewritten under the same passcode', async () => {
     const stored = await seedSealedVault()
-    const { rewriteStoredVault } = renderGuard(stored, passcode)
+    const { rewriteStoredVault } = renderGuard({
+      stored: stored,
+      passcodeInMemory: passcode,
+    })
 
     expect(await readShares()).toEqual(plainKeyShares)
 
@@ -579,6 +713,26 @@ describe('JoinKeygenVaultProvider', () => {
     expect(screen.queryByText('opening_vault')).toBeNull()
     expect(await readShares()).toEqual(plainKeyShares)
     expect(mounts).toBe(1)
+  })
+
+  it('stops the ceremony instead of keeping shares when deleting the vault switches App Lock off', async () => {
+    // Passcode recovery state, as in the co-sign case. A keygen saves a vault
+    // at the end, and with App Lock reading as off it would save it
+    // unencrypted, so unlike the co-sign it must not carry on.
+    const { vault } = await seedSealedVault()
+    const { rewriteStoredVault } = renderProvider(
+      { vault, encryptedSample: null },
+      passcode
+    )
+
+    expect(await readShares()).toEqual(plainKeyShares)
+
+    rewriteStoredVault(null)
+
+    expect(
+      await screen.findByText('vault_cannot_be_opened', {}, asyncTimeout)
+    ).toBeTruthy()
+    expect(screen.queryByTestId('shares')).toBeNull()
   })
 
   it('never renders the ceremony when the shares cannot be read', async () => {

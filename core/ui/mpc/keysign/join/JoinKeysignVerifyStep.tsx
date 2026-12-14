@@ -2,6 +2,7 @@ import { PageHeaderBackButton } from '@core/ui/flow/PageHeaderBackButton'
 import { isSignableCustomMessage } from '@core/ui/mpc/keysign/customMessage/isSignableCustomMessage'
 import { JoinKeysignCustomMessageVerify } from '@core/ui/mpc/keysign/join/JoinKeysignCustomMessageVerify'
 import { JoinKeysignQbtcClaimVerify } from '@core/ui/mpc/keysign/join/JoinKeysignQbtcClaimVerify'
+import { JoinKeysignVaultIdentityCheck } from '@core/ui/mpc/keysign/join/JoinKeysignVaultIdentityCheck'
 import { JoinKeysignButton } from '@core/ui/mpc/keysign/join/tx/JoinKeysignButton'
 import { JoinKeysignTransactionVerify } from '@core/ui/mpc/keysign/join/tx/JoinKeysignTransactionVerify'
 import { useCoreViewState } from '@core/ui/navigation/hooks/useCoreViewState'
@@ -18,7 +19,8 @@ import { useTranslation } from 'react-i18next'
 
 /**
  * The joining device's review of what it is asked to sign. A custom message
- * the device refuses to sign shows why, and the user cannot join.
+ * the device refuses to sign shows why, and the user cannot join; so does a
+ * vault that changed on this device since the flow opened.
  */
 export const JoinKeysignVerifyStep = ({ onFinish }: OnFinishProp) => {
   const { t } = useTranslation()
@@ -30,7 +32,7 @@ export const JoinKeysignVerifyStep = ({ onFinish }: OnFinishProp) => {
   )
 
   return (
-    <>
+    <JoinKeysignVaultIdentityCheck>
       <PageHeader
         primaryControls={<PageHeaderBackButton />}
         title={t('verify')}
@@ -83,6 +85,6 @@ export const JoinKeysignVerifyStep = ({ onFinish }: OnFinishProp) => {
           },
         }}
       />
-    </>
+    </JoinKeysignVaultIdentityCheck>
   )
 }

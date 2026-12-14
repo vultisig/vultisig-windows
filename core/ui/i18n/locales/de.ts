@@ -2195,5 +2195,5 @@ export const de = {
     'Dieses Gerät kann seine Schlüsselanteile für diesen Tresor nicht lesen und kann daher nicht an dieser Sitzung teilnehmen.',
   opening_vault: 'Öffnung des Tresors',
   vault_changed_during_keysign:
-    'Der Tresor auf diesem Gerät hat sich geändert, daher wurde diese Signieranforderung abgebrochen. Starten Sie die Transaktion auf dem anderen Gerät erneut.',
+    'Dieser Tresor wurde auf diesem Gerät geändert, daher kann er dieser Signierungsanfrage nicht beitreten.',
 }

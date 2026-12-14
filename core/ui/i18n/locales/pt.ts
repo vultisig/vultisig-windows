@@ -2179,5 +2179,5 @@ export const pt = {
     'Este dispositivo não consegue ler as chaves compartilhadas deste cofre, portanto não pode participar desta sessão.',
   opening_vault: 'Abrindo o cofre',
   vault_changed_during_keysign:
-    'Este cofre foi alterado neste dispositivo, portanto, esta solicitação de assinatura foi interrompida. Inicie a transação novamente no outro dispositivo.',
+    'Este cofre foi alterado neste dispositivo, portanto, ele não pode participar desta solicitação de assinatura.',
 }
