@@ -4,15 +4,27 @@ import { useCoreNavigate } from '@core/ui/navigation/hooks/useCoreNavigate'
 import { useCoreViewState } from '@core/ui/navigation/hooks/useCoreViewState'
 import { useVaults } from '@core/ui/storage/vaults'
 import { CurrentVaultProvider } from '@core/ui/vault/state/currentVault'
+import { ReadableVaultGate } from '@core/ui/vault/state/ReadableVaultGate'
 import { Button } from '@lib/ui/buttons/Button'
 import { ChildrenProp } from '@lib/ui/props'
 import { toKeysignLibType } from '@vultisig/core-mpc/types/utils/libType'
-import { getVaultId } from '@vultisig/core-mpc/vault/Vault'
+import { getVaultId, Vault } from '@vultisig/core-mpc/vault/Vault'
 import { shouldBePresent } from '@vultisig/lib-utils/assert/shouldBePresent'
+import { pick } from '@vultisig/lib-utils/record/pick'
 import { areLowerCaseEqual } from '@vultisig/lib-utils/string/areLowerCaseEqual'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+const pickKeyShares = (vault: Vault) =>
+  pick(vault, ['keyShares', 'chainKeyShares', 'keyShareMldsa'])
+
+/**
+ * Checks that the vault a joined keysign names is on this device and can
+ * co-sign it, then provides it as the current vault with its key shares read,
+ * since storage holds them encrypted while App Lock is on. The read survives
+ * an auto-lock on the verify step, and a rewrite of the stored shares, without
+ * unmounting the flow.
+ */
 export const JoinKeysignVaultGuard = ({ children }: ChildrenProp) => {
   const [{ vaultId, keysignMsg }] = useCoreViewState<'joinKeysign'>()
   const vaults = useVaults()
@@ -22,6 +34,14 @@ export const JoinKeysignVaultGuard = ({ children }: ChildrenProp) => {
   const navigate = useCoreNavigate()
 
   const vault = vaults.find(vault => getVaultId(vault) === vaultId)
+
+  // Unlocking can rewrite the stored shares under the same passcode (the
+  // legacy-KDF upgrade does), which would make the gate read them again and
+  // unmount a session already joined. The bytes taken when the flow opened
+  // still decrypt to the same shares, so those are what the gate reads.
+  const [openedKeyShares] = useState(() =>
+    vault ? pickKeyShares(vault) : null
+  )
 
   const payload = keysignMsg.keysignPayload
 
@@ -65,10 +85,18 @@ export const JoinKeysignVaultGuard = ({ children }: ChildrenProp) => {
   }
 
   return (
-    <CurrentVaultProvider value={shouldBePresent(vault)}>
-      <MpcLocalPartyIdProvider value={shouldBePresent(vault).localPartyId}>
-        {children}
-      </MpcLocalPartyIdProvider>
-    </CurrentVaultProvider>
+    <ReadableVaultGate
+      value={{
+        ...shouldBePresent(vault),
+        ...(openedKeyShares ?? pickKeyShares(shouldBePresent(vault))),
+      }}
+      render={readableVault => (
+        <CurrentVaultProvider value={readableVault}>
+          <MpcLocalPartyIdProvider value={readableVault.localPartyId}>
+            {children}
+          </MpcLocalPartyIdProvider>
+        </CurrentVaultProvider>
+      )}
+    />
   )
 }

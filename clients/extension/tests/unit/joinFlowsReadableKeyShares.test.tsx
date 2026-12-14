@@ -1,0 +1,448 @@
+// @vitest-environment happy-dom
+/**
+ * Regression tests for
+ * https://github.com/vultisig/vultisig-windows/issues/5371: with App Lock on,
+ * the key shares in storage are sealed under the passcode. Joining a session
+ * another device started took the vault straight from storage, so a reshare,
+ * upgrade, post-quantum keygen or co-sign ran on the ciphertext.
+ *
+ * Both join providers must now hand their flow the shares read the way the
+ * current vault reads them:
+ *
+ * - shares sealed under the passcode in memory reach the flow as plaintext
+ * - with App Lock off, the stored plaintext passes through as before
+ * - shares that cannot be read never reach the flow, which ends on an error
+ * - a flow opened while locked waits for unlock instead of failing
+ * - a co-sign locked on its verify step stays mounted, holds only the stored
+ *   shares under the lock, and gets the plaintext back on unlock
+ * - neither flow unmounts when the stored vault is rewritten underneath it:
+ *   the co-sign by the legacy-KDF upgrade after unlock, the keygen by saving
+ *   its own result
+ *
+ * The passcode cipher is real; only the MPC library's share parser is stubbed,
+ * so that it accepts the labeled plaintext shares and rejects ciphertext the
+ * way the native parser does.
+ */
+import { JoinKeygenVaultProvider } from '@core/ui/mpc/keygen/join/state/keygenVault'
+import { useKeygenVault } from '@core/ui/mpc/keygen/state/keygenVault'
+import { JoinKeysignVaultGuard } from '@core/ui/mpc/keysign/join/JoinKeysignVaultGuard'
+import { encryptSample } from '@core/ui/passcodeEncryption/core/sample'
+import { encryptVaultAllKeyShares } from '@core/ui/passcodeEncryption/core/vaultKeyShares'
+import {
+  PasscodeProvider,
+  usePasscode,
+} from '@core/ui/passcodeEncryption/state/passcode'
+import { StorageKey } from '@core/ui/storage/StorageKey'
+import { VaultsProvider } from '@core/ui/storage/vaults'
+import { useCurrentVault } from '@core/ui/vault/state/currentVault'
+import { darkTheme } from '@lib/ui/theme/darkTheme'
+import { ThemeProvider } from '@lib/ui/theme/ThemeProvider'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import type { Vault } from '@vultisig/core-mpc/vault/Vault'
+import { getRecordUnionValue } from '@vultisig/lib-utils/record/union/getRecordUnionValue'
+import { ReactNode, useEffect } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+// The Spinner in the pending state reaches the Lottie player (needs a real
+// canvas) and the Rive runtime (fetches WASM from a CDN at import time).
+vi.mock('lottie-react', () => ({ default: () => null }))
+vi.mock('@lib/ui/animations/Animation', () => ({ Animation: () => null }))
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+  Trans: ({ children }: { children?: ReactNode }) => children ?? null,
+}))
+
+vi.mock('@core/ui/mpc/bootstrapMpcEngine', () => ({
+  loadMpcEngine: async () => undefined,
+}))
+
+vi.mock('@vultisig/core-mpc/lib/initialize', () => ({
+  initializeMpcLib: async () => undefined,
+}))
+
+// Plaintext shares are labeled `*-share`; anything else, ciphertext included,
+// fails to parse, as it does in the native library.
+vi.mock('@vultisig/core-mpc/lib/keyshare', () => ({
+  toMpcLibKeyshare: ({
+    keyShare,
+    signatureAlgorithm,
+  }: {
+    keyShare: string
+    signatureAlgorithm: string
+  }) => {
+    if (!keyShare.endsWith('-share')) {
+      throw new Error('Invalid MPC keyshare')
+    }
+
+    return {
+      publicKey: () =>
+        Buffer.from(signatureAlgorithm === 'ecdsa' ? 'aa' : 'bb', 'hex'),
+      free: () => undefined,
+    }
+  },
+}))
+
+const viewStateHolder: { value: unknown } = vi.hoisted(() => ({
+  value: undefined,
+}))
+
+vi.mock('@core/ui/navigation/hooks/useCoreViewState', () => ({
+  useCoreViewState: () => [viewStateHolder.value],
+}))
+
+const navigate = vi.hoisted(() => vi.fn())
+
+vi.mock('@core/ui/navigation/hooks/useCoreNavigate', () => ({
+  useCoreNavigate: () => navigate,
+}))
+
+const passcodeEncryptionHolder: { value: { encryptedSample: string } | null } =
+  vi.hoisted(() => ({ value: null }))
+
+vi.mock('@core/ui/state/core', () => ({
+  useCore: () => ({
+    mpcDevice: 'extension',
+    goBack: () => {},
+    openUrl: () => {},
+    version: 'test',
+    getPasscodeEncryption: async () => passcodeEncryptionHolder.value,
+  }),
+}))
+
+const passcode = '135790'
+
+const plainKeyShares = { ecdsa: 'ecdsa-share', eddsa: 'eddsa-share' }
+
+const baseVault: Vault = {
+  name: 'Test Vault',
+  publicKeys: { ecdsa: 'aa', eddsa: 'bb' },
+  signers: ['extension-1', 'iphone-2'],
+  hexChainCode: 'chain-code',
+  localPartyId: 'extension-1',
+  libType: 'DKLS',
+  keyShares: plainKeyShares,
+  isBackedUp: true,
+  order: 0,
+}
+
+type StoredState = {
+  vault: Vault
+  encryptedSample: string | null
+}
+
+const sealKeyShares = (key: string) =>
+  encryptVaultAllKeyShares({
+    keyShares: plainKeyShares,
+    chainKeyShares: undefined,
+    keyShareMldsa: undefined,
+    key,
+  })
+
+// Each sealing is a real PBKDF2 derivation. Sealing once per passcode keeps the
+// file from starving the derivation-heavy tests running beside it.
+const sealedStates = new Map<string, Promise<StoredState>>()
+let encryptedSample: Promise<string> | undefined
+
+/** Seeds the vault the way storage holds it with App Lock on. */
+const seedSealedVault = (sealedUnder = passcode): Promise<StoredState> => {
+  const cached = sealedStates.get(sealedUnder)
+  if (cached) {
+    return cached
+  }
+
+  encryptedSample ??= encryptSample({ key: passcode, value: 'sample' })
+  const sample = encryptedSample
+
+  const state = (async () => ({
+    vault: { ...baseVault, ...(await sealKeyShares(sealedUnder)) },
+    encryptedSample: await sample,
+  }))()
+  sealedStates.set(sealedUnder, state)
+
+  return state
+}
+
+const seedPlainVault = (): StoredState => ({
+  vault: baseVault,
+  encryptedSample: null,
+})
+
+/** Locks and unlocks the in-memory passcode, the way the lock screen does. */
+const PasscodeControls = () => {
+  const [, setPasscode] = usePasscode()
+
+  return (
+    <>
+      <button data-testid="lock" onClick={() => setPasscode(null)} />
+      <button data-testid="unlock" onClick={() => setPasscode(passcode)} />
+    </>
+  )
+}
+
+let mounts = 0
+
+const CurrentVaultProbe = () => {
+  const { keyShares } = useCurrentVault()
+
+  useEffect(() => {
+    mounts++
+  }, [])
+
+  return <span data-testid="shares">{JSON.stringify(keyShares)}</span>
+}
+
+const KeygenVaultProbe = () => {
+  const { keyShares } = getRecordUnionValue(useKeygenVault(), 'existingVault')
+
+  useEffect(() => {
+    mounts++
+  }, [])
+
+  return <span data-testid="shares">{JSON.stringify(keyShares)}</span>
+}
+
+const renderWithStorage = (
+  { vault, encryptedSample }: StoredState,
+  passcodeInMemory: string | null,
+  children: ReactNode
+) => {
+  passcodeEncryptionHolder.value = encryptedSample ? { encryptedSample } : null
+
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  queryClient.setQueryData(
+    [StorageKey.passcodeEncryption],
+    passcodeEncryptionHolder.value
+  )
+
+  const tree = (storedVault: Vault) => (
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider theme={darkTheme}>
+        <PasscodeProvider initialValue={passcodeInMemory}>
+          <VaultsProvider value={[{ ...storedVault, coins: [] }]}>
+            <PasscodeControls />
+            {children}
+          </VaultsProvider>
+        </PasscodeProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  )
+
+  const view = render(tree(vault))
+
+  /** Replaces the vault in storage, the way a write to the vaults does. */
+  const rewriteStoredVault = (storedVault: Vault) =>
+    view.rerender(tree(storedVault))
+
+  return { ...view, rewriteStoredVault }
+}
+
+// Every read runs a real PBKDF2 derivation, which is slow while the rest of the
+// suite runs beside it in other workers.
+const asyncTimeout = { timeout: 15_000 }
+
+const readShares = async () =>
+  JSON.parse(
+    shouldHaveText(await screen.findByTestId('shares', {}, asyncTimeout))
+  )
+
+const shouldHaveText = (element: HTMLElement) => {
+  const text = element.textContent
+  if (text === null) {
+    throw new Error('Expected text content')
+  }
+  return text
+}
+
+afterEach(() => {
+  cleanup()
+})
+
+beforeEach(() => {
+  mounts = 0
+  navigate.mockReset()
+})
+
+describe('JoinKeysignVaultGuard', () => {
+  beforeEach(() => {
+    viewStateHolder.value = {
+      vaultId: baseVault.publicKeys.ecdsa,
+      keysignMsg: {},
+    }
+  })
+
+  const renderGuard = (stored: StoredState, passcodeInMemory: string | null) =>
+    renderWithStorage(
+      stored,
+      passcodeInMemory,
+      <JoinKeysignVaultGuard>
+        <CurrentVaultProbe />
+      </JoinKeysignVaultGuard>
+    )
+
+  it('gives the co-sign flow plaintext shares when they are sealed under the passcode', async () => {
+    renderGuard(await seedSealedVault(), passcode)
+
+    expect(await readShares()).toEqual(plainKeyShares)
+  })
+
+  it('passes stored plaintext shares through with App Lock off', async () => {
+    renderGuard(seedPlainVault(), null)
+
+    expect(await readShares()).toEqual(plainKeyShares)
+  })
+
+  it('never renders the flow when the shares cannot be read', async () => {
+    renderGuard(await seedSealedVault('999999'), passcode)
+
+    expect(
+      await screen.findByText('vault_cannot_be_opened', {}, asyncTimeout)
+    ).toBeTruthy()
+    expect(screen.queryByTestId('shares')).toBeNull()
+
+    fireEvent.click(screen.getByText('back'))
+    expect(navigate).toHaveBeenCalledWith({ id: 'vault' })
+  })
+
+  it('waits for unlock when opened while locked, then reads', async () => {
+    renderGuard(await seedSealedVault(), null)
+
+    await act(async () => {})
+
+    expect(screen.queryByTestId('shares')).toBeNull()
+    expect(screen.queryByText('vault_cannot_be_opened')).toBeNull()
+    expect(screen.getByText('opening_vault')).toBeTruthy()
+
+    fireEvent.click(screen.getByTestId('unlock'))
+
+    expect(await readShares()).toEqual(plainKeyShares)
+  })
+
+  it('stays mounted through a lock on the verify step, holding only the stored shares', async () => {
+    const stored = await seedSealedVault()
+    renderGuard(stored, passcode)
+
+    expect(await readShares()).toEqual(plainKeyShares)
+    expect(mounts).toBe(1)
+
+    fireEvent.click(screen.getByTestId('lock'))
+
+    expect(await readShares()).toEqual(stored.vault.keyShares)
+    expect(mounts).toBe(1)
+
+    fireEvent.click(screen.getByTestId('unlock'))
+
+    expect(await readShares()).toEqual(plainKeyShares)
+    expect(mounts).toBe(1)
+  })
+
+  it('stays mounted when the stored shares are rewritten under the same passcode', async () => {
+    const stored = await seedSealedVault()
+    const { rewriteStoredVault } = renderGuard(stored, passcode)
+
+    expect(await readShares()).toEqual(plainKeyShares)
+
+    // What the legacy-KDF upgrade does right after unlock: the same shares,
+    // sealed again into different bytes.
+    const resealed = { ...baseVault, ...(await sealKeyShares(passcode)) }
+    expect(resealed.keyShares).not.toEqual(stored.vault.keyShares)
+
+    rewriteStoredVault(resealed)
+    await act(async () => {})
+
+    expect(screen.queryByText('opening_vault')).toBeNull()
+    expect(await readShares()).toEqual(plainKeyShares)
+    expect(mounts).toBe(1)
+  })
+})
+
+describe('JoinKeygenVaultProvider', () => {
+  beforeEach(() => {
+    viewStateHolder.value = {
+      keygenOperation: { reshare: 'regular' },
+      keygenMsg: {
+        sessionId: 'session',
+        vaultName: baseVault.name,
+        publicKeyEcdsa: baseVault.publicKeys.ecdsa,
+        hexChainCode: baseVault.hexChainCode,
+        oldResharePrefix: '',
+        oldParties: baseVault.signers,
+      },
+    }
+  })
+
+  const renderProvider = (
+    stored: StoredState,
+    passcodeInMemory: string | null
+  ) =>
+    renderWithStorage(
+      stored,
+      passcodeInMemory,
+      <JoinKeygenVaultProvider>
+        <KeygenVaultProbe />
+      </JoinKeygenVaultProvider>
+    )
+
+  it('gives the ceremony plaintext shares when they are sealed under the passcode', async () => {
+    renderProvider(await seedSealedVault(), passcode)
+
+    expect(await readShares()).toEqual(plainKeyShares)
+  })
+
+  it('passes stored plaintext shares through with App Lock off', async () => {
+    renderProvider(seedPlainVault(), null)
+
+    expect(await readShares()).toEqual(plainKeyShares)
+  })
+
+  it('keeps the vault it opened with when saving the result rewrites it', async () => {
+    const { rewriteStoredVault } = renderProvider(
+      await seedSealedVault(),
+      passcode
+    )
+
+    expect(await readShares()).toEqual(plainKeyShares)
+
+    const sealedResult = await encryptVaultAllKeyShares({
+      keyShares: {
+        ecdsa: 'reshared-ecdsa-share',
+        eddsa: 'reshared-eddsa-share',
+      },
+      chainKeyShares: undefined,
+      keyShareMldsa: undefined,
+      key: passcode,
+    })
+
+    rewriteStoredVault({ ...baseVault, ...sealedResult })
+    await act(async () => {})
+
+    expect(screen.queryByText('opening_vault')).toBeNull()
+    expect(await readShares()).toEqual(plainKeyShares)
+    expect(mounts).toBe(1)
+  })
+
+  it('never renders the ceremony when the shares cannot be read', async () => {
+    renderProvider(await seedSealedVault('999999'), passcode)
+
+    expect(
+      await screen.findByText('vault_cannot_be_opened', {}, asyncTimeout)
+    ).toBeTruthy()
+    expect(screen.queryByTestId('shares')).toBeNull()
+  })
+
+  it('waits for unlock when opened while locked, then reads', async () => {
+    renderProvider(await seedSealedVault(), null)
+
+    await act(async () => {})
+
+    expect(screen.queryByTestId('shares')).toBeNull()
+    expect(screen.queryByText('vault_cannot_be_opened')).toBeNull()
+
+    fireEvent.click(screen.getByTestId('unlock'))
+
+    expect(await readShares()).toEqual(plainKeyShares)
+  })
+})

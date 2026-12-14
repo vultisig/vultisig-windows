@@ -2176,4 +2176,7 @@ export const it = {
   output_script: 'Script di output Bitcoin',
   transaction_inputs: 'Input Bitcoin',
   transaction_outputs: 'output di Bitcoin',
+  vault_key_shares_unreadable_for_session:
+    'Questo dispositivo non è in grado di leggere le proprie chiavi di accesso a questo vault, pertanto non può partecipare a questa sessione.',
+  opening_vault: 'Apertura del caveau',
 }

@@ -1990,4 +1990,7 @@ export const zh = {
   output_script: '比特币输出脚本',
   transaction_inputs: '比特币输入',
   transaction_outputs: '比特币输出',
+  vault_key_shares_unreadable_for_session:
+    '该设备无法读取此保险库的密钥份额，因此无法参与本次会话。',
+  opening_vault: '开启金库',
 }

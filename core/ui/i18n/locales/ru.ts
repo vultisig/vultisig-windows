@@ -2161,4 +2161,7 @@ export const ru = {
   output_script: 'скрипт вывода биткоинов',
   transaction_inputs: 'Входные данные биткоина',
   transaction_outputs: 'Выходы биткоина',
+  opening_vault: 'Открытие хранилища',
+  vault_key_shares_unreadable_for_session:
+    'Данное устройство не может считать свои общие ключи для этого хранилища, поэтому оно не может участвовать в этой сессии.',
 }
