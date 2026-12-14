@@ -695,3 +695,68 @@ export const osmosisMainnetTxs = [
     ],
   },
 ]
+
+// An amino-signed osmosis-1 1-Click Trading session refresh: a swap plus the
+// authenticator rotation the frontend bundles with it, in a single tx.
+export const osmosisMainnetOneClickTradingTx = {
+  txHash: '15EEEF77BAA32624768A981993AEA9C3223A3B2FB0FE33D0E8A6229222C77C84',
+  accountNumber: '202141',
+  hexPublicKey:
+    '03a416665b46045423e9f9da2ca54d28688f87e8e8930e6c34b0af0519279cfffc',
+  sequence: '1519',
+  fee: {
+    amount: [
+      {
+        denom: 'uosmo',
+        amount: '40704',
+      },
+    ],
+    gas: '822303',
+  },
+  memo: 'OsmosisFE/warn:slip=2.00',
+  timeoutHeight: '77341519',
+  signature:
+    'u3bgGzfzzAROHHlAmjyop1fURLcfut0ilrvLrqc2UxdRxavf57Bdhs8E8C/WqS0RiNLkQGM9V+YC37NLB2swkg==',
+  msgs: [
+    {
+      type: 'osmosis/poolmanager/swap-exact-amount-in',
+      value: {
+        sender: 'osmo187dpxtrq92qt8ml37d87dp8wuhsgn4570p3f26',
+        routes: [
+          {
+            pool_id: '1109',
+            token_out_denom: 'uosmo',
+          },
+        ],
+        token_in: {
+          denom:
+            'ibc/4E5444C35610CC76FC94E7F7886B93121175C28262DDFDDE6F84E82BF2425452',
+          amount: '8203620601',
+        },
+        token_out_min_amount: '169424431',
+      },
+    },
+    {
+      type: 'osmosis/smartaccount/remove-authenticator',
+      value: {
+        sender: 'osmo187dpxtrq92qt8ml37d87dp8wuhsgn4570p3f26',
+        id: '475354',
+      },
+    },
+    {
+      type: 'osmosis/smartaccount/add-authenticator',
+      value: {
+        sender: 'osmo187dpxtrq92qt8ml37d87dp8wuhsgn4570p3f26',
+        authenticator_type: 'AllOf',
+        data: 'W3sidHlwZSI6IlNpZ25hdHVyZVZlcmlmaWNhdGlvbiIsImNvbmZpZyI6IkF4eERtQnpESW43V2ZzYkpoUjBtZ3ZlU0VmME5VQXNOZm5BaVJwMmwrWU9hIn0seyJ0eXBlIjoiQ29zbXdhc21BdXRoZW50aWNhdG9yVjEiLCJjb25maWciOiJleUpqYjI1MGNtRmpkQ0k2SUNKdmMyMXZNVEI0Y1hZNGNteHdhMlpzZVhkdE9USnJOWGRrYlhCc2VuazNhMmgwWVhOc09XTXlZekE0Y0hOdGRteDFOVFF6YXpjeU5ITjVPVFJyTnpRaUxDQWljR0Z5WVcxeklqb2dJbVY1U25OaFZ6RndaRU5KTmtscVZYZE5SRUYzVFVSQmQwMUVRV2xNUTBwNVdsaE9iR1JHT1hkYVdFcHdZakpSYVU5cFNtdFpXR3RwVEVOS01HRlhNV3hZTW5od1lsZHNNRWxxY0RkSmJWWjFXa05KTmtscVJUTlBWR042VFhwRmVrOVVZM2ROUkVGM1RVUkJkMDFFUVdsbVdEQTlJbjA9In0seyJ0eXBlIjoiQW55T2YiLCJjb25maWciOiJXM3NpZEhsd1pTSTZJazFsYzNOaFoyVkdhV3gwWlhJaUxDSmpiMjVtYVdjaU9pSmxlVXBCWkVoc2QxcFRTVFpKYVRsMll6SXhkbU15YkhwTWJrSjJZako0ZEZsWE5XaGFNbFo1VEc1WmVGbHRWakJaVkVWMVZGaE9ibFV6WkdoalJWWTBXVmRPTUZGWE1YWmtWelV3VTFjMGFXWlJQVDBpZlN4N0luUjVjR1VpT2lKTlpYTnpZV2RsUm1sc2RHVnlJaXdpWTI5dVptbG5Jam9pWlhsS1FXUkliSGRhVTBrMlNXazVkbU15TVhaak1teDZURzVDZG1JeWVIUlpWelZvV2pKV2VVeHVXWGhaYlZZd1dWUkZkVlJZVG01Vk0wSnpZVmhTVTJJelZqQmFWazR6V1ZoQ1JtVkhSbXBrUlVaMFlqTldkV1JGYkhWSmJqQTlJbjBzZXlKMGVYQmxJam9pVFdWemMyRm5aVVpwYkhSbGNpSXNJbU52Ym1acFp5STZJbVY1U2tGa1NHeDNXbE5KTmtscE9YWmpNakYyWXpKc2VreHVRblppTW5oMFdWYzFhRm95Vm5sTWJsbDRXVzFXTUZsVVJYVlVXRTV1VlROa2FHTkZWalJaVjA0d1VWY3hkbVJYTlRCVU0xWXdTVzR3UFNKOUxIc2lkSGx3WlNJNklrMWxjM05oWjJWR2FXeDBaWElpTENKamIyNW1hV2NpT2lKbGVVcEJaRWhzZDFwVFNUWkphVGwyWXpJeGRtTXliSHBNYmtKMllqSjRkRmxYTldoYU1sWjVURzVaZUZsdFZqQlpWRVYxVkZoT2JsVXpRbk5oV0ZKVFlqTldNRnBXVGpOWldFSkdaVWRHYW1SRlJuUmlNMVoxWkVVNU1XUkRTamtpZlN4N0luUjVjR1VpT2lKTlpYTnpZV2RsUm1sc2RHVnlJaXdpWTI5dVptbG5Jam9pWlhsS1FXUkliSGRhVTBrMlNXazVkbU15TVhaak1teDZURzFPZG1KdFRteGlibEo1V1ZoU2JGcEhlSEJqV0Zad1drZHNNR1ZUTlRKTlYwcHNaRWRGZUV4ck1YcGFNV1J3WkVkb2EyTnRSak5WUnpsNllWaFNjR0l5TkdsbVVUMDlJbjBzZXlKMGVYQmxJam9pVFdWemMyRm5aVVpwYkhSbGNpSXNJbU52Ym1acFp5STZJbVY1U2tGa1NHeDNXbE5KTmtscE9YWmpNakYyWXpKc2VreHVXbWhpU0U1c1pFaENlVnBYV1hWa2FrWnBXbGhTYUUxVE5VNWpNbVJVV2xoU1YxbFhlSEJhUjBZd1lqTktWRnBZVWxGamJWWnRXbGhLYkdKdFRteEpiakE5SW4xZCJ9XQ==',
+      },
+    },
+  ],
+}
+
+// A direct-signed osmosis-1 swap, as the TxRaw bytes the chain recorded.
+export const osmosisMainnetDirectSwapTx = {
+  txHash: 'D1821D64190D015B501320CC76386A4B3420046EDA6A0901A4309F195775A3D1',
+  txRawBase64:
+    'CqwCCqkCCjEvb3Ntb3Npcy5wb29sbWFuYWdlci52MWJldGExLk1zZ1N3YXBFeGFjdEFtb3VudEluEvMBCitvc21vMTZycGgyNzNlbjBxc25kcTN4bDZteXAyNzQ3bTlta20zZnQ2czVuEkkI+BkSRGliYy83NzY5MTczMTNFQzMyNTI5NTRFRDYyMjk0NUQ0OTc5NjUxQUNEOTA5QTE4RTUyODI4M0Y0NkQ3QjE2NkYyMEJGGl8KVmZhY3Rvcnkvb3NtbzF6NnI2cWRrbmhnc2MwemVyYWNrdGdwY3hmNDNqNnNla3EwN253OHN4ZHVjOWxnMHFqamxxZnUyNWUzL2FsbG95ZWQvYWxsQlRDEgUxOTA2OCIYMjc5NjM5NTc3NzAzNTQyOTQ5OTM3MTUyEmkKUQpGCh8vY29zbW9zLmNyeXB0by5zZWNwMjU2azEuUHViS2V5EiMKIQIYKPWrYl/k4KesR/O+PCAPkmXcbgY3xRSAfv8D+js0ARIECgIIARjDAxIUCg4KBXVvc21vEgUxMTM3NxC+6xMaQEBnpcCtNC9p4ZYJ+zvUAQOItHw0UnC78lbNwbrXWbE8d7MKFlfwowLVOGzE3fOCwWdxJrGO8sfgGHKx2oohR1Q=',
+}

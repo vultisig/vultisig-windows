@@ -105,7 +105,7 @@ const Content = styled.div`
   width: 100%;
   max-width: ${contentMaxWidth + horizontalMinPadding * 2}px;
   margin: 0 auto;
-  padding: 0 ${horizontalMinPadding}px 44px;
+  padding: 0 ${horizontalMinPadding}px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -117,6 +117,18 @@ const Content = styled.div`
    * instead. Content that genuinely does not fit still overflows and scrolls.
    */
   min-height: 0;
+
+  /*
+   * The bottom gap is a spacer, not padding. Once the column shrinks to the
+   * scroll area, overflowing children spill past its padding box, so bottom
+   * padding would sit at the viewport edge and the last child would scroll
+   * flush against the bottom. A spacer stays after the last child.
+   */
+  &::after {
+    content: '';
+    flex-shrink: 0;
+    height: 44px;
+  }
 `
 
 const Footer = styled.footer`

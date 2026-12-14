@@ -5,7 +5,10 @@ export type AppView =
   | { id: 'addressBook' }
   | { id: 'checkUpdate' }
   | { id: 'createVaultFolder' }
-  | { id: 'deeplink'; state: { url: string } }
+  | {
+      id: 'deeplink'
+      state: { url: string; requiresJoinConfirmation?: boolean }
+    }
   | { id: 'importVaultFromFile'; state: { filePath: string } }
   | { id: 'migrateVault' }
   | { id: 'onboarding' }

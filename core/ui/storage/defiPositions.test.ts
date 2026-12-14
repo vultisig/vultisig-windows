@@ -71,6 +71,25 @@ describe('provider-encoded pool identifiers', () => {
   })
 })
 
+describe('pool asset price', () => {
+  it('carries the Midgard asset price in base units onto the position', () => {
+    const [position] = mapLpPoolsToPositions({
+      chain: Chain.MayaChain,
+      pools: [{ asset: 'ETH.ETH', assetPrice: '16780.035737289978' }],
+    })
+    expect(position.poolAssetPrice).toBeCloseTo(16780.0357, 4)
+  })
+
+  it('leaves the price undefined when Midgard omits or garbles it', () => {
+    const [without, garbled] = mapLpPoolsToPositions({
+      chain: Chain.THORChain,
+      pools: [{ asset: 'BTC.BTC' }, { asset: 'ETH.ETH', assetPrice: 'n/a' }],
+    })
+    expect(without.poolAssetPrice).toBeUndefined()
+    expect(garbled.poolAssetPrice).toBeUndefined()
+  })
+})
+
 describe('pool ticker aliases', () => {
   it('keeps bridged Arbitrum USDC identity when the provider omits its display suffix', () => {
     const [position] = mapLpPoolsToPositions({

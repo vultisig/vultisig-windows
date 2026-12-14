@@ -222,7 +222,9 @@ export const SendTxOverview = ({
   })
 
   const memo = keysignPayloadQuery.data?.memo
-  const solanaReview = useSolanaReview(keysignPayloadQuery.data?.signData)
+  const solanaReview = useSolanaReview({
+    signData: keysignPayloadQuery.data?.signData,
+  })
   const isEvm = isChainOfKind(chain, 'evm')
 
   // Gate keysign before it starts: the node rejects a tx whose

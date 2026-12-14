@@ -1,10 +1,15 @@
 // @vitest-environment happy-dom
 import { create } from '@bufbuild/protobuf'
+import * as kaminoReview from '@core/ui/defi/chain/solana/kamino/verify/readKaminoKeysignTransaction'
 import { darkTheme } from '@lib/ui/theme/darkTheme'
 import {
   AuthorityType,
+  createRevokeInstruction,
   createSetAuthorityInstruction,
+  createSyncNativeInstruction,
   createTransferCheckedInstruction,
+  TOKEN_2022_PROGRAM_ID,
+  TOKEN_PROGRAM_ID,
 } from '@solana/spl-token'
 import {
   AddressLookupTableAccount,
@@ -23,6 +28,9 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react'
+import { initWasm } from '@trustwallet/wallet-core'
+import { kaminoVaultRegistry } from '@vultisig/core-chain/chains/solana/kamino/registry'
+import { buildUnsignedStakingTx } from '@vultisig/core-chain/chains/solana/staking/tx/buildUnsignedStakingTx'
 import { KeysignPayloadSchema } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
 import { ReactNode } from 'react'
 import { ThemeProvider } from 'styled-components'
@@ -32,9 +40,16 @@ import { SignSolanaDisplay } from '../../tx/components/SignSolanaDisplay'
 import { useSolanaReview } from '../../tx/solana/useSolanaReview'
 import { JoinKeysignTransactionVerify } from './JoinKeysignTransactionVerify'
 
+vi.mock('lottie-react', () => ({ default: () => null }))
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
+vi.mock(
+  '@core/ui/defi/chain/solana/kamino/verify/KaminoTransactionSummary',
+  () => ({
+    KaminoTransactionSummary: () => <div>verified Kamino summary</div>,
+  })
+)
 vi.mock('@core/ui/dapp/DappRequestBanner', () => ({
   DappRequestBanner: () => null,
 }))
@@ -131,7 +146,7 @@ const payload = (transactions: string[], swap = false) =>
   })
 const show = (element: ReactNode) => {
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+    defaultOptions: { queries: { retry: 1, retryDelay: 0 } },
   })
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>
@@ -141,7 +156,7 @@ const show = (element: ReactNode) => {
   return render(element, { wrapper })
 }
 const ReviewHarness = ({ transactions }: { transactions: string[] }) => {
-  const value = useSolanaReview(payload(transactions).signData)
+  const value = useSolanaReview({ signData: payload(transactions).signData })
   return (
     <>
       <SignSolanaDisplay value={value} />
@@ -172,6 +187,74 @@ describe('Solana review on both approval routes', () => {
       expect(screen.getByText(label)).toBeDefined()
       expect(screen.getByText(a.toBase58())).toBeDefined()
       expect(screen.getByText(b.toBase58())).toBeDefined()
+    }
+  )
+
+  it.each([TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID])(
+    'reviews a delegate revocation without asking for an acknowledgement (%s)',
+    program => {
+      show(
+        <ReviewHarness
+          transactions={[
+            raw([createRevokeInstruction(a, sender, [], program)]),
+          ]}
+        />
+      )
+      expect(screen.getByText('revoke_approval')).toBeDefined()
+      expect(screen.getByText(a.toBase58())).toBeDefined()
+      expect(screen.queryByRole('checkbox')).toBeNull()
+      expect(
+        screen.getByRole('button', { name: 'approve' }).hasAttribute('disabled')
+      ).toBe(false)
+    }
+  )
+
+  it.each([
+    { op: 'delegate', votePubkey: b.toBase58(), lamports: 2_000_000_000n },
+    { op: 'unstake', stakeAccount: a.toBase58() },
+    { op: 'withdraw', stakeAccount: a.toBase58(), lamports: 5_000_000_000n },
+  ] as const)(
+    'preserves the signed staking overview for $op',
+    async stakingPayload => {
+      const walletCore = await initWasm()
+      const senderBytes = sender.toBytes()
+      const stakingTx = buildUnsignedStakingTx({
+        walletCore,
+        payload: stakingPayload,
+        sender: sender.toBase58(),
+        hexPublicKey: Buffer.from(senderBytes).toString('hex'),
+        recentBlockHash: PublicKey.default.toBase58(),
+        priorityFeePrice: 100_000n,
+        priorityFeeLimit: 200_000,
+      })
+      const value = payload([stakingTx])
+      value.toAmount = 'untrusted summary amount'
+      value.toAddress = 'untrusted summary recipient'
+      show(
+        <JoinKeysignTransactionVerify
+          value={value}
+          onFinish={() => undefined}
+        />
+      )
+      if (stakingPayload.op === 'delegate') {
+        expect(screen.getByText('you_are_staking')).toBeDefined()
+        expect(screen.getAllByText('validator_address')).toHaveLength(2)
+        expect(screen.getAllByText(b.toBase58())).toHaveLength(2)
+      } else {
+        expect(
+          screen.getAllByText('solana_staking_stake_account')
+        ).toHaveLength(2)
+        expect(screen.getAllByText(a.toBase58())).toHaveLength(2)
+        if (stakingPayload.op === 'withdraw') {
+          expect(screen.getAllByText('5.0 SOL')).toHaveLength(2)
+          expect(screen.getByText('destination_address')).toBeDefined()
+        } else {
+          expect(screen.getByText('you_are_unstaking')).toBeDefined()
+        }
+      }
+      expect(screen.queryByText('untrusted summary recipient')).toBeNull()
+      expect(screen.queryByText('solana_review_unknown_action')).toBeNull()
+      expect(screen.queryByLabelText('solana_review_acknowledge')).toBeNull()
     }
   )
 
@@ -361,40 +444,73 @@ describe('Solana review on both approval routes', () => {
     )
   })
 
-  it.each([true, false])(
-    'blocks unresolved lookup tables and resolves destinations when available: %s',
-    available => {
-      const table = new AddressLookupTableAccount({
-        key: b,
-        state: {
-          deactivationSlot: 18446744073709551615n,
-          lastExtendedSlot: 0,
-          lastExtendedSlotStartIndex: 0,
-          addresses: [a],
-        },
-      })
-      vi.spyOn(Connection.prototype, 'getAddressLookupTable').mockResolvedValue(
-        { context: { slot: 1 }, value: available ? table : null }
-      )
-      show(
-        <ReviewHarness
-          transactions={[raw([transfer(1_000_000_000n)], [table])]}
-        />
-      )
-      expect(
-        screen.getByRole('button', { name: 'approve' }).hasAttribute('disabled')
-      ).toBe(true)
-      return waitFor(() => {
-        expect(
-          screen
-            .getByRole('button', { name: 'approve' })
-            .hasAttribute('disabled')
-        ).toBe(!available)
-        expect(screen.getByTestId('reason').textContent).toBe(
-          available ? '' : 'solana_review_unavailable'
-        )
-        if (available) expect(screen.getByText(a.toBase58())).toBeDefined()
-      })
-    }
-  )
+  const reviewTable = new AddressLookupTableAccount({
+    key: b,
+    state: {
+      deactivationSlot: 18446744073709551615n,
+      lastExtendedSlot: 0,
+      lastExtendedSlotStartIndex: 0,
+      addresses: [a],
+    },
+  })
+
+  it('keeps approval disabled after a lookup failure and recovers on Retry', async () => {
+    const fetchTable = vi
+      .spyOn(Connection.prototype, 'getAddressLookupTable')
+      .mockResolvedValue({ context: { slot: 1 }, value: null })
+    show(
+      <ReviewHarness
+        transactions={[raw([transfer(1_000_000_000n)], [reviewTable])]}
+      />
+    )
+    const approval = screen.getByRole('button', { name: 'approve' })
+    expect(approval.hasAttribute('disabled')).toBe(true)
+    const retry = await screen.findByRole('button', { name: 'retry' })
+    expect(
+      screen.getByText(/failed_to_load solana_review_lookup_description/)
+    ).toBeDefined()
+    expect(fetchTable).toHaveBeenCalledTimes(2)
+    expect(approval.hasAttribute('disabled')).toBe(true)
+
+    fetchTable.mockResolvedValue({ context: { slot: 2 }, value: reviewTable })
+    fireEvent.click(retry)
+    expect(await screen.findByText(a.toBase58())).toBeDefined()
+    expect(approval.hasAttribute('disabled')).toBe(false)
+    expect(screen.queryByRole('button', { name: 'retry' })).toBeNull()
+  })
+
+  it('allows an independently verified Kamino review to join offline', async () => {
+    vi.spyOn(kaminoReview, 'readKaminoKeysignTransaction').mockReturnValue({
+      decoded: {
+        operation: 'deposit',
+        amountBaseUnits: 1_000_000n,
+        descriptor: kaminoVaultRegistry[0],
+        signer: sender.toBase58(),
+        strandsWrappedSolRent: false,
+      },
+    })
+    const fetchTable = vi
+      .spyOn(Connection.prototype, 'getAddressLookupTable')
+      .mockResolvedValue({ context: { slot: 1 }, value: null })
+    const value = payload([
+      raw([createSyncNativeInstruction(a)], [reviewTable]),
+    ])
+    show(
+      <JoinKeysignTransactionVerify value={value} onFinish={() => undefined} />
+    )
+    const join = screen.getByRole('button', { name: 'join_keysign' })
+    expect(join.hasAttribute('disabled')).toBe(false)
+    expect(screen.getByText('verified Kamino summary')).toBeDefined()
+    expect(screen.queryByLabelText('solana_review_acknowledge')).toBeNull()
+    expect(await screen.findByText('failed_to_load')).toBeDefined()
+    expect(join.hasAttribute('disabled')).toBe(false)
+
+    fetchTable.mockResolvedValue({ context: { slot: 2 }, value: reviewTable })
+    fireEvent.click(screen.getByRole('button', { name: 'retry' }))
+    expect(
+      await screen.findByText('solana_review_unknown_action')
+    ).toBeDefined()
+    expect(screen.queryByLabelText('solana_review_acknowledge')).toBeNull()
+    expect(join.hasAttribute('disabled')).toBe(false)
+  })
 })

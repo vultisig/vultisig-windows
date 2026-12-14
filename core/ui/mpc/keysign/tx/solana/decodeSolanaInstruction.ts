@@ -5,6 +5,7 @@ import {
   decodeBurnCheckedInstruction,
   decodeBurnInstruction,
   decodeCloseAccountInstruction,
+  decodeRevokeInstruction,
   decodeSetAuthorityInstruction,
   decodeTransferCheckedInstruction,
   decodeTransferCheckedWithFeeInstruction,
@@ -18,6 +19,8 @@ import {
   ComputeBudgetInstruction,
   ComputeBudgetProgram,
   PublicKey,
+  StakeInstruction,
+  StakeProgram,
   SystemInstruction,
   SystemProgram,
   TransactionInstruction,
@@ -33,6 +36,11 @@ export type SolanaReviewAction = {
     | 'solTransfer'
     | 'tokenTransfer'
     | 'tokenApproval'
+    | 'tokenRevoke'
+    | 'stakeInitialize'
+    | 'stakeDelegate'
+    | 'stakeDeactivate'
+    | 'stakeWithdraw'
     | 'tokenBurn'
     | 'tokenClose'
     | 'authorityChange'
@@ -52,6 +60,8 @@ export type SolanaReviewAction = {
       | 'tokenSource'
       | 'tokenDestination'
       | 'owner'
+      | 'stakeAccount'
+      | 'validator'
       | 'computeUnits'
       | 'computePrice',
       string
@@ -123,6 +133,63 @@ const decodeSystem = (ix: TransactionInstruction): SolanaReviewAction => {
     }
   }
   return unknown
+}
+
+const decodeStake = (ix: TransactionInstruction): SolanaReviewAction => {
+  const stakeAccount = keyAt(ix, 0)
+  switch (StakeInstruction.decodeInstructionType(ix)) {
+    case 'Initialize': {
+      if (ix.data.length !== 116 || ix.keys.length !== 2) return unknown
+      const { authorized, lockup } = StakeInstruction.decodeInitialize(ix)
+      // The wallet initializes stake with one authority and no lockup. Other
+      // configurations need a review that can show both authorities and the lock.
+      if (
+        !lockup ||
+        !authorized.staker.equals(authorized.withdrawer) ||
+        lockup.unixTimestamp !== 0 ||
+        lockup.epoch !== 0 ||
+        !lockup.custodian.equals(PublicKey.default)
+      ) {
+        return unknown
+      }
+      return {
+        kind: 'stakeInitialize',
+        fields: { stakeAccount, authority: authorized.staker.toBase58() },
+      }
+    }
+    case 'Delegate': {
+      if (ix.data.length !== 4 || ix.keys.length !== 6) return unknown
+      const { votePubkey, authorizedPubkey } =
+        StakeInstruction.decodeDelegate(ix)
+      return {
+        kind: 'stakeDelegate',
+        fields: {
+          stakeAccount,
+          validator: votePubkey.toBase58(),
+          authority: authorizedPubkey.toBase58(),
+        },
+      }
+    }
+    case 'Deactivate':
+      if (ix.data.length !== 4 || ix.keys.length !== 3) return unknown
+      return {
+        kind: 'stakeDeactivate',
+        fields: { stakeAccount, authority: keyAt(ix, 2) },
+      }
+    case 'Withdraw':
+      if (ix.data.length !== 12 || ix.keys.length !== 5) return unknown
+      return {
+        kind: 'stakeWithdraw',
+        fields: {
+          stakeAccount,
+          destination: keyAt(ix, 1),
+          authority: keyAt(ix, 4),
+        },
+        amount: { value: ix.data.readBigUInt64LE(4), decimals: 9, sol: true },
+      }
+    default:
+      return unknown
+  }
 }
 
 const decodeToken = (ix: TransactionInstruction): SolanaReviewAction => {
@@ -205,6 +272,16 @@ const decodeToken = (ix: TransactionInstruction): SolanaReviewAction => {
           mint,
         },
         amount: { value: data.amount, decimals: data.decimals, mint },
+      }
+    }
+    case TokenInstruction.Revoke: {
+      const { keys } = decodeRevokeInstruction(ix, program)
+      return {
+        kind: 'tokenRevoke',
+        fields: {
+          tokenSource: keys.account.pubkey.toBase58(),
+          authority: keys.owner.pubkey.toBase58(),
+        },
       }
     }
     case TokenInstruction.Burn: {
@@ -294,11 +371,16 @@ export const decodeSolanaInstruction = (
 ): SolanaReviewAction => {
   try {
     if (ix.programId.equals(SystemProgram.programId)) return decodeSystem(ix)
+    if (ix.programId.equals(StakeProgram.programId)) return decodeStake(ix)
     if (ix.programId.equals(TOKEN_PROGRAM_ID)) return decodeToken(ix)
     // Token-2022 extensions can invoke transfer hooks. The direct transfer is
     // readable, but does not prove the complete effects of those program calls.
-    if (ix.programId.equals(TOKEN_2022_PROGRAM_ID))
-      return { ...decodeToken(ix), uncertain: true }
+    if (ix.programId.equals(TOKEN_2022_PROGRAM_ID)) {
+      const action = decodeToken(ix)
+      return action.kind === 'tokenRevoke'
+        ? action
+        : { ...action, uncertain: true }
+    }
     if (
       ix.programId.equals(ASSOCIATED_TOKEN_PROGRAM_ID) &&
       (ix.data.length === 0 ||

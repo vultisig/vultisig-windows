@@ -1,3 +1,4 @@
+import { Button } from '@lib/ui/buttons/Button'
 import { borderRadiusPx } from '@lib/ui/css/borderRadius'
 import { Checkbox } from '@lib/ui/inputs/checkbox/Checkbox'
 import { Collapse } from '@lib/ui/layout/Collapse'
@@ -18,7 +19,15 @@ export const SignSolanaDisplay = ({
   value: ReturnType<typeof useSolanaReview>
 }) => {
   const { t } = useTranslation()
-  const { review, accepted, onAccept } = value
+  const {
+    review,
+    accepted,
+    onAccept,
+    needsLookup,
+    lookupFailed,
+    retryLookup,
+    requiresAcknowledgment,
+  } = value
   return (
     <VStack gap={16}>
       <Text size={14} weight={500}>
@@ -27,10 +36,20 @@ export const SignSolanaDisplay = ({
       {review.invalid ? (
         <WarningBlock>{t('solana_review_unavailable')}</WarningBlock>
       ) : null}
-      {review.missingTables.length ? (
+      {lookupFailed ? (
+        <VStack gap={8}>
+          <WarningBlock>
+            {t('failed_to_load')}
+            {needsLookup ? ` ${t('solana_review_lookup_description')}` : null}
+          </WarningBlock>
+          <Button kind="secondary" onClick={retryLookup}>
+            {t('retry')}
+          </Button>
+        </VStack>
+      ) : needsLookup ? (
         <WarningBlock>{t('solana_review_lookup_description')}</WarningBlock>
       ) : null}
-      {review.incomplete ? (
+      {requiresAcknowledgment ? (
         <WarningBlock>{t('solana_review_unknown_description')}</WarningBlock>
       ) : null}
       <SolanaReviewList
@@ -92,7 +111,7 @@ export const SignSolanaDisplay = ({
           </VStack>
         )}
       />
-      {review.incomplete &&
+      {requiresAcknowledgment &&
       !review.invalid &&
       review.missingTables.length === 0 ? (
         <Checkbox

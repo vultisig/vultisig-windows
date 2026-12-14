@@ -2,12 +2,14 @@ import { DappRequestBanner } from '@core/ui/dapp/DappRequestBanner'
 import { KaminoTransactionSummary } from '@core/ui/defi/chain/solana/kamino/verify/KaminoTransactionSummary'
 import { KaminoUnreadableTransaction } from '@core/ui/defi/chain/solana/kamino/verify/KaminoUnreadableTransaction'
 import { readKaminoKeysignTransaction } from '@core/ui/defi/chain/solana/kamino/verify/readKaminoKeysignTransaction'
+import { readSubstrateDappCall } from '@core/ui/polkadot/dapp/decodeTransferCall'
 import { verticalPadding } from '@lib/ui/css/verticalPadding'
 import { Checkbox } from '@lib/ui/inputs/checkbox/Checkbox'
 import { VStack } from '@lib/ui/layout/Stack'
 import { PageContent } from '@lib/ui/page/PageContent'
 import { PageFooter } from '@lib/ui/page/PageFooter'
 import { OnFinishProp, ValueProp } from '@lib/ui/props'
+import { WarningBlock } from '@lib/ui/status/WarningBlock'
 import { Text } from '@lib/ui/text'
 import { getKeysignLimitSwapCancel } from '@vultisig/core-mpc/keysign/swap/getKeysignLimitSwapCancel'
 import { getKeysignLimitSwapOrder } from '@vultisig/core-mpc/keysign/swap/getKeysignLimitSwapOrder'
@@ -19,8 +21,10 @@ import styled from 'styled-components'
 
 import { SignBitcoinDisplay } from '../../tx/components/SignBitcoinDisplay'
 import { SignSolanaDisplay } from '../../tx/components/SignSolanaDisplay'
+import { SignTonDisplay } from '../../tx/components/SignTonDisplay'
 import { useSolanaReview } from '../../tx/solana/useSolanaReview'
 import { getSwapPayloadRefusalMessage } from '../../tx/swap/getSwapPayloadRefusalMessage'
+import { getTonKeysignReview } from '../../tx/ton/getTonKeysignReview'
 import { JoinKeysignButton } from './JoinKeysignButton'
 import { JoinKeysignLimitOrderCancelVerify } from './JoinKeysignLimitOrderCancelVerify'
 import { JoinKeysignLimitOrderVerify } from './JoinKeysignLimitOrderVerify'
@@ -53,12 +57,17 @@ export const JoinKeysignTransactionVerify = ({
   onFinish,
 }: ValueProp<KeysignPayload> & OnFinishProp) => {
   const { t } = useTranslation()
-  const solanaReview = useSolanaReview(value.signData)
 
   // Ahead of every other reading: a Kamino transaction carries no memo and no
   // swap payload, so it would otherwise fall through to the generic transfer
   // view — which would describe a vault deposit as a send to an opaque address.
   const kamino = readKaminoKeysignTransaction(value)
+  const solanaReview = useSolanaReview({
+    signData: value.signData,
+    hasVerifiedKaminoSummary: 'decoded' in kamino,
+  })
+  const tonReview = getTonKeysignReview(value)
+  const substrateCall = readSubstrateDappCall(value)
 
   const lp = value.memo ? parseThorLpMemo(value.memo) : null
   // Ahead of the swap check on purpose: only ERC20-sourced limit orders carry a
@@ -85,7 +94,9 @@ export const JoinKeysignTransactionVerify = ({
   )
 
   const content =
-    'decoded' in kamino ? (
+    tonReview && 'unreadable' in tonReview ? (
+      <WarningBlock>{t('failed_to_process_transaction')}</WarningBlock>
+    ) : 'decoded' in kamino ? (
       <KaminoTransactionSummary decoded={kamino.decoded} />
     ) : 'unreadable' in kamino ? (
       <KaminoUnreadableTransaction />
@@ -109,6 +120,10 @@ export const JoinKeysignTransactionVerify = ({
     // joinable: this device cannot say what it authorises, and joining anyway
     // would contribute a signature to bytes nobody on this screen has read.
     if ('unreadable' in kamino) return t('kamino_earn_unreadable_title')
+    if (tonReview && 'unreadable' in tonReview)
+      return t('failed_to_process_transaction')
+    if (substrateCall && 'unreadable' in substrateCall)
+      return t('kamino_earn_unreadable_title')
 
     // Whichever view renders it, a swap payload the signer would refuse is not joinable.
     const swapPayloadRefusalMessage = getSwapPayloadRefusalMessage(value)
@@ -128,6 +143,13 @@ export const JoinKeysignTransactionVerify = ({
         ) : null}
         {value.signData.case === 'signBitcoin' ? (
           <SignBitcoinDisplay signBitcoin={value.signData.value} />
+        ) : null}
+        {tonReview && 'signTon' in tonReview ? (
+          <SignTonDisplay
+            signTon={tonReview.signTon}
+            fromAddress={tonReview.fromAddress}
+            keysignPayload={value}
+          />
         ) : null}
         {terms.length > 0 && (
           <VStack>
