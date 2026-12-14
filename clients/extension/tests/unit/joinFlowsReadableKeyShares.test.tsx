@@ -47,7 +47,15 @@ import { useCurrentVault } from '@core/ui/vault/state/currentVault'
 import { darkTheme } from '@lib/ui/theme/darkTheme'
 import { ThemeProvider } from '@lib/ui/theme/ThemeProvider'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
+import { Chain } from '@vultisig/core-chain/Chain'
 import type { Vault } from '@vultisig/core-mpc/vault/Vault'
 import { getRecordUnionValue } from '@vultisig/lib-utils/record/union/getRecordUnionValue'
 import { ReactNode, useEffect } from 'react'
@@ -93,6 +101,26 @@ vi.mock('@vultisig/core-mpc/lib/keyshare', () => ({
   },
 }))
 
+vi.mock('@vultisig/core-mpc/mldsa/initializeMldsa', () => ({
+  initializeMldsaLib: async () => undefined,
+}))
+
+// The ML-DSA share is base64; only the labeled plaintext parses.
+vi.mock('@vultisig/lib-mldsa/vs_wasm', () => ({
+  Keyshare: {
+    fromBytes: (value: Uint8Array) => {
+      if (Buffer.from(value).toString() !== 'mldsa-share') {
+        throw new Error('Invalid MLDSA keyshare')
+      }
+
+      return {
+        publicKey: () => Buffer.from('cc', 'hex'),
+        free: () => undefined,
+      }
+    },
+  },
+}))
+
 const viewStateHolder: { value: unknown } = vi.hoisted(() => ({
   value: undefined,
 }))
@@ -124,6 +152,11 @@ const passcode = '135790'
 
 const plainKeyShares = { ecdsa: 'ecdsa-share', eddsa: 'eddsa-share' }
 
+const plainOptionalShares = {
+  chainKeyShares: { [Chain.Bitcoin]: 'bitcoin-share' },
+  keyShareMldsa: Buffer.from('mldsa-share').toString('base64'),
+}
+
 const baseVault: Vault = {
   name: 'Test Vault',
   publicKeys: { ecdsa: 'aa', eddsa: 'bb' },
@@ -132,6 +165,8 @@ const baseVault: Vault = {
   localPartyId: 'extension-1',
   libType: 'DKLS',
   keyShares: plainKeyShares,
+  ...plainOptionalShares,
+  publicKeyMldsa: 'cc',
   isBackedUp: true,
   order: 0,
 }
@@ -144,8 +179,7 @@ type StoredState = {
 const sealKeyShares = (key: string) =>
   encryptVaultAllKeyShares({
     keyShares: plainKeyShares,
-    chainKeyShares: undefined,
-    keyShareMldsa: undefined,
+    ...plainOptionalShares,
     key,
   })
 
@@ -193,7 +227,8 @@ const PasscodeControls = () => {
 let mounts = 0
 
 const CurrentVaultProbe = () => {
-  const { keyShares, localPartyId } = useCurrentVault()
+  const { keyShares, chainKeyShares, keyShareMldsa, localPartyId } =
+    useCurrentVault()
 
   useEffect(() => {
     mounts++
@@ -202,6 +237,9 @@ const CurrentVaultProbe = () => {
   return (
     <>
       <span data-testid="shares">{JSON.stringify(keyShares)}</span>
+      <span data-testid="optional-shares">
+        {JSON.stringify({ chainKeyShares, keyShareMldsa })}
+      </span>
       <span data-testid="party">{localPartyId}</span>
     </>
   )
@@ -265,6 +303,9 @@ const renderWithStorage = (
 // Every read runs a real PBKDF2 derivation, which is slow while the rest of the
 // suite runs beside it in other workers.
 const asyncTimeout = { timeout: 15_000 }
+
+const readOptionalShares = () =>
+  JSON.parse(shouldHaveText(screen.getByTestId('optional-shares')))
 
 const readShares = async () =>
   JSON.parse(
@@ -347,16 +388,19 @@ describe('JoinKeysignVaultGuard', () => {
     renderGuard(await seedSealedVault(), passcode)
 
     expect(await readShares()).toEqual(plainKeyShares)
+    expect(readOptionalShares()).toEqual(plainOptionalShares)
     expect(mounts).toBe(1)
 
     fireEvent.click(screen.getByTestId('lock'))
 
     expect(await readShares()).toEqual(noKeyShares)
+    expect(readOptionalShares()).toEqual({})
     expect(mounts).toBe(1)
 
     fireEvent.click(screen.getByTestId('unlock'))
 
     expect(await readShares()).toEqual(plainKeyShares)
+    expect(readOptionalShares()).toEqual(plainOptionalShares)
     expect(mounts).toBe(1)
   })
 
@@ -367,10 +411,12 @@ describe('JoinKeysignVaultGuard', () => {
     renderGuard({ vault: baseVault, encryptedSample }, passcode)
 
     expect(await readShares()).toEqual(plainKeyShares)
+    expect(readOptionalShares()).toEqual(plainOptionalShares)
 
     fireEvent.click(screen.getByTestId('lock'))
 
     expect(await readShares()).toEqual(noKeyShares)
+    expect(readOptionalShares()).toEqual({})
   })
 
   it('keeps the shares and party id it opened with when the vault is replaced', async () => {
@@ -526,7 +572,10 @@ describe('JoinKeygenVaultProvider', () => {
     renderProviders(await seedSealedVault())
 
     expect(await readShares()).toEqual(plainKeyShares)
-    expect(screen.getByTestId('holds').textContent).toBe('1')
+    // The hold registers in an effect after the ceremony's subtree mounts.
+    await waitFor(() =>
+      expect(screen.getByTestId('holds').textContent).toBe('1')
+    )
   })
 
   it('waits for unlock when opened while locked, then reads', async () => {
