@@ -1,4 +1,5 @@
 import { create } from '@bufbuild/protobuf'
+import { hasBlockaidSolanaAssetMovements } from '@core/ui/chain/security/blockaid/tx/utils/hasBlockaidSolanaAssetMovements'
 import { NATIVE_MINT } from '@solana/spl-token'
 import { Connection, PublicKey } from '@solana/web3.js'
 import { TW, WalletCore } from '@trustwallet/wallet-core'
@@ -6,10 +7,7 @@ import { Chain } from '@vultisig/core-chain/Chain'
 import { solanaRpcUrl } from '@vultisig/core-chain/chains/solana/client'
 import { areEqualCoins, Coin, CoinKey } from '@vultisig/core-chain/coin/Coin'
 import { getTxBlockaidSimulation } from '@vultisig/core-chain/security/blockaid/tx/simulation'
-import {
-  BlockaidSolanaSimulation,
-  parseBlockaidSolanaSimulation,
-} from '@vultisig/core-chain/security/blockaid/tx/simulation/api/core'
+import { parseBlockaidSolanaSimulation } from '@vultisig/core-chain/security/blockaid/tx/simulation/api/core'
 import { BlockaidSolanaSimulationInfo } from '@vultisig/core-chain/security/blockaid/tx/simulation/core'
 import { getChainSpecific } from '@vultisig/core-mpc/keysign/chainSpecific'
 import { getBlockaidTxSimulationInput } from '@vultisig/core-mpc/security/blockaid/tx/simulation/input'
@@ -52,10 +50,6 @@ const toAddressTableLookups = (
     writableIndexes: writableIndexes ?? [],
     readonlyIndexes: readonlyIndexes ?? [],
   }))
-
-const hasAssetMovements = ({ account_summary }: BlockaidSolanaSimulation) =>
-  'account_assets_diff' in account_summary &&
-  account_summary.account_assets_diff.length > 0
 
 type GetConfirmedReceiverAddressInput = {
   decodeInstructions: () => Promise<SolanaTxData>
@@ -224,10 +218,11 @@ export const parseSolanaTx = async ({
     })
   })
 
-  // Without a simulation, or with one that saw no net movement for the sender
-  // (a transfer back to the sender's own address), there is nothing a partial
-  // instruction summary could hide, so the instructions carry the review.
-  if (!simulation || !hasAssetMovements(simulation)) {
+  // Without a simulation, with one Blockaid failed to run, or with one that
+  // saw no net movement for the sender (a transfer back to the sender's own
+  // address), there is nothing a partial instruction summary could hide, so
+  // the instructions carry the review.
+  if (!simulation || !hasBlockaidSolanaAssetMovements(simulation)) {
     return decodeInstructions()
   }
 
