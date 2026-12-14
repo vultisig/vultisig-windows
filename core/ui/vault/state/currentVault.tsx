@@ -30,6 +30,7 @@ import { useCurrentVaultId } from '../../storage/currentVaultId'
 import { useVaults } from '../../storage/vaults'
 import { UnreadableVaultRecovery } from './UnreadableVaultRecovery'
 import {
+  areEqualReadabilityValues,
   canHoldProvenSharesAcrossLock,
   getVaultReadabilityInputs,
   hasSameReadabilityInputs,
@@ -104,45 +105,33 @@ const vaultWritingViews: ReadonlySet<string> = new Set<CoreViewId>([
   'importVault',
 ])
 
-const areEqualStringRecords = (
-  a: Record<string, string>,
-  b: Record<string, string>
-): boolean => {
-  const keys = Object.keys(a)
-  if (keys.length !== Object.keys(b).length) return false
-  return keys.every(
-    key => Object.prototype.hasOwnProperty.call(b, key) && a[key] === b[key]
-  )
-}
-
-const areEqualOptionalStringRecords = (
-  a: Record<string, string> | undefined,
-  b: Record<string, string> | undefined
-): boolean => {
-  if (a === b) return true
-  if (!a || !b) return false
-  return areEqualStringRecords(a, b)
-}
+const sameVaultWritingViews: ReadonlySet<string> = new Set<CoreViewId>([
+  'singleKeygenFast',
+  'singleKeygenSecure',
+  'reshareVaultFast',
+  'reshareVaultSecure',
+  'migrateVault',
+])
 
 const areEqualVaultAllKeyShares = (
-  a: VaultAllKeyShares,
-  b: VaultAllKeyShares
-): boolean =>
-  areEqualStringRecords(a.keyShares, b.keyShares) &&
-  areEqualOptionalStringRecords(a.chainKeyShares, b.chainKeyShares) &&
-  a.keyShareMldsa === b.keyShareMldsa
+  previous: VaultAllKeyShares,
+  next: VaultAllKeyShares
+) =>
+  areEqualReadabilityValues({
+    previous: previous.keyShares,
+    next: next.keyShares,
+  }) &&
+  areEqualReadabilityValues({
+    previous: previous.chainKeyShares,
+    next: next.chainKeyShares,
+  }) &&
+  previous.keyShareMldsa === next.keyShareMldsa
 
-type SecurityContextMatchInput = {
-  resolved: VaultReadabilityInputs
-  current: VaultReadabilityInputs
-  allowMigrateLibType?: boolean
-}
-
-const hasSameSecurityContext = ({
-  resolved,
-  current,
-  allowMigrateLibType = false,
-}: SecurityContextMatchInput): boolean =>
+const hasSameSecurityContext = (
+  resolved: VaultReadabilityInputs,
+  current: VaultReadabilityInputs,
+  allowMigrateLibType = false
+) =>
   resolved.vaultId === current.vaultId &&
   (resolved.libType === current.libType ||
     (allowMigrateLibType &&
@@ -152,18 +141,20 @@ const hasSameSecurityContext = ({
   resolved.hasPasscodeEncryption === current.hasPasscodeEncryption &&
   resolved.validateLegacyVaultKeyShares === current.validateLegacyVaultKeyShares
 
-const isPasscodeUpgradeRewrite = ({
-  resolved,
-  current,
-}: Omit<SecurityContextMatchInput, 'allowMigrateLibType'>): boolean =>
-  hasSameSecurityContext({ resolved, current }) &&
+const isPasscodeUpgradeRewrite = (
+  resolved: VaultReadabilityInputs,
+  current: VaultReadabilityInputs
+) =>
+  hasSameSecurityContext(resolved, current) &&
   current.hasPasscodeEncryption &&
-  current.passcode !== null &&
-  areEqualStringRecords(resolved.publicKeys, current.publicKeys) &&
-  areEqualOptionalStringRecords(
-    resolved.chainPublicKeys,
-    current.chainPublicKeys
-  ) &&
+  areEqualReadabilityValues({
+    previous: resolved.publicKeys,
+    next: current.publicKeys,
+  }) &&
+  areEqualReadabilityValues({
+    previous: resolved.chainPublicKeys,
+    next: current.chainPublicKeys,
+  }) &&
   resolved.publicKeyMldsa === current.publicKeyMldsa &&
   vaultKeySharesNeedPasscodeUpgrade(resolved) &&
   !vaultKeySharesNeedPasscodeUpgrade(current)
@@ -293,27 +284,14 @@ export const RootCurrentVaultProvider = ({ children }: ChildrenProp) => {
 
   const view = navigationHistory?.[navigationHistory.length - 1]
   const viewId = view?.id
-  const keygenOperation =
+  const keygenOp =
     viewId === 'joinKeygen' ? view?.state?.keygenOperation : undefined
-  const isPostQuantumKeygenView =
-    viewId === 'singleKeygenFast' ||
-    viewId === 'singleKeygenSecure' ||
-    (keygenOperation !== undefined &&
-      'singleKeygen' in keygenOperation &&
-      keygenOperation.singleKeygen === true)
-  const isJoinReshare =
-    keygenOperation !== undefined &&
-    'reshare' in keygenOperation &&
-    keygenOperation.reshare !== undefined
   const isMigrateView =
-    viewId === 'migrateVault' ||
-    (isJoinReshare && keygenOperation.reshare === 'migrate')
+    viewId === 'migrateVault' || keygenOp?.reshare === 'migrate'
   const isSameVaultWritingView =
-    isPostQuantumKeygenView ||
-    viewId === 'reshareVaultFast' ||
-    viewId === 'reshareVaultSecure' ||
-    isMigrateView ||
-    isJoinReshare
+    (viewId !== undefined && sameVaultWritingViews.has(viewId)) ||
+    keygenOp?.singleKeygen === true ||
+    keygenOp?.reshare !== undefined
   const isImportView = viewId === 'importVault'
   const isVaultWritingView =
     viewId !== undefined && vaultWritingViews.has(viewId)
@@ -382,26 +360,19 @@ export const RootCurrentVaultProvider = ({ children }: ChildrenProp) => {
       // Hold the entire previously proven snapshot until the read settles so
       // ceremonies and open screens stay mounted, never pairing new metadata
       // with old shares or carrying a proof across a changed security context.
-      if (isStaleSameVault && held?.proof && readabilityInputs) {
-        if (
-          isSameVaultWritingView &&
-          hasSameSecurityContext({
-            resolved: held.proof.source,
-            current: readabilityInputs,
-            allowMigrateLibType: isMigrateView,
-          })
-        ) {
-          return held
-        }
-
-        if (
-          isPasscodeUpgradeRewrite({
-            resolved: held.proof.source,
-            current: readabilityInputs,
-          })
-        ) {
-          return held
-        }
+      if (
+        isStaleSameVault &&
+        held?.proof &&
+        readabilityInputs &&
+        ((isSameVaultWritingView &&
+          hasSameSecurityContext(
+            held.proof.source,
+            readabilityInputs,
+            isMigrateView
+          )) ||
+          isPasscodeUpgradeRewrite(held.proof.source, readabilityInputs))
+      ) {
+        return held
       }
 
       return isVaultWritingView && !isStaleSameVault ? held : null
@@ -419,10 +390,7 @@ export const RootCurrentVaultProvider = ({ children }: ChildrenProp) => {
     if (
       !isSameVaultWritingView &&
       held?.proof &&
-      isPasscodeUpgradeRewrite({
-        resolved: held.proof.source,
-        current: settled.source,
-      }) &&
+      isPasscodeUpgradeRewrite(held.proof.source, settled.source) &&
       !areEqualVaultAllKeyShares(held.proof.shares, settled.shares)
     ) {
       return null

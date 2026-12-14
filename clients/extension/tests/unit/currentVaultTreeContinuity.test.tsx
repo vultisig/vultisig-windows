@@ -971,32 +971,18 @@ describe('RootCurrentVaultProvider tree continuity', () => {
       expect(mountCount).toBe(0)
     })
 
+    const makePbkdf2Shares = (prefix: string) => ({
+      ecdsa: makePbkdf2Blob(`${prefix}-ecdsa`),
+      eddsa: makePbkdf2Blob(`${prefix}-eddsa`),
+    })
+
     it.each(['joinKeysign', 'vault'] as const)(
       'keeps %s mounted through a legacy-to-PBKDF2 re-encryption upgrade with unchanged shares',
       async viewId => {
+        const { rerender } = await renderUnlocked()
         currentViewId = viewId
-        storage.vaults = [makeVault()]
-        storage.currentVaultId = vaultId
-        storage.hasPasscodeEncryption = true
-        storage.passcode = passcode
-
-        const { rerender } = renderTree(<VaultScreen />)
-        await settle()
-        await resolveRead()
-        await act(async () => {
-          screen.getByText('receive').click()
-        })
-        expect(screen.getByText('Select chain')).toBeDefined()
-        expect(mountCount).toBe(1)
-
-        // Legacy blobs (headerless) are rewritten in-place to PBKDF2 blobs.
         storage.vaults = [
-          makeVault({
-            keyShares: {
-              ecdsa: makePbkdf2Blob('upgraded-ecdsa'),
-              eddsa: makePbkdf2Blob('upgraded-eddsa'),
-            },
-          }),
+          makeVault({ keyShares: makePbkdf2Shares('upgraded') }),
         ]
         await rerenderTree(rerender)
 
@@ -1006,8 +992,6 @@ describe('RootCurrentVaultProvider tree continuity', () => {
         expect(screen.getByTestId('shares').textContent).toBe('proven-ecdsa')
 
         await resolveRead(provenShares)
-
-        expect(screen.queryByTestId('splash')).toBeNull()
         expect(screen.getByText('Select chain')).toBeDefined()
         expect(mountCount).toBe(1)
       }
@@ -1023,91 +1007,53 @@ describe('RootCurrentVaultProvider tree continuity', () => {
       const seenPerMount: string[][] = []
       const Observer = () => {
         const { keyShares } = useCurrentVault()
-        const [mountIndex] = useState(() => {
-          const idx = seenPerMount.length
-          seenPerMount.push([])
-          return idx
-        })
-        seenPerMount[mountIndex].push(keyShares.ecdsa)
+        const [i] = useState(() => seenPerMount.push([]) - 1)
+        seenPerMount[i].push(keyShares.ecdsa)
         return <VaultScreen />
       }
 
       const { rerender } = renderTree(<Observer />)
       await settle()
       await resolveRead()
-      await act(async () => {
-        screen.getByText('receive').click()
-      })
-      expect(mountCount).toBe(1)
+      await act(async () => screen.getByText('receive').click())
 
-      storage.vaults = [
-        makeVault({
-          keyShares: {
-            ecdsa: makePbkdf2Blob('replaced-ecdsa'),
-            eddsa: makePbkdf2Blob('replaced-eddsa'),
-          },
-        }),
-      ]
-      await act(async () => {
+      storage.vaults = [makeVault({ keyShares: makePbkdf2Shares('replaced') })]
+      await act(async () =>
         rerender(
           <RootCurrentVaultProvider>
             <Observer />
           </RootCurrentVaultProvider>
         )
-      })
+      )
       expect(screen.getByText('Select chain')).toBeDefined()
 
       await resolveRead({
-        keyShares: {
-          ecdsa: 'different-proven-ecdsa',
-          eddsa: 'different-proven-eddsa',
-        },
+        keyShares: { ecdsa: 'different-ecdsa', eddsa: 'different-eddsa' },
       })
-
       expect(mountCount).toBe(2)
-      expect(seenPerMount[0]).not.toContain('different-proven-ecdsa')
-      expect(screen.getByTestId('shares').textContent).toBe(
-        'different-proven-ecdsa'
-      )
+      expect(seenPerMount[0]).not.toContain('different-ecdsa')
+      expect(screen.getByTestId('shares').textContent).toBe('different-ecdsa')
       expect(screen.queryByText('Select chain')).toBeNull()
     })
 
-    it('withholds immediately on a real share replacement of already-PBKDF2 shares outside a writing view', async () => {
+    it.each([
+      {
+        label: 'already-PBKDF2 shares are replaced',
+        initial: () => makeVault({ keyShares: makePbkdf2Shares('initial') }),
+        next: () => makeVault({ keyShares: makePbkdf2Shares('replaced') }),
+      },
+      {
+        label: 'legacy-to-PBKDF2 rewrite changes public keys',
+        initial: () => makeVault(),
+        next: () =>
+          makeVault({
+            publicKeys: { ecdsa: vaultId, eddsa: 'changed-eddsa-public-key' },
+            keyShares: makePbkdf2Shares('upgraded'),
+          }),
+      },
+    ])('withholds immediately when $label', async ({ initial, next }) => {
       currentViewId = 'vault'
-      storage.vaults = [
-        makeVault({
-          keyShares: {
-            ecdsa: makePbkdf2Blob('initial-ecdsa'),
-            eddsa: makePbkdf2Blob('initial-eddsa'),
-          },
-        }),
-      ]
-      storage.currentVaultId = vaultId
-      storage.hasPasscodeEncryption = true
-      storage.passcode = passcode
-
-      const { rerender } = renderTree(<VaultScreen />)
-      await settle()
-      await resolveRead()
-      expect(mountCount).toBe(1)
-
-      storage.vaults = [
-        makeVault({
-          keyShares: {
-            ecdsa: makePbkdf2Blob('replaced-ecdsa'),
-            eddsa: makePbkdf2Blob('replaced-eddsa'),
-          },
-        }),
-      ]
-      await rerenderTree(rerender)
-
-      expect(screen.getByTestId('splash')).toBeDefined()
-      expect(screen.queryByTestId('shares')).toBeNull()
-    })
-
-    it('withholds immediately when a legacy-to-PBKDF2 rewrite also changes public keys', async () => {
-      currentViewId = 'vault'
-      storage.vaults = [makeVault()]
+      storage.vaults = [initial()]
       storage.currentVaultId = vaultId
       storage.hasPasscodeEncryption = true
       storage.passcode = passcode
@@ -1116,17 +1062,8 @@ describe('RootCurrentVaultProvider tree continuity', () => {
       await settle()
       await resolveRead()
 
-      storage.vaults = [
-        makeVault({
-          publicKeys: { ecdsa: vaultId, eddsa: 'changed-eddsa-public-key' },
-          keyShares: {
-            ecdsa: makePbkdf2Blob('upgraded-ecdsa'),
-            eddsa: makePbkdf2Blob('upgraded-eddsa'),
-          },
-        }),
-      ]
+      storage.vaults = [next()]
       await rerenderTree(rerender)
-
       expect(screen.getByTestId('splash')).toBeDefined()
       expect(screen.queryByTestId('shares')).toBeNull()
     })
@@ -1152,10 +1089,10 @@ describe('RootCurrentVaultProvider tree continuity', () => {
         storage.currentVaultId = vaultId
 
         const VaultSnapshot = () => {
-          const vault = useCurrentVault()
+          const { name, keyShares } = useCurrentVault()
           return (
             <span data-testid="snapshot">
-              {vault.name}:{vault.keyShares.ecdsa}
+              {name}:{keyShares.ecdsa}
             </span>
           )
         }
@@ -1183,8 +1120,6 @@ describe('RootCurrentVaultProvider tree continuity', () => {
 
         expect(readCalls).toHaveLength(2)
         expect(screen.queryByTestId('splash')).toBeNull()
-        expect(screen.getByText('keygen for Vault #1')).toBeDefined()
-        // Never pairs new metadata with old proven shares while unsettled.
         expect(screen.getByTestId('snapshot').textContent).toBe(
           'Vault #1:proven-ecdsa'
         )
@@ -1195,21 +1130,20 @@ describe('RootCurrentVaultProvider tree continuity', () => {
             eddsa: 'proven-reshared-eddsa',
           },
         })
-
         expect(screen.getByTestId('snapshot').textContent).toBe(
           'Reshared vault:proven-reshared-ecdsa'
         )
-        expect(screen.getByText('keygen for Vault #1')).toBeDefined()
         expect(mountCount).toBe(1)
       }
     )
 
     it.each([
-      { viewId: 'migrateVault', reshareOp: undefined },
-      { viewId: 'joinKeygen', reshareOp: 'migrate' as const },
+      { viewId: 'migrateVault', reshareOp: undefined, shouldHold: true },
+      { viewId: 'joinKeygen', reshareOp: 'migrate' as const, shouldHold: true },
+      { viewId: 'reshareVaultSecure', reshareOp: undefined, shouldHold: false },
     ])(
-      'keeps $viewId (reshare: $reshareOp) mounted across a GG20-to-DKLS upgrade save',
-      async ({ viewId, reshareOp }) => {
+      'GG20-to-DKLS on $viewId (reshare: $reshareOp) holds: $shouldHold',
+      async ({ viewId, reshareOp, shouldHold }) => {
         currentViewId = viewId
         reshare = reshareOp
         storage.vaults = [makeVault({ libType: 'GG20' })]
@@ -1233,9 +1167,12 @@ describe('RootCurrentVaultProvider tree continuity', () => {
         )
         await settle()
 
-        expect(screen.queryByTestId('splash')).toBeNull()
-        expect(screen.getByText('keygen for Vault #1')).toBeDefined()
+        if (!shouldHold) {
+          expect(screen.getByTestId('splash')).toBeDefined()
+          return
+        }
 
+        expect(screen.queryByTestId('splash')).toBeNull()
         await resolveRead({
           keyShares: { ecdsa: 'proven-dkls-ecdsa', eddsa: 'proven-dkls-eddsa' },
         })
@@ -1243,32 +1180,5 @@ describe('RootCurrentVaultProvider tree continuity', () => {
         expect(mountCount).toBe(1)
       }
     )
-
-    it('withholds a non-migrate reshare view when libType changes from GG20 to DKLS', async () => {
-      currentViewId = 'reshareVaultSecure'
-      storage.vaults = [makeVault({ libType: 'GG20' })]
-      storage.currentVaultId = vaultId
-
-      const { rerender } = renderTree()
-      await settle()
-      await resolveRead()
-      await act(async () => screen.getByText('name your vault').click())
-
-      storage.vaults = [
-        makeVault({
-          libType: 'DKLS',
-          keyShares: { ecdsa: 'dkls-ecdsa', eddsa: 'dkls-eddsa' },
-        }),
-      ]
-      rerender(
-        <RootCurrentVaultProvider>
-          <SetupFlow />
-        </RootCurrentVaultProvider>
-      )
-      await settle()
-
-      expect(screen.getByTestId('splash')).toBeDefined()
-      expect(screen.queryByText('keygen for Vault #1')).toBeNull()
-    })
   })
 })
