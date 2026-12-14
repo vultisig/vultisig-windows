@@ -36,6 +36,8 @@ import { TxBody } from 'cosmjs-types/cosmos/tx/v1beta1/tx'
 import { MsgExecuteContract } from 'cosmjs-types/cosmwasm/wasm/v1/tx'
 import { MsgTransfer } from 'cosmjs-types/ibc/applications/transfer/v1/tx'
 
+import { readSolanaStakeInitializeAuthority } from '../tx/solana/readSolanaStakeInitializeAuthority'
+
 export type DecodedOperation =
   | 'transfer'
   | 'swap'
@@ -630,14 +632,15 @@ const decodeSignSolana = (
   const createdStake = createAccount.accounts[1]
   const payer = createAccount.accounts[0]
   const delegateAuthority = delegate.accounts[5]
+  const initializedAuthority = readSolanaStakeInitializeAuthority(
+    initialize.data
+  )
   if (
     !createAccount.programId.equals(SystemProgram.programId) ||
     !initialize.programId.equals(StakeProgram.programId) ||
     !delegate.programId.equals(StakeProgram.programId) ||
-    uint32Le(initialize.data) !== 0 ||
     uint32Le(delegate.data) !== 2 ||
     initialize.accounts.length !== 2 ||
-    initialize.data.length !== 116 ||
     delegate.accounts.length !== 6 ||
     delegate.data.length !== 4 ||
     !createdStake ||
@@ -647,9 +650,7 @@ const decodeSignSolana = (
     !createdStake.equals(initialize.accounts[0]) ||
     !initialize.accounts[0].equals(delegate.accounts[0]) ||
     !payer.equals(delegateAuthority) ||
-    !Buffer.from(initialize.data.slice(4, 36)).equals(
-      delegateAuthority.toBuffer()
-    )
+    !initializedAuthority?.equals(delegateAuthority)
   ) {
     return undefined
   }

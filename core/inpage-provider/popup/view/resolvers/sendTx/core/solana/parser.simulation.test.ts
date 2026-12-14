@@ -260,6 +260,21 @@ beforeEach(() => {
 })
 
 describe('Solana approval with the shared simulation parser', () => {
+  it.each([
+    '{}',
+    '{"account_summary":null}',
+    '{"account_summary":{}}',
+    '{"account_summary":{"account_assets_diff":null}}',
+  ])(
+    'keeps both recipients reviewable with an incomplete simulation: %s',
+    async response => {
+      vi.mocked(getTxBlockaidSimulation).mockResolvedValue(JSON.parse(response))
+      await expect(parse(twoTransfers)).resolves.toMatchObject({
+        raw: { transactions: twoTransfers },
+      })
+    }
+  )
+
   it('still decodes instructions when the simulation service is unavailable', async () => {
     vi.mocked(getTxBlockaidSimulation).mockRejectedValue(
       new Error('Unavailable')

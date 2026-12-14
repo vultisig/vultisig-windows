@@ -30,6 +30,9 @@ export const getBlockaidSimulationQueryWithParsing = (
     ...baseQuery,
     queryFn: async () => {
       const sim = await baseQuery.queryFn()
+      // Failed scans can omit the summary despite the SDK's success-only type.
+      // Keep that on the error fallback, distinct from a valid empty summary.
+      if (!sim?.account_summary) throw new Error('Invalid simulation data')
 
       if (isChainOfKind(input.chain, 'evm')) {
         if (
@@ -48,10 +51,9 @@ export const getBlockaidSimulationQueryWithParsing = (
 
       if (isChainOfKind(input.chain, 'solana')) {
         const solanaSim = sim as BlockaidSolanaSimulation
-        if (
-          'account_assets_diff' in solanaSim.account_summary &&
-          solanaSim.account_summary.account_assets_diff.length > 0
-        ) {
+        const diffs = solanaSim.account_summary.account_assets_diff
+        if (!Array.isArray(diffs)) throw new Error('Invalid simulation data')
+        if (diffs.length > 0) {
           return await parseBlockaidSolanaSimulation(solanaSim)
         }
         return null

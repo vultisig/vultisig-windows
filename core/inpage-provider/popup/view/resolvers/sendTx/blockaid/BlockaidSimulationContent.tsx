@@ -146,6 +146,7 @@ const BlockaidSolanaSimulationContent = ({
   networkFeeProps,
   getCoin,
 }: Extract<BlockaidSimulationContentProps, { chain: typeof Chain.Solana }>) => {
+  const { t } = useTranslation()
   const enrichedSolanaSimulationQuery = useQueryDependentQuery(
     blockaidSimulationQuery,
     useCallback(
@@ -180,7 +181,22 @@ const BlockaidSolanaSimulationContent = ({
       chain={chain}
       networkFeeProps={networkFeeProps}
     />
-  ) : null
+  ) : (
+    <>
+      <List>
+        <ListItem
+          title={t('from')}
+          description={
+            <Text size={13} style={{ overflowWrap: 'anywhere' }}>
+              {address}
+            </Text>
+          }
+        />
+        <ListItem title={t('network')} description={chain} />
+      </List>
+      <NetworkFeeSection {...networkFeeProps} />
+    </>
+  )
 
   return (
     <MatchQuery

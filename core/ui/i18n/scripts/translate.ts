@@ -10,6 +10,7 @@ import { without } from '@vultisig/lib-utils/array/without'
 import { Language, languages, primaryLanguage } from '../Language'
 import { translations } from '../translations'
 import { findI18nSyntaxIssues } from '../utils/i18nSyntax'
+import { getPluralTranslationSource } from '../utils/pluralTranslationSource'
 import { translateTexts } from '../utils/translateTexts'
 import {
   flattenTranslationRecord,
@@ -65,6 +66,10 @@ const topLevelTranslationOverrides: Partial<
       'Retiro listo: envía "Withdraw" de nuevo para reclamar tus fondos.',
   },
   hr: {
+    // Count placeholders alone do not tell the translator which grammatical form to use.
+    solana_review_instructions_one: '{{count}} uputa',
+    solana_review_instructions_few: '{{count}} upute',
+    solana_review_instructions_other: '{{count}} uputa',
     // Machine translation leaves stray spaces before punctuation around placeholders.
     ton_gasless_description:
       'Nije potreban GRAM: relej plaća mrežni plin i umjesto toga naplaćuje malu proviziju u {{ticker}}.',
@@ -94,6 +99,10 @@ const topLevelTranslationOverrides: Partial<
       'Opname gereed - stuur opnieuw "Withdraw" om je tegoed te claimen.',
   },
   ru: {
+    solana_review_instructions_one: '{{count}} инструкция',
+    solana_review_instructions_few: '{{count}} инструкции',
+    solana_review_instructions_many: '{{count}} инструкций',
+    solana_review_instructions_other: '{{count}} инструкции',
     // "Withdraw" is the Whales pool memo; keep it untranslated.
     ton_withdrawal_ready:
       'Вывод готов - отправьте "Withdraw" ещё раз, чтобы получить средства.',
@@ -175,6 +184,9 @@ const processTranslations = async ({
       if (typeof value === 'string') {
         if (
           changedSourceKeys.has(keyPath) ||
+          changedSourceKeys.has(
+            keyPath.replace(/_(zero|two|few|many)$/, '_other')
+          ) ||
           typeof targetValue !== 'string' ||
           findI18nSyntaxIssues({
             key: keyPath,
@@ -292,7 +304,10 @@ const sync = async () => {
       const oldSerialized = JSON.stringify(oldCopy, null, 2)
 
       const result = await processTranslations({
-        sourceCopy,
+        sourceCopy: getPluralTranslationSource({
+          source: sourceCopy,
+          locale: language,
+        }),
         targetCopy: oldCopy,
         fromLang: primaryLanguage,
         toLang: language,

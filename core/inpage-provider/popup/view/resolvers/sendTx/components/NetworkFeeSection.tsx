@@ -43,6 +43,13 @@ export const NetworkFeeSection = ({
 }: NetworkFeeSectionProps) => {
   const { t } = useTranslation()
   const feeAmountQuery = useKeysignFee(keysignPayload)
+  const formattedFee =
+    feeAmountQuery.data === undefined
+      ? null
+      : formatAmount(
+          fromChainAmount(feeAmountQuery.data, chainFeeCoin[chain].decimals),
+          chainFeeCoin[chain]
+        )
 
   return (
     <MatchRecordUnion
@@ -89,14 +96,8 @@ export const NetworkFeeSection = ({
                     <DappCosmosFeeDescription>
                       {nonNativeDappCosmosFeeDisplay}
                     </DappCosmosFeeDescription>
-                  ) : feeAmountQuery.data === undefined ? null : (
-                    formatAmount(
-                      fromChainAmount(
-                        feeAmountQuery.data,
-                        chainFeeCoin[chain].decimals
-                      ),
-                      chainFeeCoin[chain]
-                    )
+                  ) : (
+                    formattedFee
                   )
                 }
                 extra={
@@ -129,7 +130,16 @@ export const NetworkFeeSection = ({
             </List>
           )
         },
-        serialized: () => null,
+        serialized: () =>
+          keysignPayload.signData.case === 'signSolana' ? (
+            <List>
+              <ListItem
+                hoverable={false}
+                title={t('est_network_fee')}
+                description={formattedFee}
+              />
+            </List>
+          ) : null,
       }}
     />
   )

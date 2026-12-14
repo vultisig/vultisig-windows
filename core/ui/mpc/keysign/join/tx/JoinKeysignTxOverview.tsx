@@ -38,6 +38,7 @@ import { getCosmosSignDataReview } from '../../tx/cosmos/getCosmosSignDataReview
 import { KeysignFeeAmount } from '../../tx/FeeAmount'
 import { getWasmExecuteTxDisplay } from '../../tx/getWasmExecuteTxDisplay'
 import { SignRippleDisplay } from '../../tx/ripple/SignRippleDisplay'
+import { SolanaStakingReviewSummary } from '../../tx/solana/SolanaStakingReviewSummary'
 import { parseSuiTx } from '../../tx/sui/parser'
 import { SignSuiDisplay } from '../../tx/sui/SignSuiDisplay'
 import { getJoinCosmosSignDataView } from './getJoinCosmosSignDataView'
@@ -98,16 +99,19 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
       ? substrateCall.transfer
       : undefined
   const isOpaqueSubstrateCall = !!substrateCall && !substrateTransfer
-  const displayAmount =
-    value.signData.case === 'signBitcoin' || value.signData.case === 'signTon'
-      ? 0n
-      : substrateCall
-        ? (substrateTransfer?.amount ?? 0n)
-        : cosmosCard
-          ? (cosmosCardAmount ?? 0n)
-          : wasmDisplay
-            ? BigInt(wasmDisplay.fundAmount)
-            : BigInt(value.toAmount)
+  const hasMessageReview =
+    value.signData.case === 'signSolana' ||
+    value.signData.case === 'signBitcoin' ||
+    value.signData.case === 'signTon'
+  const displayAmount = hasMessageReview
+    ? 0n
+    : substrateCall
+      ? (substrateTransfer?.amount ?? 0n)
+      : cosmosCard
+        ? (cosmosCardAmount ?? 0n)
+        : wasmDisplay
+          ? BigInt(wasmDisplay.fundAmount)
+          : BigInt(value.toAmount)
   const displayReceiver = substrateCall
     ? substrateTransfer?.recipient
     : cosmosCard
@@ -161,12 +165,8 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
   const keysignPayloadQuery = getResolvedQuery(value)
   const thorchainInboundAddresses = useThorchainInboundAddresses(value)
 
-  // The parent renders all signed Bitcoin outputs or TON messages, including
-  // beside swap summaries. Scalar metadata cannot describe these requests.
-  if (
-    value.signData.case === 'signBitcoin' ||
-    value.signData.case === 'signTon'
-  ) {
+  // The parent renders the complete review for raw transaction requests.
+  if (hasMessageReview) {
     return (
       <>
         <BlockaidTxScan keysignPayloadQuery={keysignPayloadQuery} />
@@ -178,6 +178,9 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
             description={<KeysignFeeAmount keysignPayload={value} />}
           />
         </List>
+        {value.signData.case === 'signSolana' && (
+          <SolanaStakingReviewSummary value={value} />
+        )}
       </>
     )
   }

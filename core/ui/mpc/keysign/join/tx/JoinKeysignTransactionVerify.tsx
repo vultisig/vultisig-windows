@@ -20,7 +20,9 @@ import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 
 import { SignBitcoinDisplay } from '../../tx/components/SignBitcoinDisplay'
+import { SignSolanaDisplay } from '../../tx/components/SignSolanaDisplay'
 import { SignTonDisplay } from '../../tx/components/SignTonDisplay'
+import { useSolanaReview } from '../../tx/solana/useSolanaReview'
 import { getSwapPayloadRefusalMessage } from '../../tx/swap/getSwapPayloadRefusalMessage'
 import { getTonKeysignReview } from '../../tx/ton/getTonKeysignReview'
 import { JoinKeysignButton } from './JoinKeysignButton'
@@ -60,6 +62,10 @@ export const JoinKeysignTransactionVerify = ({
   // swap payload, so it would otherwise fall through to the generic transfer
   // view — which would describe a vault deposit as a send to an opaque address.
   const kamino = readKaminoKeysignTransaction(value)
+  const solanaReview = useSolanaReview({
+    signData: value.signData,
+    hasVerifiedKaminoSummary: 'decoded' in kamino,
+  })
   const tonReview = getTonKeysignReview(value)
   const substrateCall = readSubstrateDappCall(value)
 
@@ -122,6 +128,7 @@ export const JoinKeysignTransactionVerify = ({
     // Whichever view renders it, a swap payload the signer would refuse is not joinable.
     const swapPayloadRefusalMessage = getSwapPayloadRefusalMessage(value)
     if (swapPayloadRefusalMessage) return swapPayloadRefusalMessage
+    if (solanaReview.disabledMessage) return solanaReview.disabledMessage
 
     if (termsAccepted.some(term => !term)) return t('terms_required')
   })()
@@ -131,6 +138,9 @@ export const JoinKeysignTransactionVerify = ({
       <PageContent gap={12} scrollable>
         <DappRequestBanner value={value.dappMetadata} />
         {content}
+        {value.signData.case === 'signSolana' ? (
+          <SignSolanaDisplay value={solanaReview} />
+        ) : null}
         {value.signData.case === 'signBitcoin' ? (
           <SignBitcoinDisplay signBitcoin={value.signData.value} />
         ) : null}
