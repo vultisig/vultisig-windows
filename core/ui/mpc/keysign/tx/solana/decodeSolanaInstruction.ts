@@ -17,15 +17,18 @@ import {
 } from '@solana/spl-token'
 import {
   ComputeBudgetInstruction,
+  ComputeBudgetInstructionType,
   ComputeBudgetProgram,
   PublicKey,
   StakeInstruction,
+  StakeInstructionType,
   StakeProgram,
   SystemInstruction,
   SystemProgram,
   TransactionInstruction,
 } from '@solana/web3.js'
 
+import { readSolanaStakeInitializeAuthority } from './readSolanaStakeInitializeAuthority'
 import {
   getSolanaAuthorityPermission,
   SolanaAuthorityPermission,
@@ -135,61 +138,59 @@ const decodeSystem = (ix: TransactionInstruction): SolanaReviewAction => {
   return unknown
 }
 
-const decodeStake = (ix: TransactionInstruction): SolanaReviewAction => {
-  const stakeAccount = keyAt(ix, 0)
-  switch (StakeInstruction.decodeInstructionType(ix)) {
-    case 'Initialize': {
-      if (ix.data.length !== 116 || ix.keys.length !== 2) return unknown
-      const { authorized, lockup } = StakeInstruction.decodeInitialize(ix)
-      // The wallet initializes stake with one authority and no lockup. Other
-      // configurations need a review that can show both authorities and the lock.
-      if (
-        !lockup ||
-        !authorized.staker.equals(authorized.withdrawer) ||
-        lockup.unixTimestamp !== 0 ||
-        lockup.epoch !== 0 ||
-        !lockup.custodian.equals(PublicKey.default)
-      ) {
-        return unknown
-      }
-      return {
-        kind: 'stakeInitialize',
-        fields: { stakeAccount, authority: authorized.staker.toBase58() },
-      }
+type InstructionReader = (ix: TransactionInstruction) => SolanaReviewAction
+const readUnknown = () => unknown
+
+const stakeReaders: Record<StakeInstructionType, InstructionReader> = {
+  Initialize: ix => {
+    if (ix.keys.length !== 2) return unknown
+    const authority = readSolanaStakeInitializeAuthority(ix.data)
+    return authority
+      ? {
+          kind: 'stakeInitialize',
+          fields: {
+            stakeAccount: keyAt(ix, 0),
+            authority: authority.toBase58(),
+          },
+        }
+      : unknown
+  },
+  Delegate: ix => {
+    if (ix.data.length !== 4 || ix.keys.length !== 6) return unknown
+    const { stakePubkey, votePubkey, authorizedPubkey } =
+      StakeInstruction.decodeDelegate(ix)
+    return {
+      kind: 'stakeDelegate',
+      fields: {
+        stakeAccount: stakePubkey.toBase58(),
+        validator: votePubkey.toBase58(),
+        authority: authorizedPubkey.toBase58(),
+      },
     }
-    case 'Delegate': {
-      if (ix.data.length !== 4 || ix.keys.length !== 6) return unknown
-      const { votePubkey, authorizedPubkey } =
-        StakeInstruction.decodeDelegate(ix)
-      return {
-        kind: 'stakeDelegate',
-        fields: {
-          stakeAccount,
-          validator: votePubkey.toBase58(),
-          authority: authorizedPubkey.toBase58(),
-        },
-      }
+  },
+  Deactivate: ix => {
+    if (ix.data.length !== 4 || ix.keys.length !== 3) return unknown
+    return {
+      kind: 'stakeDeactivate',
+      fields: { stakeAccount: keyAt(ix, 0), authority: keyAt(ix, 2) },
     }
-    case 'Deactivate':
-      if (ix.data.length !== 4 || ix.keys.length !== 3) return unknown
-      return {
-        kind: 'stakeDeactivate',
-        fields: { stakeAccount, authority: keyAt(ix, 2) },
-      }
-    case 'Withdraw':
-      if (ix.data.length !== 12 || ix.keys.length !== 5) return unknown
-      return {
-        kind: 'stakeWithdraw',
-        fields: {
-          stakeAccount,
-          destination: keyAt(ix, 1),
-          authority: keyAt(ix, 4),
-        },
-        amount: { value: ix.data.readBigUInt64LE(4), decimals: 9, sol: true },
-      }
-    default:
-      return unknown
-  }
+  },
+  Withdraw: ix => {
+    if (ix.data.length !== 12 || ix.keys.length !== 5) return unknown
+    return {
+      kind: 'stakeWithdraw',
+      fields: {
+        stakeAccount: keyAt(ix, 0),
+        destination: keyAt(ix, 1),
+        authority: keyAt(ix, 4),
+      },
+      amount: { value: ix.data.readBigUInt64LE(4), decimals: 9, sol: true },
+    }
+  },
+  Authorize: readUnknown,
+  AuthorizeWithSeed: readUnknown,
+  Merge: readUnknown,
+  Split: readUnknown,
 }
 
 const decodeToken = (ix: TransactionInstruction): SolanaReviewAction => {
@@ -339,30 +340,29 @@ const decodeToken = (ix: TransactionInstruction): SolanaReviewAction => {
   }
 }
 
-const decodeFee = (ix: TransactionInstruction): SolanaReviewAction => {
-  switch (ComputeBudgetInstruction.decodeInstructionType(ix)) {
-    case 'SetComputeUnitPrice':
-      return {
-        kind: 'fee',
-        fields: {
-          computePrice:
-            ComputeBudgetInstruction.decodeSetComputeUnitPrice(
-              ix
-            ).microLamports.toString(),
-        },
-      }
-    case 'SetComputeUnitLimit':
-      return {
-        kind: 'fee',
-        fields: {
-          computeUnits: String(
-            ComputeBudgetInstruction.decodeSetComputeUnitLimit(ix).units
-          ),
-        },
-      }
-    default:
-      return unknown
-  }
+const computeBudgetReaders: Record<
+  ComputeBudgetInstructionType,
+  InstructionReader
+> = {
+  SetComputeUnitPrice: ix => ({
+    kind: 'fee',
+    fields: {
+      computePrice:
+        ComputeBudgetInstruction.decodeSetComputeUnitPrice(
+          ix
+        ).microLamports.toString(),
+    },
+  }),
+  SetComputeUnitLimit: ix => ({
+    kind: 'fee',
+    fields: {
+      computeUnits: String(
+        ComputeBudgetInstruction.decodeSetComputeUnitLimit(ix).units
+      ),
+    },
+  }),
+  RequestUnits: readUnknown,
+  RequestHeapFrame: readUnknown,
 }
 
 /** Review bytes only. Unknown or malformed actions always remain explicit. */
@@ -371,7 +371,8 @@ export const decodeSolanaInstruction = (
 ): SolanaReviewAction => {
   try {
     if (ix.programId.equals(SystemProgram.programId)) return decodeSystem(ix)
-    if (ix.programId.equals(StakeProgram.programId)) return decodeStake(ix)
+    if (ix.programId.equals(StakeProgram.programId))
+      return stakeReaders[StakeInstruction.decodeInstructionType(ix)](ix)
     if (ix.programId.equals(TOKEN_PROGRAM_ID)) return decodeToken(ix)
     // Token-2022 extensions can invoke transfer hooks. The direct transfer is
     // readable, but does not prove the complete effects of those program calls.
@@ -398,7 +399,9 @@ export const decodeSolanaInstruction = (
       }
     }
     if (ix.programId.equals(ComputeBudgetProgram.programId))
-      return decodeFee(ix)
+      return computeBudgetReaders[
+        ComputeBudgetInstruction.decodeInstructionType(ix)
+      ](ix)
     if (
       [
         'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr',

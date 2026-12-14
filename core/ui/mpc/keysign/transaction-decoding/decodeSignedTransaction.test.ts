@@ -2,6 +2,7 @@ import { create } from '@bufbuild/protobuf'
 import { toBase64 } from '@cosmjs/encoding'
 import {
   Keypair,
+  Lockup,
   StakeProgram,
   SystemProgram,
   Transaction,
@@ -516,37 +517,48 @@ describe('decodeSignedTransaction', () => {
     ).toBe('unknown')
   })
 
-  it('decodes a fully corroborated Solana delegation sequence', () => {
-    const authority = Keypair.generate().publicKey
-    const stakeAccount = Keypair.generate().publicKey
-    const voteAccount = Keypair.generate().publicKey
-    const transaction = new Transaction({
-      feePayer: authority,
-      recentBlockhash: Keypair.generate().publicKey.toBase58(),
-    }).add(
-      SystemProgram.createAccount({
-        fromPubkey: authority,
-        newAccountPubkey: stakeAccount,
-        lamports: 1_000_000,
-        space: StakeProgram.space,
-        programId: StakeProgram.programId,
-      }),
-      StakeProgram.initialize({
-        stakePubkey: stakeAccount,
-        authorized: { staker: authority, withdrawer: authority },
-      }),
-      StakeProgram.delegate({
-        stakePubkey: stakeAccount,
-        authorizedPubkey: authority,
-        votePubkey: voteAccount,
-      })
-    )
-    const raw = transaction
-      .serialize({ requireAllSignatures: false, verifySignatures: false })
-      .toString('base64')
+  it.each(['standard', 'distinct withdrawal authority', 'active lockup'])(
+    'requires standard initialization for a delegation summary (%s)',
+    configuration => {
+      const authority = Keypair.generate().publicKey
+      const stakeAccount = Keypair.generate().publicKey
+      const voteAccount = Keypair.generate().publicKey
+      const transaction = new Transaction({
+        feePayer: authority,
+        recentBlockhash: Keypair.generate().publicKey.toBase58(),
+      }).add(
+        SystemProgram.createAccount({
+          fromPubkey: authority,
+          newAccountPubkey: stakeAccount,
+          lamports: 1_000_000,
+          space: StakeProgram.space,
+          programId: StakeProgram.programId,
+        }),
+        StakeProgram.initialize({
+          stakePubkey: stakeAccount,
+          authorized: {
+            staker: authority,
+            withdrawer:
+              configuration === 'distinct withdrawal authority'
+                ? Keypair.generate().publicKey
+                : authority,
+          },
+          lockup:
+            configuration === 'active lockup'
+              ? new Lockup(0, 1, authority)
+              : undefined,
+        }),
+        StakeProgram.delegate({
+          stakePubkey: stakeAccount,
+          authorizedPubkey: authority,
+          votePubkey: voteAccount,
+        })
+      )
+      const raw = transaction
+        .serialize({ requireAllSignatures: false, verifySignatures: false })
+        .toString('base64')
 
-    expect(
-      decodeSignedTransaction(
+      const decoded = decodeSignedTransaction(
         payload(Chain.Solana, {
           signData: {
             case: 'signSolana',
@@ -554,12 +566,18 @@ describe('decodeSignedTransaction', () => {
           },
         })
       )
-    ).toMatchObject({
-      operation: 'delegate',
-      amount: { kind: 'accountFunding', raw: 1_000_000n },
-      counterparty: voteAccount.toBase58(),
-    })
-  })
+
+      if (configuration === 'standard') {
+        expect(decoded).toMatchObject({
+          operation: 'delegate',
+          amount: { kind: 'accountFunding', raw: 1_000_000n },
+          counterparty: voteAccount.toBase58(),
+        })
+      } else {
+        expect(decoded.operation).toBe('unknown')
+      }
+    }
+  )
 
   it('decodes corroborating wire transaction types', () => {
     expect(

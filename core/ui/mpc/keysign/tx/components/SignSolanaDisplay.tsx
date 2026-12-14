@@ -24,7 +24,7 @@ export const SignSolanaDisplay = ({
     accepted,
     onAccept,
     needsLookup,
-    lookupFailed,
+    failedTables,
     retryLookup,
     requiresAcknowledgment,
   } = value
@@ -36,7 +36,7 @@ export const SignSolanaDisplay = ({
       {review.invalid ? (
         <WarningBlock>{t('solana_review_unavailable')}</WarningBlock>
       ) : null}
-      {lookupFailed ? (
+      {failedTables.length > 0 ? (
         <VStack gap={8}>
           <WarningBlock>
             {t('failed_to_load')}
@@ -63,9 +63,18 @@ export const SignSolanaDisplay = ({
           >
             <Text size={14} weight={500}>
               {t('transaction')} #{transaction.index + 1} ·{' '}
-              {t('solana_review_instructions', {
-                count: transaction.instructions.length,
-              })}
+              {transaction.invalid ||
+              transaction.lookupTables.some(address =>
+                failedTables.includes(address)
+              )
+                ? t('failed_to_load')
+                : transaction.lookupTables.some(address =>
+                      review.missingTables.includes(address)
+                    )
+                  ? t('loading')
+                  : t('solana_review_instructions', {
+                      count: transaction.instructions.length,
+                    })}
             </Text>
             {transaction.invalid ? (
               <WarningBlock>{t('solana_review_unavailable')}</WarningBlock>

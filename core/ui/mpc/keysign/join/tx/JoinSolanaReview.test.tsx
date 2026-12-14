@@ -22,6 +22,7 @@ import {
 } from '@solana/web3.js'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -42,7 +43,10 @@ import { JoinKeysignTransactionVerify } from './JoinKeysignTransactionVerify'
 
 vi.mock('lottie-react', () => ({ default: () => null }))
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, options?: { count?: number }) =>
+      options?.count === undefined ? key : `${key} (${options.count})`,
+  }),
 }))
 vi.mock(
   '@core/ui/defi/chain/solana/kamino/verify/KaminoTransactionSummary',
@@ -153,7 +157,7 @@ const show = (element: ReactNode) => {
       <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
     </QueryClientProvider>
   )
-  return render(element, { wrapper })
+  return { ...render(element, { wrapper }), client }
 }
 const ReviewHarness = ({ transactions }: { transactions: string[] }) => {
   const value = useSolanaReview({ signData: payload(transactions).signData })
@@ -433,8 +437,16 @@ describe('Solana review on both approval routes', () => {
     ).toBe(true)
   })
 
+  it('shows a zero instruction count for a decoded empty message', () => {
+    show(<ReviewHarness transactions={[raw([])]} />)
+    expect(
+      screen.getByText('transaction #1 · solana_review_instructions (0)')
+    ).toBeDefined()
+  })
+
   it('blocks malformed bytes without offering an opaque-action bypass', () => {
     show(<ReviewHarness transactions={['not-a-transaction']} />)
+    expect(screen.getByText('transaction #1 · failed_to_load')).toBeDefined()
     expect(
       screen.getByRole('button', { name: 'approve' }).hasAttribute('disabled')
     ).toBe(true)
@@ -457,7 +469,7 @@ describe('Solana review on both approval routes', () => {
   it('keeps approval disabled after a lookup failure and recovers on Retry', async () => {
     const fetchTable = vi
       .spyOn(Connection.prototype, 'getAddressLookupTable')
-      .mockResolvedValue({ context: { slot: 1 }, value: null })
+      .mockRejectedValue(new Error('RPC unavailable'))
     show(
       <ReviewHarness
         transactions={[raw([transfer(1_000_000_000n)], [reviewTable])]}
@@ -465,7 +477,9 @@ describe('Solana review on both approval routes', () => {
     )
     const approval = screen.getByRole('button', { name: 'approve' })
     expect(approval.hasAttribute('disabled')).toBe(true)
+    expect(screen.getByText('transaction #1 · loading')).toBeDefined()
     const retry = await screen.findByRole('button', { name: 'retry' })
+    expect(screen.getByText('transaction #1 · failed_to_load')).toBeDefined()
     expect(
       screen.getByText(/failed_to_load solana_review_lookup_description/)
     ).toBeDefined()
@@ -477,6 +491,40 @@ describe('Solana review on both approval routes', () => {
     expect(await screen.findByText(a.toBase58())).toBeDefined()
     expect(approval.hasAttribute('disabled')).toBe(false)
     expect(screen.queryByRole('button', { name: 'retry' })).toBeNull()
+  })
+
+  it('drops a cached lookup table after RPC confirms it is absent', async () => {
+    const fetchTable = vi
+      .spyOn(Connection.prototype, 'getAddressLookupTable')
+      .mockResolvedValue({ context: { slot: 1 }, value: reviewTable })
+    const { client } = show(
+      <ReviewHarness
+        transactions={[raw([transfer(1_000_000_000n)], [reviewTable])]}
+      />
+    )
+    const approval = screen.getByRole('button', { name: 'approve' })
+    expect(await screen.findByText(a.toBase58())).toBeDefined()
+    expect(approval.hasAttribute('disabled')).toBe(false)
+
+    const refetch = () =>
+      act(() =>
+        client.refetchQueries({ queryKey: ['solana-review-lookup-tables'] })
+      )
+    fetchTable.mockRejectedValue(new Error('RPC unavailable'))
+    await refetch()
+    expect(screen.getByText(a.toBase58())).toBeDefined()
+    expect(approval.hasAttribute('disabled')).toBe(false)
+
+    fetchTable.mockResolvedValue({ context: { slot: 2 }, value: null })
+    await refetch()
+    const retry = await screen.findByRole('button', { name: 'retry' })
+    expect(screen.queryByText(a.toBase58())).toBeNull()
+    expect(approval.hasAttribute('disabled')).toBe(true)
+
+    fetchTable.mockResolvedValue({ context: { slot: 3 }, value: reviewTable })
+    fireEvent.click(retry)
+    expect(await screen.findByText(a.toBase58())).toBeDefined()
+    expect(approval.hasAttribute('disabled')).toBe(false)
   })
 
   it('allows an independently verified Kamino review to join offline', async () => {
