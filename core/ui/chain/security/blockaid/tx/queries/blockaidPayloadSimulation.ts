@@ -1,6 +1,7 @@
 import { normalizeBlockaidEvmParsed } from '@core/ui/chain/security/blockaid/tx/blockaidEvmSimulationNormalize'
 import { BlockaidEvmSimulationView } from '@core/ui/chain/security/blockaid/tx/blockaidEvmSimulationView'
 import { getBlockaidTxSimulationQuery } from '@core/ui/chain/security/blockaid/tx/queries/blockaidTxSimulation'
+import { hasBlockaidSolanaAssetMovements } from '@core/ui/chain/security/blockaid/tx/utils/hasBlockaidSolanaAssetMovements'
 import { usePotentialQuery } from '@lib/ui/query/hooks/usePotentialQuery'
 import { useQuery, UseQueryOptions } from '@tanstack/react-query'
 import { WalletCore } from '@trustwallet/wallet-core'
@@ -48,10 +49,7 @@ export const getBlockaidSimulationQueryWithParsing = (
 
       if (isChainOfKind(input.chain, 'solana')) {
         const solanaSim = sim as BlockaidSolanaSimulation
-        if (
-          'account_assets_diff' in solanaSim.account_summary &&
-          solanaSim.account_summary.account_assets_diff.length > 0
-        ) {
+        if (hasBlockaidSolanaAssetMovements(solanaSim)) {
           return await parseBlockaidSolanaSimulation(solanaSim)
         }
         return null
