@@ -202,11 +202,17 @@ type SubstrateDappCall =
 /**
  * Reads the call a Substrate dApp keysign will sign. Recognises the payload by
  * the same rule `useKeysignMutation` signs it by, and returns `undefined` for
- * anything that rule would not treat as a dApp `signPayload`.
+ * anything that rule would not treat as a dApp `signPayload`. A dApp call that
+ * also carries another chain's signing data is unreadable: signing ignores those
+ * fields, but the verify views would describe them.
  */
 export const readSubstrateDappCall = ({
   coin,
   memo,
+  contractPayload,
+  swapPayload,
+  signData,
+  erc20ApprovePayload,
 }: KeysignPayload): SubstrateDappCall | undefined => {
   const chain = coin?.chain
   if (!chain || !isOneOf(chain, substrateChains) || !memo) return
@@ -218,6 +224,15 @@ export const readSubstrateDappCall = ({
 
   const { method, genesisHash } = parsed.data ?? {}
   if (!method || !genesisHash) return
+
+  if (
+    contractPayload.case ||
+    swapPayload.case ||
+    signData.case ||
+    erc20ApprovePayload
+  ) {
+    return { unreadable: true }
+  }
 
   const decoded = attempt(() => decodeSubstrateTransfer({ method, chain }))
   if ('error' in decoded) return { unreadable: true }

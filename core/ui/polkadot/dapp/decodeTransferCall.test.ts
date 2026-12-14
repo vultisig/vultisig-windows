@@ -292,6 +292,26 @@ describe('readSubstrateDappCall', () => {
     })
   })
 
+  it.each([
+    {
+      contractPayload: {
+        case: 'wasmExecuteContractPayload' as const,
+        value: {},
+      },
+    },
+    { swapPayload: { case: 'swapkitSwapPayload' as const, value: {} } },
+    { signData: { case: 'signSui' as const, value: {} } },
+    { erc20ApprovePayload: {} },
+  ])('reports a call carrying %o as unreadable', extra => {
+    const payload = create(KeysignPayloadSchema, {
+      coin: create(CoinSchema, { chain: OtherChain.Bittensor }),
+      memo: signerPayload(transferCall),
+      ...extra,
+    })
+
+    expect(readSubstrateDappCall(payload)).toEqual({ unreadable: true })
+  })
+
   it('ignores a payload that is not signed as a dApp call', () => {
     expect(read({ memo: 'hello' })).toBeUndefined()
     expect(read({ memo: 'null' })).toBeUndefined()
