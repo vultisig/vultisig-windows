@@ -1,7 +1,6 @@
 import { normalizeBlockaidEvmParsed } from '@core/ui/chain/security/blockaid/tx/blockaidEvmSimulationNormalize'
 import { BlockaidEvmSimulationView } from '@core/ui/chain/security/blockaid/tx/blockaidEvmSimulationView'
 import { getBlockaidTxSimulationQuery } from '@core/ui/chain/security/blockaid/tx/queries/blockaidTxSimulation'
-import { hasBlockaidSolanaAssetMovements } from '@core/ui/chain/security/blockaid/tx/utils/hasBlockaidSolanaAssetMovements'
 import { usePotentialQuery } from '@lib/ui/query/hooks/usePotentialQuery'
 import { useQuery, UseQueryOptions } from '@tanstack/react-query'
 import { WalletCore } from '@trustwallet/wallet-core'
@@ -19,6 +18,8 @@ import { getKeysignChain } from '@vultisig/core-mpc/keysign/utils/getKeysignChai
 import { getBlockaidTxSimulationInput } from '@vultisig/core-mpc/security/blockaid/tx/simulation/input'
 import { KeysignPayload } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
 import base58 from 'bs58'
+
+import { hasBlockaidSolanaAssetMovements } from '../utils/hasBlockaidSolanaAssetMovements'
 
 export const getBlockaidSimulationQueryWithParsing = (
   input: BlockaidTxSimulationInput<BlockaidSimulationSupportedChain>
