@@ -2156,4 +2156,6 @@ export const hr = {
   opening_vault: 'Otvaranje trezora',
   vault_key_shares_unreadable_for_session:
     'Ovaj uređaj ne može čitati svoje dijeljene ključeve za ovaj trezor, pa ne može sudjelovati u ovoj sesiji.',
+  vault_changed_during_keysign:
+    'Ovaj se trezor promijenio na ovom uređaju, pa je ovaj zahtjev za potpisivanje zaustavljen. Ponovno pokrenite transakciju na drugom uređaju.',
 }

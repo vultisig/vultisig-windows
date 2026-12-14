@@ -2194,4 +2194,6 @@ export const de = {
   vault_key_shares_unreadable_for_session:
     'Dieses Gerät kann seine Schlüsselanteile für diesen Tresor nicht lesen und kann daher nicht an dieser Sitzung teilnehmen.',
   opening_vault: 'Öffnung des Tresors',
+  vault_changed_during_keysign:
+    'Der Tresor auf diesem Gerät hat sich geändert, daher wurde diese Signieranforderung abgebrochen. Starten Sie die Transaktion auf dem anderen Gerät erneut.',
 }

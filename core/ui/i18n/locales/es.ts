@@ -2173,4 +2173,6 @@ export const es = {
   vault_key_shares_unreadable_for_session:
     'Este dispositivo no puede leer sus claves compartidas para esta bóveda, por lo que no puede participar en esta sesión.',
   opening_vault: 'Apertura de la bóveda',
+  vault_changed_during_keysign:
+    'Esta bóveda cambió en este dispositivo, por lo que se detuvo la solicitud de firma. Inicie la transacción nuevamente en el otro dispositivo.',
 }

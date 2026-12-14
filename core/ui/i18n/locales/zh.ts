@@ -1993,4 +1993,6 @@ export const zh = {
   vault_key_shares_unreadable_for_session:
     '该设备无法读取此保险库的密钥份额，因此无法参与本次会话。',
   opening_vault: '开启金库',
+  vault_changed_during_keysign:
+    '此设备上的保险库已更改，因此签名请求已停止。请在另一台设备上重新启动交易。',
 }

@@ -19,7 +19,8 @@
  * - neither provider re-reads or unmounts its flow when the stored vault is
  *   rewritten underneath it (the co-sign by the legacy-KDF upgrade after
  *   unlock, the keygen by saving its own result), and a co-sign never pairs
- *   the shares it opened with with a replaced vault's party id
+ *   the shares it opened with with a replaced vault's party id: one whose
+ *   party id, signers or library changed ends the session instead
  * - a keygen join holds the auto-lock only once the shares are read, not on
  *   the error screen of a join that cannot proceed
  *
@@ -419,15 +420,8 @@ describe('JoinKeysignVaultGuard', () => {
     expect(readOptionalShares()).toEqual({})
   })
 
-  it('keeps the shares and party id it opened with when the vault is replaced', async () => {
-    const { rewriteStoredVault } = renderGuard(
-      await seedSealedVault(),
-      passcode
-    )
-
-    expect(await readShares()).toEqual(plainKeyShares)
-
-    const replacement = await encryptVaultAllKeyShares({
+  const sealReplacementShares = () =>
+    encryptVaultAllKeyShares({
       keyShares: {
         ecdsa: 'reshared-ecdsa-share',
         eddsa: 'reshared-eddsa-share',
@@ -437,17 +431,66 @@ describe('JoinKeysignVaultGuard', () => {
       key: passcode,
     })
 
-    rewriteStoredVault({
-      ...baseVault,
-      ...replacement,
-      localPartyId: 'extension-9',
-      signers: ['extension-9', 'iphone-2'],
-    })
+  it('keeps the shares it opened with when the shares are replaced under the same identity', async () => {
+    const { rewriteStoredVault } = renderGuard(
+      await seedSealedVault(),
+      passcode
+    )
+
+    expect(await readShares()).toEqual(plainKeyShares)
+
+    rewriteStoredVault({ ...baseVault, ...(await sealReplacementShares()) })
     await act(async () => {})
 
+    expect(screen.queryByText('vault_changed_during_keysign')).toBeNull()
     expect(await readShares()).toEqual(plainKeyShares)
     expect(screen.getByTestId('party').textContent).toBe(baseVault.localPartyId)
     expect(mounts).toBe(1)
+  })
+
+  it('ends the co-sign when the vault is replaced by a share with another party id', async () => {
+    const { rewriteStoredVault } = renderGuard(
+      await seedSealedVault(),
+      passcode
+    )
+
+    expect(await readShares()).toEqual(plainKeyShares)
+
+    // Another device's share of the same vault, imported mid-flow: same vault
+    // id, different party.
+    rewriteStoredVault({
+      ...baseVault,
+      ...(await sealReplacementShares()),
+      localPartyId: 'iphone-2',
+    })
+
+    expect(
+      await screen.findByText('vault_changed_during_keysign', {}, asyncTimeout)
+    ).toBeTruthy()
+    expect(screen.queryByTestId('shares')).toBeNull()
+
+    fireEvent.click(screen.getByText('back'))
+    expect(navigate).toHaveBeenCalledWith({ id: 'vault' })
+  })
+
+  it('ends the co-sign when the replaced vault has other signers', async () => {
+    const { rewriteStoredVault } = renderGuard(
+      await seedSealedVault(),
+      passcode
+    )
+
+    expect(await readShares()).toEqual(plainKeyShares)
+
+    rewriteStoredVault({
+      ...baseVault,
+      ...(await sealReplacementShares()),
+      signers: ['extension-1', 'iphone-3'],
+    })
+
+    expect(
+      await screen.findByText('vault_changed_during_keysign', {}, asyncTimeout)
+    ).toBeTruthy()
+    expect(screen.queryByTestId('shares')).toBeNull()
   })
 
   it('stays mounted when the stored shares are rewritten under the same passcode', async () => {
