@@ -2170,4 +2170,22 @@ export const es = {
   output_script: 'Script de salida de Bitcoin',
   transaction_inputs: 'Entradas de Bitcoin',
   transaction_outputs: 'Salidas de Bitcoin',
+  deviceCountPicker: {
+    title: '¿Cuántos dispositivos tienes?',
+    decrease: 'Reducir cantidad de dispositivos',
+    increase: 'Aumentar cantidad de dispositivos',
+    recommended: 'Recomendado',
+    fastTitle: 'Rápido y fácil',
+    fastDescription:
+      'Firma con <w>solo 1 dispositivo</w>. Nuestro servidor seguro firma contigo para ofrecer seguridad multifirma. Compatible con la tienda de apps.',
+    twoDevicesTitle: 'Solo tus dispositivos',
+    twoDevicesDescription:
+      'Solo tus dispositivos son firmantes autorizados. Firmar transacciones <w>requiere 2 dispositivos</w>. Autocustodia total al alcance de tu mano.',
+    threeDevicesTitle: 'Mejor equilibrio',
+    threeDevicesDescription:
+      'La combinación perfecta entre comodidad y seguridad. Firmar transacciones requiere <w>al menos 2 dispositivos</w>.',
+    fourPlusTitle: 'Máxima seguridad',
+    fourPlusDescription:
+      'Máxima seguridad, ideal para tesorerías o DAOs. Firmar transacciones requiere <w>al menos 3 dispositivos</w>.',
+  },
 }

@@ -1990,4 +1990,22 @@ export const zh = {
   output_script: '比特币输出脚本',
   transaction_inputs: '比特币输入',
   transaction_outputs: '比特币输出',
+  deviceCountPicker: {
+    title: '您有几台设备？',
+    decrease: '减少设备数量',
+    increase: '增加设备数量',
+    recommended: '推荐',
+    fastTitle: '快速便捷',
+    fastDescription:
+      '仅需<w>1台设备</w>即可签名。我们的安全服务器与您协同签名，提供多签安全保障。兼容应用商店。',
+    twoDevicesTitle: '仅限您的设备',
+    twoDevicesDescription:
+      '仅您的设备为授权签名者。签名交易<w>需要2台设备</w>。完全自主托管尽在掌握。',
+    threeDevicesTitle: '最佳平衡',
+    threeDevicesDescription:
+      '便捷与安全的理想结合。签名交易需要<w>至少2台设备</w>。',
+    fourPlusTitle: '最高安全性',
+    fourPlusDescription:
+      '最高级别安全保障，适合金库或DAO。签名交易需要<w>至少3台设备</w>。',
+  },
 }

@@ -2153,4 +2153,22 @@ export const hr = {
   output_script: 'Izlazni skript za Bitcoin',
   transaction_inputs: 'Bitcoin unosi',
   transaction_outputs: 'Izlazi Bitcoina',
+  deviceCountPicker: {
+    title: 'Koliko uređaja imate?',
+    decrease: 'Smanji broj uređaja',
+    increase: 'Povećaj broj uređaja',
+    recommended: 'Preporučeno',
+    fastTitle: 'Brzo i jednostavno',
+    fastDescription:
+      'Potpisujte sa <w>samo 1 uređajem</w>. Naš sigurni poslužitelj potpisuje s vama za multisig sigurnost. Kompatibilno s trgovinom aplikacija.',
+    twoDevicesTitle: 'Samo vaši uređaji',
+    twoDevicesDescription:
+      'Samo vaši uređaji su ovlašteni potpisnici. Potpisivanje transakcija <w>zahtijeva 2 uređaja</w>. Potpuna samostalna pohrana nadohvat ruke.',
+    threeDevicesTitle: 'Najbolja ravnoteža',
+    threeDevicesDescription:
+      'Savršena kombinacija praktičnosti i sigurnosti. Potpisivanje transakcija zahtijeva <w>najmanje 2 uređaja</w>.',
+    fourPlusTitle: 'Maksimalna sigurnost',
+    fourPlusDescription:
+      'Najviša sigurnost, savršena za riznice ili DAO-ove. Potpisivanje transakcija zahtijeva <w>najmanje 3 uređaja</w>.',
+  },
 }
