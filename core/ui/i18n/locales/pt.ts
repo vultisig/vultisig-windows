@@ -2175,4 +2175,9 @@ export const pt = {
   output_script: 'Script de saída Bitcoin',
   transaction_inputs: 'Entradas de Bitcoin',
   transaction_outputs: 'Saídas do Bitcoin',
+  vault_key_shares_unreadable_for_session:
+    'Este dispositivo não consegue ler as chaves compartilhadas deste cofre, portanto não pode participar desta sessão.',
+  opening_vault: 'Abrindo o cofre',
+  vault_changed_during_keysign:
+    'Este cofre foi alterado neste dispositivo, portanto, ele não pode participar desta solicitação de assinatura.',
 }

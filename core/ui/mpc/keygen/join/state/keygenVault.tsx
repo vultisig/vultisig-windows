@@ -1,96 +1,49 @@
-import {
-  KeygenVault,
-  KeygenVaultProvider,
-} from '@core/ui/mpc/keygen/state/keygenVault'
-import { CurrentHexChainCodeProvider } from '@core/ui/mpc/state/currentHexChainCode'
-import { MpcLocalPartyIdProvider } from '@core/ui/mpc/state/mpcLocalPartyId'
 import { useCoreViewState } from '@core/ui/navigation/hooks/useCoreViewState'
 import { useVaults } from '@core/ui/storage/vaults'
+import { ReadableVaultGate } from '@core/ui/vault/state/ReadableVaultGate'
 import { ChildrenProp } from '@lib/ui/props'
-import { generateLocalPartyId } from '@vultisig/core-mpc/devices/localPartyId'
-import { generateHexChainCode } from '@vultisig/core-mpc/utils/generateHexChainCode'
-import { matchRecordUnion } from '@vultisig/lib-utils/matchRecordUnion'
-import { pick } from '@vultisig/lib-utils/record/pick'
-import { useMemo } from 'react'
+import { useState } from 'react'
 
-import { useCore } from '../../../../state/core'
+import { JoinKeygenVaultValuesProvider } from './JoinKeygenVaultValuesProvider'
 
-export const JoinKeygenVaultProvider: React.FC<ChildrenProp> = ({
-  children,
-}) => {
-  const [{ keygenMsg, keygenOperation }] = useCoreViewState<'joinKeygen'>()
+/**
+ * Provides the vault a joined keygen session acts on. When the session targets
+ * a vault already on this device (reshare, upgrade, post-quantum keygen), its
+ * key shares are read before the session is joined, since storage holds them
+ * encrypted while App Lock is on.
+ *
+ * The stored vault is taken once, when the flow opens: saving the session's
+ * result writes that vault (or, for a reshare joined as a new party, adds it),
+ * and the flow keeps running past the save into its backup steps, which a
+ * fresh read against the new shares would unmount.
+ */
+export const JoinKeygenVaultProvider = ({ children }: ChildrenProp) => {
+  const [{ keygenMsg }] = useCoreViewState<'joinKeygen'>()
 
   const vaults = useVaults()
 
-  const existingVault = useMemo(() => {
-    if ('publicKeyEcdsa' in keygenMsg) {
-      return vaults.find(
-        vault => vault.publicKeys.ecdsa === keygenMsg.publicKeyEcdsa
-      )
-    }
-  }, [keygenMsg, vaults])
-
-  const keygenVault: KeygenVault = useMemo(() => {
-    if (existingVault) {
-      return { existingVault }
-    }
-
-    if ('singleKeygen' in keygenOperation) {
-      throw new Error(
-        'Post-quantum key generation requires the vault to exist on this device. Import the vault first, then scan the QR again.'
-      )
-    }
-
-    const vault = {
-      name: keygenMsg.vaultName,
-    }
-
-    if ('oldResharePrefix' in keygenMsg) {
-      return {
-        newReshareVault: {
-          ...vault,
-          ...pick(keygenMsg, [
-            'oldResharePrefix',
-            'oldParties',
-            'publicKeyEcdsa',
-            'hexChainCode',
-          ]),
-        },
-      }
-    }
-
-    return {
-      newVault: vault,
-    }
-  }, [existingVault, keygenMsg, keygenOperation])
-
-  const { mpcDevice } = useCore()
-
-  const localPartyId = useMemo(
-    () =>
-      existingVault
-        ? existingVault.localPartyId
-        : generateLocalPartyId(mpcDevice),
-    [existingVault, mpcDevice]
+  const [storedVault] = useState(() =>
+    'publicKeyEcdsa' in keygenMsg
+      ? vaults.find(
+          vault => vault.publicKeys.ecdsa === keygenMsg.publicKeyEcdsa
+        )
+      : undefined
   )
 
-  const hexChainCode = useMemo(
-    () =>
-      matchRecordUnion<KeygenVault, string>(keygenVault, {
-        newVault: () => generateHexChainCode(),
-        newReshareVault: vault => vault.hexChainCode,
-        existingVault: vault => vault.hexChainCode,
-      }),
-    [keygenVault]
-  )
+  if (!storedVault) {
+    return (
+      <JoinKeygenVaultValuesProvider>{children}</JoinKeygenVaultValuesProvider>
+    )
+  }
 
   return (
-    <KeygenVaultProvider value={keygenVault}>
-      <MpcLocalPartyIdProvider value={localPartyId}>
-        <CurrentHexChainCodeProvider value={hexChainCode}>
+    <ReadableVaultGate
+      value={storedVault}
+      render={existingVault => (
+        <JoinKeygenVaultValuesProvider existingVault={existingVault}>
           {children}
-        </CurrentHexChainCodeProvider>
-      </MpcLocalPartyIdProvider>
-    </KeygenVaultProvider>
+        </JoinKeygenVaultValuesProvider>
+      )}
+    />
   )
 }

@@ -16,9 +16,12 @@ import { getKeysignMessagePayload } from '@vultisig/core-mpc/keysign/keysignPayl
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { JoinKeysignVaultIdentityCheck } from './JoinKeysignVaultIdentityCheck'
+
 /**
  * The joining device's review of what it is asked to sign. A custom message
- * the device refuses to sign shows why, and the user cannot join.
+ * the device refuses to sign shows why, and the user cannot join; so does a
+ * vault that changed on this device since the flow opened.
  */
 export const JoinKeysignVerifyStep = ({ onFinish }: OnFinishProp) => {
   const { t } = useTranslation()
@@ -30,7 +33,7 @@ export const JoinKeysignVerifyStep = ({ onFinish }: OnFinishProp) => {
   )
 
   return (
-    <>
+    <JoinKeysignVaultIdentityCheck>
       <PageHeader
         primaryControls={<PageHeaderBackButton />}
         title={t('verify')}
@@ -83,6 +86,6 @@ export const JoinKeysignVerifyStep = ({ onFinish }: OnFinishProp) => {
           },
         }}
       />
-    </>
+    </JoinKeysignVaultIdentityCheck>
   )
 }

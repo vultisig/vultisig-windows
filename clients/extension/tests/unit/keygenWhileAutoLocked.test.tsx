@@ -142,6 +142,10 @@ const resharedVault: Vault = {
 
 const autoLockMs = 60_000
 
+// The save seals the share with a real PBKDF2 derivation, which can take well
+// over the default second while other suites derive keys in parallel workers.
+const saveTimeout = { timeout: 15_000 }
+
 const makeQueryClient = () => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -325,7 +329,7 @@ describe('a reshare completing while locked never discards the new share', () =>
 
     fireEvent.click(view.getByTestId('unlock'))
 
-    await waitFor(() => expect(onFinish).toHaveBeenCalledOnce())
+    await waitFor(() => expect(onFinish).toHaveBeenCalledOnce(), saveTimeout)
 
     const vaults = await vaultsStorage.getVaults()
     expect(vaults).toHaveLength(1)
@@ -336,7 +340,7 @@ describe('a reshare completing while locked never discards the new share', () =>
   it('saves immediately when the app is unlocked', async () => {
     const { onFinish } = await renderSaveVaultStep(passcode)
 
-    await waitFor(() => expect(onFinish).toHaveBeenCalledOnce())
+    await waitFor(() => expect(onFinish).toHaveBeenCalledOnce(), saveTimeout)
 
     await expectStoredShares({ ecdsa: newEcdsaShare, eddsa: newEddsaShare })
   })
