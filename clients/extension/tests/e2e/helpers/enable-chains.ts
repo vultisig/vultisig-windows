@@ -10,7 +10,6 @@ export const CHAIN_UI_LABELS: Record<string, string> = {
   optimism: 'Optimism',
   avalanche: 'Avalanche',
   base: 'Base',
-  blast: 'Blast',
   zksync: 'Zksync',
   mantle: 'Mantle',
   cronos: 'CronosChain',
