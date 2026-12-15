@@ -444,7 +444,7 @@ export const getDepositFormConfig = ({
           name: 'amount',
           type: 'number',
           label: t('amount'),
-          required: false,
+          hidden: true,
         },
       ],
       schema: z.object({
@@ -472,7 +472,6 @@ export const getDepositFormConfig = ({
           // .max(totalAmountAvailable, t('chainFunctions.amountExceeded'))
         ),
         bondableAsset: z.string().min(1, t('asset')),
-        amount: optionalPositiveAmountSchema(totalAmountAvailable, t),
       }),
     }),
     leave: () => ({
