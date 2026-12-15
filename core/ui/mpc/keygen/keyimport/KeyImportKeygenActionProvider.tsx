@@ -312,7 +312,7 @@ export const KeyImportKeygenActionProvider = ({ children }: ChildrenProp) => {
         hexChainCode: rootEcdsaResult.chaincode,
         keyShares,
         localPartyId,
-        libType: 'DKLS' satisfies MpcLib,
+        libType: 'KeyImport' satisfies MpcLib,
         isBackedUp: false,
         order: getLastItemOrder(vaultOrders),
         lastPasswordVerificationTime: hasServer(signers)
