@@ -2159,4 +2159,22 @@ export const nl = {
   output_script: 'Bitcoin-uitvoerscript',
   transaction_inputs: 'Bitcoin-inputs',
   transaction_outputs: 'Bitcoin-uitgangen',
+  deviceCountPicker: {
+    title: 'Hoeveel apparaten heb je?',
+    decrease: 'Aantal apparaten verlagen',
+    increase: 'Aantal apparaten verhogen',
+    recommended: 'Aanbevolen',
+    fastTitle: 'Snel & eenvoudig',
+    fastDescription:
+      'Onderteken met <w>slechts 1 apparaat</w>. Onze beveiligde server tekent met je mee voor multisig-beveiliging. Compatibel met de app store.',
+    twoDevicesTitle: 'Alleen jouw apparaten',
+    twoDevicesDescription:
+      'Alleen jouw apparaten zijn gemachtigde ondertekenaars. Transacties ondertekenen <w>vereist 2 apparaten</w>. Volledig zelfbeheer binnen handbereik.',
+    threeDevicesTitle: 'Beste balans',
+    threeDevicesDescription:
+      'De perfecte mix van gemak en veiligheid. Transacties ondertekenen vereist <w>minimaal 2 apparaten</w>.',
+    fourPlusTitle: 'Maximale beveiliging',
+    fourPlusDescription:
+      'Hoogste beveiliging, ideaal voor treasuries of DAO-organisaties. Transacties ondertekenen vereist <w>minimaal 3 apparaten</w>.',
+  },
 }

@@ -2102,4 +2102,22 @@ export const ko = {
   output_script: '비트코인 출력 스크립트',
   transaction_inputs: '비트코인 입력',
   transaction_outputs: '비트코인 출력',
+  deviceCountPicker: {
+    title: '기기를 몇 대 가지고 계신가요?',
+    decrease: '기기 수 줄이기',
+    increase: '기기 수 늘리기',
+    recommended: '권장',
+    fastTitle: '빠르고 간편함',
+    fastDescription:
+      '<w>기기 1대만으로</w> 서명하세요. 보안 서버가 함께 서명하여 멀티시그 보안을 제공합니다. 앱 스토어와 호환됩니다.',
+    twoDevicesTitle: '내 기기만 사용',
+    twoDevicesDescription:
+      '내 기기만 승인된 서명자입니다. 거래 서명에는 <w>기기 2대가 필요합니다</w>. 완전한 자체 보관을 손쉽게 이용하세요.',
+    threeDevicesTitle: '최적의 균형',
+    threeDevicesDescription:
+      '편의성과 보안의 완벽한 조화입니다. 거래 서명에는 <w>최소 2대의 기기</w>가 필요합니다.',
+    fourPlusTitle: '최고 수준의 보안',
+    fourPlusDescription:
+      '트레저리나 DAO에 적합한 최고 수준의 보안입니다. 거래 서명에는 <w>최소 3대의 기기</w>가 필요합니다.',
+  },
 }
