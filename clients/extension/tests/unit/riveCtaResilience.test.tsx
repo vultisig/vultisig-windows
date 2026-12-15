@@ -64,12 +64,14 @@ describe('DeviceCountPicker', () => {
 
     expect(picker.getAttribute('data-selection-ready')).toBe('true')
     expect(picker.getAttribute('data-selection-index')).toBe('0')
+    expect(screen.getByRole('status').textContent).toBe('1')
     expect(minus).toHaveProperty('disabled', true)
 
     fireEvent.click(plus)
     fireEvent.click(plus)
     fireEvent.click(plus)
     expect(picker.getAttribute('data-selection-index')).toBe('3')
+    expect(screen.getByRole('status').textContent).toBe('4+')
     expect(plus).toHaveProperty('disabled', true)
 
     fireEvent.click(minus)

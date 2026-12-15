@@ -533,6 +533,9 @@ export const DeviceCountPicker = ({
                 size={36}
                 weight={600}
                 color="contrast"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
                 data-testid="device-count-value"
               >
                 {option.countLabel}
