@@ -2,7 +2,6 @@ import { PageHeaderBackButton } from '@core/ui/flow/PageHeaderBackButton'
 import { isSignableCustomMessage } from '@core/ui/mpc/keysign/customMessage/isSignableCustomMessage'
 import { JoinKeysignCustomMessageVerify } from '@core/ui/mpc/keysign/join/JoinKeysignCustomMessageVerify'
 import { JoinKeysignQbtcClaimVerify } from '@core/ui/mpc/keysign/join/JoinKeysignQbtcClaimVerify'
-import { JoinKeysignVaultIdentityCheck } from '@core/ui/mpc/keysign/join/JoinKeysignVaultIdentityCheck'
 import { JoinKeysignButton } from '@core/ui/mpc/keysign/join/tx/JoinKeysignButton'
 import { JoinKeysignTransactionVerify } from '@core/ui/mpc/keysign/join/tx/JoinKeysignTransactionVerify'
 import { useCoreViewState } from '@core/ui/navigation/hooks/useCoreViewState'
@@ -16,6 +15,8 @@ import { ErrorBlock } from '@lib/ui/status/ErrorBlock'
 import { getKeysignMessagePayload } from '@vultisig/core-mpc/keysign/keysignPayload/KeysignMessagePayload'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+
+import { JoinKeysignVaultIdentityCheck } from './JoinKeysignVaultIdentityCheck'
 
 /**
  * The joining device's review of what it is asked to sign. A custom message

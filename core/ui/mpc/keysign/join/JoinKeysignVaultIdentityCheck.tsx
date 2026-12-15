@@ -1,12 +1,13 @@
-import { FullPageFlowErrorState } from '@core/ui/flow/FullPageFlowErrorState'
-import { useCoreNavigate } from '@core/ui/navigation/hooks/useCoreNavigate'
-import { useCoreViewState } from '@core/ui/navigation/hooks/useCoreViewState'
-import { useVaults } from '@core/ui/storage/vaults'
-import { useCurrentVault } from '@core/ui/vault/state/currentVault'
 import { Button } from '@lib/ui/buttons/Button'
 import { ChildrenProp } from '@lib/ui/props'
 import { getVaultId, Vault } from '@vultisig/core-mpc/vault/Vault'
 import { useTranslation } from 'react-i18next'
+
+import { FullPageFlowErrorState } from '../../../flow/FullPageFlowErrorState'
+import { useCoreNavigate } from '../../../navigation/hooks/useCoreNavigate'
+import { useCoreViewState } from '../../../navigation/hooks/useCoreViewState'
+import { useVaults } from '../../../storage/vaults'
+import { useCurrentVault } from '../../../vault/state/currentVault'
 
 type HasSameSigningIdentityInput = {
   opened: Vault
