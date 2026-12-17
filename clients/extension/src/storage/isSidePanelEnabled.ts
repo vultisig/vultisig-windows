@@ -3,17 +3,20 @@ import { setStorageValue } from '@lib/extension/storage/set'
 import { useRefetchQueries } from '@lib/ui/query/hooks/useRefetchQueries'
 import { useMutation, useQuery } from '@tanstack/react-query'
 
-const key = 'isSidePanelEnabled'
-const queryKey = [key]
+export const isSidePanelEnabledStorageKey = 'isSidePanelEnabled'
+const queryKey = [isSidePanelEnabledStorageKey]
 
 const setIsSidePanelEnabled = async (
   isSidePanelEnabled: boolean
 ): Promise<void> => {
-  await setStorageValue<boolean>(key, isSidePanelEnabled)
+  await setStorageValue<boolean>(
+    isSidePanelEnabledStorageKey,
+    isSidePanelEnabled
+  )
 }
 
 export const getIsSidePanelEnabled = async (): Promise<boolean> => {
-  return getStorageValue<boolean>(key, false)
+  return getStorageValue<boolean>(isSidePanelEnabledStorageKey, false)
 }
 
 export const useIsSidePanelEnabledQuery = () => {
