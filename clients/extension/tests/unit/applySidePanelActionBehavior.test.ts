@@ -1,9 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
 import {
   applySidePanelActionBehavior,
   extensionActionPopupPath,
 } from '@clients/extension/src/components/side-panel/applySidePanelActionBehavior'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('applySidePanelActionBehavior', () => {
   const setPanelBehavior = vi.fn(async () => undefined)

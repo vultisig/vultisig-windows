@@ -9,7 +9,10 @@ const queryKey = [isSidePanelEnabledStorageKey]
 const setIsSidePanelEnabled = async (
   isSidePanelEnabled: boolean
 ): Promise<void> => {
-  await setStorageValue<boolean>(isSidePanelEnabledStorageKey, isSidePanelEnabled)
+  await setStorageValue<boolean>(
+    isSidePanelEnabledStorageKey,
+    isSidePanelEnabled
+  )
 }
 
 export const getIsSidePanelEnabled = async (): Promise<boolean> => {
