@@ -2,12 +2,13 @@ import { runBackgroundEventsAgent } from '@core/inpage-provider/background/event
 import { runInpageProviderBridgeBackgroundAgent } from '@core/inpage-provider/bridge/background'
 import { resetPendingRequestsBadge } from '@core/inpage-provider/popup/resolvers/background/pendingRequestsBadge'
 
-import { getIsSidePanelEnabled } from '../storage/isSidePanelEnabled'
 import { registerFastVaultPasswordCacheExpiry } from './registerFastVaultPasswordCacheExpiry'
 import { registerNavigationStateCleanup } from './registerNavigationStateCleanup'
+import { registerSidePanelActionBehavior } from './registerSidePanelActionBehavior'
 
 registerFastVaultPasswordCacheExpiry()
 registerNavigationStateCleanup()
+registerSidePanelActionBehavior()
 
 /**
  * Bootstraps the extension background: locks down built-in prototypes (non-Firefox),
@@ -38,14 +39,6 @@ export const initExtensionBackground = () => {
   runInpageProviderBridgeBackgroundAgent()
 
   runBackgroundEventsAgent()
-
-  if (!__IS_FIREFOX_EXTENSION_BUILD__ && chrome.sidePanel) {
-    getIsSidePanelEnabled()
-      .then(enabled =>
-        chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: enabled })
-      )
-      .catch(console.error)
-  }
 
   if (import.meta.env.VITE_DEV_RELOAD) {
     const reloadPort = import.meta.env.VITE_EXTENSION_RELOAD_PORT || '18732'
