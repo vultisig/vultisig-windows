@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const applySidePanelActionBehavior = vi.fn(async () => undefined)
 const getIsSidePanelEnabled = vi.fn(async () => false)
@@ -14,6 +14,11 @@ vi.mock('@clients/extension/src/storage/isSidePanelEnabled', () => ({
   isSidePanelEnabledStorageKey: 'isSidePanelEnabled',
 }))
 
+type StorageChangeListener = (
+  changes: Record<string, { newValue?: unknown }>,
+  areaName: string
+) => void
+
 describe('registerSidePanelActionBehavior', () => {
   beforeEach(() => {
     vi.resetModules()
@@ -22,10 +27,14 @@ describe('registerSidePanelActionBehavior', () => {
     getIsSidePanelEnabled.mockResolvedValue(false)
   })
 
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it('no-ops without chrome.sidePanel so Firefox and unit tests stay safe', async () => {
-    ;(globalThis as { chrome: unknown }).chrome = {
+    vi.stubGlobal('chrome', {
       storage: { onChanged: { addListener: vi.fn() } },
-    }
+    })
 
     const { registerSidePanelActionBehavior } =
       await import('@clients/extension/src/background/registerSidePanelActionBehavior')
@@ -37,12 +46,12 @@ describe('registerSidePanelActionBehavior', () => {
   })
 
   it('applies persisted Chromium side-panel behavior and listens for changes', async () => {
-    const addListener = vi.fn()
+    const addListener = vi.fn<(listener: StorageChangeListener) => void>()
     getIsSidePanelEnabled.mockResolvedValue(true)
-    ;(globalThis as { chrome: unknown }).chrome = {
+    vi.stubGlobal('chrome', {
       sidePanel: {},
       storage: { onChanged: { addListener } },
-    }
+    })
 
     const { registerSidePanelActionBehavior } =
       await import('@clients/extension/src/background/registerSidePanelActionBehavior')
@@ -53,11 +62,7 @@ describe('registerSidePanelActionBehavior', () => {
     expect(applySidePanelActionBehavior).toHaveBeenCalledWith({ enabled: true })
     expect(addListener).toHaveBeenCalledTimes(1)
 
-    const onChanged = addListener.mock.calls[0]?.[0] as (
-      changes: Record<string, { newValue?: unknown }>,
-      areaName: string
-    ) => void
-
+    const [[onChanged]] = addListener.mock.calls
     onChanged({ isSidePanelEnabled: { newValue: false } }, 'local')
     await Promise.resolve()
 
@@ -67,7 +72,7 @@ describe('registerSidePanelActionBehavior', () => {
   })
 
   it('skips a stale startup read after a newer preference change', async () => {
-    const addListener = vi.fn()
+    const addListener = vi.fn<(listener: StorageChangeListener) => void>()
     let resolveStartup: ((enabled: boolean) => void) | undefined
     getIsSidePanelEnabled.mockImplementation(
       () =>
@@ -75,21 +80,17 @@ describe('registerSidePanelActionBehavior', () => {
           resolveStartup = resolve
         })
     )
-    ;(globalThis as { chrome: unknown }).chrome = {
+    vi.stubGlobal('chrome', {
       sidePanel: {},
       storage: { onChanged: { addListener } },
-    }
+    })
 
     const { registerSidePanelActionBehavior } =
       await import('@clients/extension/src/background/registerSidePanelActionBehavior')
 
     registerSidePanelActionBehavior()
 
-    const onChanged = addListener.mock.calls[0]?.[0] as (
-      changes: Record<string, { newValue?: unknown }>,
-      areaName: string
-    ) => void
-
+    const [[onChanged]] = addListener.mock.calls
     onChanged({ isSidePanelEnabled: { newValue: true } }, 'local')
     await Promise.resolve()
 
