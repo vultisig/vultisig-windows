@@ -48,6 +48,17 @@ describe('applySidePanelActionBehavior', () => {
     expect(setPopup).not.toHaveBeenCalled()
   })
 
+  it('no-ops when the action popup API is unavailable', async () => {
+    ;(globalThis as { chrome: unknown }).chrome = {
+      sidePanel: { setPanelBehavior },
+    }
+
+    await applySidePanelActionBehavior({ enabled: true })
+
+    expect(setPanelBehavior).not.toHaveBeenCalled()
+    expect(setPopup).not.toHaveBeenCalled()
+  })
+
   it('clears the popup before the side panel opens so a dying popup cannot abort it', async () => {
     const order: string[] = []
     setPanelBehavior.mockImplementation(async () => {
