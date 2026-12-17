@@ -65,4 +65,40 @@ describe('registerSidePanelActionBehavior', () => {
       enabled: false,
     })
   })
+
+  it('skips a stale startup read after a newer preference change', async () => {
+    const addListener = vi.fn()
+    let resolveStartup: ((enabled: boolean) => void) | undefined
+    getIsSidePanelEnabled.mockImplementation(
+      () =>
+        new Promise<boolean>(resolve => {
+          resolveStartup = resolve
+        })
+    )
+    ;(globalThis as { chrome: unknown }).chrome = {
+      sidePanel: {},
+      storage: { onChanged: { addListener } },
+    }
+
+    const { registerSidePanelActionBehavior } =
+      await import('@clients/extension/src/background/registerSidePanelActionBehavior')
+
+    registerSidePanelActionBehavior()
+
+    const onChanged = addListener.mock.calls[0]?.[0] as (
+      changes: Record<string, { newValue?: unknown }>,
+      areaName: string
+    ) => void
+
+    onChanged({ isSidePanelEnabled: { newValue: true } }, 'local')
+    await Promise.resolve()
+
+    expect(applySidePanelActionBehavior).toHaveBeenCalledTimes(1)
+    expect(applySidePanelActionBehavior).toHaveBeenCalledWith({ enabled: true })
+
+    resolveStartup?.(false)
+    await Promise.resolve()
+
+    expect(applySidePanelActionBehavior).toHaveBeenCalledTimes(1)
+  })
 })
