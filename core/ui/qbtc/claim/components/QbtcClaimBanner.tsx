@@ -12,7 +12,6 @@ import { Chain } from '@vultisig/core-chain/Chain'
 import { useTranslation } from 'react-i18next'
 
 import { useClaimableUtxosQuery } from '../hooks/useClaimableUtxosQuery'
-import { useClaimWithProofDisabledQuery } from '../hooks/useClaimWithProofDisabledQuery'
 import {
   BannerCta,
   BannerDismissButton,
@@ -43,11 +42,16 @@ export const QbtcClaimBanner = () => {
   const dismissBanner = useDismissBanner()
 
   const utxosQuery = useClaimableUtxosQuery({ btcAddress })
-  const disabledQuery = useClaimWithProofDisabledQuery()
 
   const hasMldsaKey = hasMldsa65Key(vault)
-  const claimEnabled = disabledQuery.data === false
-  const hasClaimableUtxos = (utxosQuery.data?.length ?? 0) > 0
+  const claimEnabled = utxosQuery.data?.claimsDisabled === false
+  const hasClaimableUtxos =
+    !utxosQuery.isError &&
+    Boolean(
+      utxosQuery.data?.utxos.some(
+        ({ state }) => state !== 'not-entitled' && state !== 'invalid-address'
+      )
+    )
 
   if (!hasMldsaKey || !claimEnabled || !hasClaimableUtxos) {
     return null

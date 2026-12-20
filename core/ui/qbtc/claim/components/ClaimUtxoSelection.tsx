@@ -1,18 +1,14 @@
-import { useCurrentVaultAddress } from '@core/ui/vault/state/currentVaultCoins'
 import { Button } from '@lib/ui/buttons/Button'
 import { VStack } from '@lib/ui/layout/Stack'
 import { List } from '@lib/ui/list'
 import { Text } from '@lib/ui/text'
-import { Chain } from '@vultisig/core-chain/Chain'
-import { ClaimableUtxo } from '@vultisig/core-chain/chains/cosmos/qbtc/claim/ClaimableUtxo'
+import {
+  ClaimableUtxo,
+  QbtcClaimUtxo,
+} from '@vultisig/core-chain/chains/cosmos/qbtc/claim/ClaimableUtxo'
 import { formatAmount } from '@vultisig/lib-utils/formatAmount'
 import { useTranslation } from 'react-i18next'
 
-import { useBitcoinChainTipHeightQuery } from '../hooks/useBitcoinChainTipHeightQuery'
-import {
-  useUtxoBlockHeightsQuery,
-  utxoKey,
-} from '../hooks/useUtxoBlockHeightsQuery'
 import { ClaimableUtxoItem } from './ClaimableUtxoItem'
 import {
   ActiveTabItem,
@@ -26,10 +22,13 @@ import {
 const btcDecimals = 8
 const maxClaimUtxos = 50
 
+const utxoKey = ({ txid, vout }: ClaimableUtxo) => `${txid}:${vout}`
+
 type ClaimUtxoSelectionProps = {
-  utxos: ClaimableUtxo[]
+  utxos: QbtcClaimUtxo[]
   selected: Set<string>
   onSelectedChange: (next: Set<string>) => void
+  syncDelayed?: boolean
   disabled?: boolean
   onConfirm: (selected: ClaimableUtxo[]) => void
 }
@@ -53,14 +52,11 @@ export const ClaimUtxoSelection = ({
   utxos,
   selected,
   onSelectedChange,
+  syncDelayed,
   disabled,
   onConfirm,
 }: ClaimUtxoSelectionProps) => {
   const { t } = useTranslation()
-  const btcAddress = useCurrentVaultAddress(Chain.Bitcoin)
-
-  const blockHeightsQuery = useUtxoBlockHeightsQuery({ btcAddress })
-  const chainTipQuery = useBitcoinChainTipHeightQuery()
 
   if (utxos.length === 0) {
     return (
@@ -72,8 +68,13 @@ export const ClaimUtxoSelection = ({
     )
   }
 
+  const claimableUtxos = utxos.filter(utxo => utxo.state === 'claimable')
+  const selectedUtxos = claimableUtxos.filter(utxo =>
+    selected.has(utxoKey(utxo))
+  )
+
   const toggle = (key: string) => {
-    const next = new Set(selected)
+    const next = new Set(selectedUtxos.map(utxoKey))
     if (next.has(key)) {
       next.delete(key)
     } else if (next.size < maxClaimUtxos) {
@@ -82,25 +83,17 @@ export const ClaimUtxoSelection = ({
     onSelectedChange(next)
   }
 
-  const selectedUtxos = utxos.filter(u => selected.has(utxoKey(u)))
-  const totalClaimable = formatTotalClaimable(utxos)
-  const allSelected = selected.size === utxos.length
-  const hasSelection = selected.size > 0
+  const totalClaimable = formatTotalClaimable(claimableUtxos)
+  const allSelected = selectedUtxos.length === claimableUtxos.length
+  const hasSelection = selectedUtxos.length > 0
 
   const ctaLabel =
     !hasSelection || allSelected
       ? t('qbtc_claim_all')
       : t('qbtc_claim_count', {
-          count: selected.size,
-          total: utxos.length,
+          count: selectedUtxos.length,
+          total: claimableUtxos.length,
         })
-
-  const getBlocksAgo = (utxo: ClaimableUtxo): number | null => {
-    const utxoHeight = blockHeightsQuery.data?.get(utxoKey(utxo))
-    const tipHeight = chainTipQuery.data
-    if (!utxoHeight || !tipHeight || utxoHeight === 0) return null
-    return Math.max(0, tipHeight - utxoHeight)
-  }
 
   return (
     <VStack gap={16}>
@@ -139,9 +132,11 @@ export const ClaimUtxoSelection = ({
             <ClaimableUtxoItem
               key={key}
               value={utxo}
-              isSelected={selected.has(key)}
-              onToggle={() => toggle(key)}
-              blocksAgo={getBlocksAgo(utxo)}
+              isSelected={utxo.state === 'claimable' && selected.has(key)}
+              onToggle={
+                utxo.state === 'claimable' ? () => toggle(key) : undefined
+              }
+              syncDelayed={syncDelayed}
             />
           )
         })}
