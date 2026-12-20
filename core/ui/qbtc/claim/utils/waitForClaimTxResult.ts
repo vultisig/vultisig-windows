@@ -149,49 +149,57 @@ export const waitForClaimTxResult = async ({
 }: WaitForClaimTxResultInput): Promise<ClaimTxResult> => {
   const url = `${qbtcRestUrl}/cosmos/tx/v1beta1/txs/${txHash}`
   const deadline = Date.now() + timeoutMs
+  // Large ML-DSA claim responses can take longer than the polling interval.
+  const requestTimeoutMs = 10_000
 
-  while (Date.now() <= deadline) {
+  while (Date.now() < deadline) {
     const controller = new AbortController()
     const timer = setTimeout(
       () => controller.abort(),
-      Math.min(intervalMs, 10_000)
+      Math.min(requestTimeoutMs, deadline - Date.now())
     )
-    let response: Response
 
     try {
-      response = await fetch(url, { signal: controller.signal })
+      const response = await fetch(url, { signal: controller.signal })
+
+      if (response.ok) {
+        const data: TxQueryResponse = await response.json()
+        const txResponse = data.tx_response
+
+        if (!txResponse) {
+          throw new Error(`QBTC claim tx ${txHash}: missing tx_response`)
+        }
+
+        if (txResponse.code !== 0) {
+          throw new Error(
+            `QBTC claim tx error: ${txResponse.raw_log || txResponse.log}`
+          )
+        }
+
+        return parseClaimResultFromEvents({
+          events: txResponse.events,
+          txHash,
+        })
+      }
+
+      if (response.status !== 404) {
+        const text = await response.text()
+        throw new Error(
+          `QBTC claim inclusion query failed (${response.status}): ${text}`
+        )
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        throw error
+      }
     } finally {
       clearTimeout(timer)
     }
 
-    if (response.ok) {
-      const data: TxQueryResponse = await response.json()
-      const txResponse = data.tx_response
-
-      if (!txResponse) {
-        throw new Error(`QBTC claim tx ${txHash}: missing tx_response`)
-      }
-
-      if (txResponse.code !== 0) {
-        throw new Error(
-          `QBTC claim tx error: ${txResponse.raw_log || txResponse.log}`
-        )
-      }
-
-      return parseClaimResultFromEvents({
-        events: txResponse.events,
-        txHash,
-      })
+    const remainingMs = deadline - Date.now()
+    if (remainingMs > 0) {
+      await sleep(Math.min(intervalMs, remainingMs))
     }
-
-    if (response.status !== 404) {
-      const text = await response.text()
-      throw new Error(
-        `QBTC claim inclusion query failed (${response.status}): ${text}`
-      )
-    }
-
-    await sleep(intervalMs)
   }
 
   throw new Error(`QBTC claim tx ${txHash} not included within ${timeoutMs}ms`)
