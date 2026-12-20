@@ -26,6 +26,20 @@ const diff = (asset: Diff['asset'], raw: bigint): Diff => {
     out: raw < 0n ? side : null,
   }
 }
+const runQuery = async () => {
+  const query = getBlockaidSimulationQueryWithParsing({
+    chain: Chain.Solana,
+    data: { account_address: wsol, transactions: ['synthetic'] },
+  })
+  if (typeof query.queryFn !== 'function')
+    throw new Error('Missing simulation query function')
+  return query.queryFn({
+    client: new (await import('@tanstack/react-query')).QueryClient(),
+    queryKey: query.queryKey,
+    signal: new AbortController().signal,
+    meta: undefined,
+  })
+}
 const run = async (sol: bigint, receipt: bigint) => {
   vi.mocked(getTxBlockaidSimulation).mockResolvedValue({
     account_summary: {
@@ -39,18 +53,7 @@ const run = async (sol: bigint, receipt: bigint) => {
       ],
     },
   })
-  const query = getBlockaidSimulationQueryWithParsing({
-    chain: Chain.Solana,
-    data: { account_address: wsol, transactions: ['synthetic'] },
-  })
-  if (typeof query.queryFn !== 'function')
-    throw new Error('Missing simulation query function')
-  return query.queryFn({
-    client: new (await import('@tanstack/react-query')).QueryClient(),
-    queryKey: query.queryKey,
-    signal: new AbortController().signal,
-    meta: undefined,
-  })
+  return runQuery()
 }
 
 describe('shared approval and success Solana simulation query', () => {
@@ -73,6 +76,16 @@ describe('shared approval and success Solana simulation query', () => {
         toAssetDecimal: 9,
       },
     })
+  })
+  it('reports no simulation when Blockaid fails to simulate the transaction', async () => {
+    // Blockaid's answer for a transaction it cannot simulate arrives as JSON
+    // without the `account_summary` its declared type promises.
+    vi.mocked(getTxBlockaidSimulation).mockResolvedValue(
+      JSON.parse(
+        '{"status":"Error","error":"Failed to simulate transaction","error_details":null}'
+      )
+    )
+    await expect(runQuery()).resolves.toBeNull()
   })
   it('shows the complete native spend for a deposit', async () => {
     await expect(run(-1000000000n, 1000000n)).resolves.toEqual({

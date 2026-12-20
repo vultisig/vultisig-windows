@@ -12,6 +12,7 @@ import { toTronContractCallInfo } from '@core/ui/chain/tx/utils/toTronContractCa
 import { useDecodedContractCall } from '@core/ui/chain/tx/utils/useDecodedContractCall'
 import { useThorchainInboundAddresses } from '@core/ui/mpc/keysign/transaction-decoding/useThorchainInboundAddresses'
 import { VerifyTransactionOverview } from '@core/ui/mpc/keysign/verify/VerifyTransactionOverview'
+import { readSubstrateDappCall } from '@core/ui/polkadot/dapp/decodeTransferCall'
 import { useAddressBookNameForAddress } from '@core/ui/vault/hooks/useAddressBookNameForAddress'
 import { useVaultNameForAddress } from '@core/ui/vault/hooks/useVaultNameForAddress'
 import { useCurrentVault } from '@core/ui/vault/state/currentVault'
@@ -89,17 +90,29 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
       : undefined
   const cosmosCardAmount = cosmosCard?.amount
   const displayCoin = wasmDisplay?.coin ?? coin
+  // A Substrate dApp call is signed from the signer payload in `memo`, so the
+  // amount and recipient come from it, never from toAmount/toAddress.
+  const substrateCall = readSubstrateDappCall(value)
+  const substrateTransfer =
+    substrateCall && 'transfer' in substrateCall
+      ? substrateCall.transfer
+      : undefined
+  const isOpaqueSubstrateCall = !!substrateCall && !substrateTransfer
   const displayAmount =
     value.signData.case === 'signBitcoin' || value.signData.case === 'signTon'
       ? 0n
-      : cosmosCard
-        ? (cosmosCardAmount ?? 0n)
-        : wasmDisplay
-          ? BigInt(wasmDisplay.fundAmount)
-          : BigInt(value.toAmount)
-  const displayReceiver = cosmosCard
-    ? cosmosCard.receiver
-    : (wasmDisplay?.receiver ?? toAddress)
+      : substrateCall
+        ? (substrateTransfer?.amount ?? 0n)
+        : cosmosCard
+          ? (cosmosCardAmount ?? 0n)
+          : wasmDisplay
+            ? BigInt(wasmDisplay.fundAmount)
+            : BigInt(value.toAmount)
+  const displayReceiver = substrateCall
+    ? substrateTransfer?.recipient
+    : cosmosCard
+      ? cosmosCard.receiver
+      : (wasmDisplay?.receiver ?? toAddress)
 
   const receiverVaultName = useVaultNameForAddress({
     address: displayReceiver,
@@ -134,9 +147,11 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
   // carries its operation as an internal memo marker. Name the operation and
   // show only the resource being staked, matching what the initiator displays.
   const tronStaking = getTronStakingDisplay({ chain: coin.chain, memo })
-  const amountLabel = tronStaking
-    ? t(tronStakingTitleKey[tronStaking.operation])
-    : undefined
+  const amountLabel = isOpaqueSubstrateCall
+    ? t('sign_transaction')
+    : tronStaking
+      ? t(tronStakingTitleKey[tronStaking.operation])
+      : undefined
   const memoValue = tronStaking
     ? tronStaking.resource
     : cosmosSignDataReview
@@ -213,13 +228,18 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
         keysignPayloadQuery={keysignPayloadQuery}
         decoderContext={{ thorchainInboundAddresses }}
         getPayloadAmount={
-          cosmosCardAmount !== undefined
-            ? () => cosmosCardAmount
-            : wasmDisplay
-              ? () => wasmDisplay.fundAmount
-              : undefined
+          substrateTransfer
+            ? () => substrateTransfer.amount
+            : cosmosCardAmount !== undefined
+              ? () => cosmosCardAmount
+              : wasmDisplay
+                ? () => wasmDisplay.fundAmount
+                : undefined
         }
-        hideAmount={!!cosmosCard && cosmosCardAmount === undefined}
+        hideAmount={
+          isOpaqueSubstrateCall ||
+          (!!cosmosCard && cosmosCardAmount === undefined)
+        }
         renderFeeExtra={
           showFeeIcon
             ? () => (

@@ -2,6 +2,7 @@ import { DappRequestBanner } from '@core/ui/dapp/DappRequestBanner'
 import { KaminoTransactionSummary } from '@core/ui/defi/chain/solana/kamino/verify/KaminoTransactionSummary'
 import { KaminoUnreadableTransaction } from '@core/ui/defi/chain/solana/kamino/verify/KaminoUnreadableTransaction'
 import { readKaminoKeysignTransaction } from '@core/ui/defi/chain/solana/kamino/verify/readKaminoKeysignTransaction'
+import { readSubstrateDappCall } from '@core/ui/polkadot/dapp/decodeTransferCall'
 import { verticalPadding } from '@lib/ui/css/verticalPadding'
 import { Checkbox } from '@lib/ui/inputs/checkbox/Checkbox'
 import { VStack } from '@lib/ui/layout/Stack'
@@ -60,6 +61,7 @@ export const JoinKeysignTransactionVerify = ({
   // view — which would describe a vault deposit as a send to an opaque address.
   const kamino = readKaminoKeysignTransaction(value)
   const tonReview = getTonKeysignReview(value)
+  const substrateCall = readSubstrateDappCall(value)
 
   const lp = value.memo ? parseThorLpMemo(value.memo) : null
   // Ahead of the swap check on purpose: only ERC20-sourced limit orders carry a
@@ -114,6 +116,8 @@ export const JoinKeysignTransactionVerify = ({
     if ('unreadable' in kamino) return t('kamino_earn_unreadable_title')
     if (tonReview && 'unreadable' in tonReview)
       return t('failed_to_process_transaction')
+    if (substrateCall && 'unreadable' in substrateCall)
+      return t('kamino_earn_unreadable_title')
 
     // Whichever view renders it, a swap payload the signer would refuse is not joinable.
     const swapPayloadRefusalMessage = getSwapPayloadRefusalMessage(value)
