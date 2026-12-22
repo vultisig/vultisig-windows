@@ -1990,4 +1990,10 @@ export const zh = {
   output_script: '比特币输出脚本',
   transaction_inputs: '比特币输入',
   transaction_outputs: '比特币输出',
+  sui_encoded_split_amount: '编码拆分金额',
+  sui_gas_owner: '燃气费支付者',
+  sui_review_warning:
+    '某些交易效果无法仅凭命令本身完全确定。请仔细检查每条命令及其输入。签名操作授权整个交易，包括 Move 调用内部的操作。',
+  sui_review_acknowledge: '我明白签名授权所有命令，包括无法完全解码的效果。',
+  sui_review_changed: '交易内容已更改。请在签字前查看更新后的交易内容。',
 }

@@ -38,8 +38,6 @@ import { getCosmosSignDataReview } from '../../tx/cosmos/getCosmosSignDataReview
 import { KeysignFeeAmount } from '../../tx/FeeAmount'
 import { getWasmExecuteTxDisplay } from '../../tx/getWasmExecuteTxDisplay'
 import { SignRippleDisplay } from '../../tx/ripple/SignRippleDisplay'
-import { parseSuiTx } from '../../tx/sui/parser'
-import { SignSuiDisplay } from '../../tx/sui/SignSuiDisplay'
 import { getJoinCosmosSignDataView } from './getJoinCosmosSignDataView'
 import { JoinKeysignCosmosSignDataOverview } from './JoinKeysignCosmosSignDataOverview'
 
@@ -187,11 +185,9 @@ export const JoinKeysignTxOverview = ({ value }: ValueProp<KeysignPayload>) => {
   // Decode the bytes and show the actual command/input breakdown instead, so
   // the joiner sees exactly what it is co-signing.
   if (value.signData.case === 'signSui') {
-    const suiTxData = parseSuiTx(value.signData.value.unsignedTxMsg)
     return (
       <>
         <BlockaidTxScan keysignPayloadQuery={keysignPayloadQuery} />
-        {suiTxData ? <SignSuiDisplay data={suiTxData} /> : null}
       </>
     )
   }

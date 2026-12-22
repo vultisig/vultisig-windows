@@ -14,6 +14,8 @@ import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 
 import { BlockaidTxScan } from '../../../chain/security/blockaid/tx/BlockaidTxScan'
+import { SuiKeysignReviewSection } from '../tx/sui/SuiKeysignReviewSection'
+import { useSuiKeysignReview } from '../tx/sui/useSuiKeysignReview'
 import { RefetchableKeysignPayloadQuery } from './refreshKeysignPayload'
 import { resolveStartKeysignPromptProps } from './resolveStartKeysignPromptProps'
 import { StartKeysignPromptWithRefresh } from './StartKeysignPromptWithRefresh'
@@ -57,6 +59,7 @@ export const VerifyKeysignStart = ({
   swapQuote,
 }: VerifyKeysignStartInput) => {
   const { t } = useTranslation()
+  const suiReview = useSuiKeysignReview(keysignPayloadQuery.data)
 
   const [termsAccepted, setTermsAccepted] = useState<boolean[]>(
     new Array(terms.length).fill(false)
@@ -70,7 +73,7 @@ export const VerifyKeysignStart = ({
     keysignPayloadQuery,
     isScanning,
     extraPendingMessage,
-    disabledMessage,
+    disabledMessage: disabledMessage ?? suiReview.disabledMessage,
     toAddressLabel,
     swapQuote,
   })
@@ -81,6 +84,7 @@ export const VerifyKeysignStart = ({
         <BlockaidTxScan keysignPayloadQuery={keysignPayloadQuery} />
 
         {children}
+        <SuiKeysignReviewSection {...suiReview} />
 
         {terms.length > 0 && (
           <VStack>

@@ -1269,6 +1269,14 @@ export const en = {
   sui_call_transfer_share_object: 'Share object',
   sui_call_transfer_transfer: 'Transfer object',
   sui_commands: 'Commands ({{count}})',
+  sui_encoded_split_amount: 'Encoded split amount',
+  sui_gas_owner: 'Gas payer',
+  sui_review_warning:
+    'Some transaction effects cannot be fully determined from the commands. Review each command and its inputs. Signing authorizes the entire transaction, including actions inside Move calls.',
+  sui_review_acknowledge:
+    'I understand that signing authorizes all commands, including effects that cannot be fully decoded.',
+  sui_review_changed:
+    'The transaction changed. Review the updated transaction before signing.',
   sui_dependencies: 'Dependencies',
   sui_elements: 'Elements',
   sui_funds_withdrawal_from_allowance: 'Up to {{amount}} from allowance',

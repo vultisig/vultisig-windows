@@ -21,6 +21,8 @@ import styled from 'styled-components'
 
 import { SignBitcoinDisplay } from '../../tx/components/SignBitcoinDisplay'
 import { SignTonDisplay } from '../../tx/components/SignTonDisplay'
+import { SuiKeysignReviewSection } from '../../tx/sui/SuiKeysignReviewSection'
+import { useSuiKeysignReview } from '../../tx/sui/useSuiKeysignReview'
 import { getSwapPayloadRefusalMessage } from '../../tx/swap/getSwapPayloadRefusalMessage'
 import { getTonKeysignReview } from '../../tx/ton/getTonKeysignReview'
 import { JoinKeysignButton } from './JoinKeysignButton'
@@ -55,6 +57,7 @@ export const JoinKeysignTransactionVerify = ({
   onFinish,
 }: ValueProp<KeysignPayload> & OnFinishProp) => {
   const { t } = useTranslation()
+  const suiReview = useSuiKeysignReview(value)
 
   // Ahead of every other reading: a Kamino transaction carries no memo and no
   // swap payload, so it would otherwise fall through to the generic transfer
@@ -123,6 +126,7 @@ export const JoinKeysignTransactionVerify = ({
     const swapPayloadRefusalMessage = getSwapPayloadRefusalMessage(value)
     if (swapPayloadRefusalMessage) return swapPayloadRefusalMessage
 
+    if (suiReview.disabledMessage) return suiReview.disabledMessage
     if (termsAccepted.some(term => !term)) return t('terms_required')
   })()
 
@@ -131,6 +135,7 @@ export const JoinKeysignTransactionVerify = ({
       <PageContent gap={12} scrollable>
         <DappRequestBanner value={value.dappMetadata} />
         {content}
+        <SuiKeysignReviewSection {...suiReview} />
         {value.signData.case === 'signBitcoin' ? (
           <SignBitcoinDisplay signBitcoin={value.signData.value} />
         ) : null}

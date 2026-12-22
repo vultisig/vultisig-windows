@@ -1,4 +1,10 @@
-import { KeysignPayload } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
+import { create } from '@bufbuild/protobuf'
+import { Chain } from '@vultisig/core-chain/Chain'
+import {
+  KeysignPayload,
+  KeysignPayloadSchema,
+} from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
+import { SignSuiSchema } from '@vultisig/core-mpc/types/vultisig/keysign/v1/wasm_execute_contract_payload_pb'
 import { describe, expect, it, vi } from 'vitest'
 
 import { getKeysignPayloadToSign } from './getKeysignPayloadToSign'
@@ -99,6 +105,37 @@ describe('getKeysignPayloadToSign', () => {
     expect(onError).toHaveBeenCalledWith(
       expect.stringContaining('cannot convert payload')
     )
+  })
+
+  it('only starts signing a prebuilt Sui transaction when the review remains current', async () => {
+    const unsignedTxMsg =
+      'AAACAgAAypo7AAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDc3VpA1NVSQAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIEY29pbgxyZWRlZW1fZnVuZHMBBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA3N1aQNTVUkAAQEAAAEBAgAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAApkAAAAAAAAAMDGLQAAAAAAAgE0BQAAAAAAAAE1BQAAAAAAAAAAIDWDSorBfKSPsUrI+ZwXyYdH6V3QcpSuQaRrOCJGpEmbTmG8AA=='
+    const reviewed = create(KeysignPayloadSchema, {
+      coin: { chain: Chain.Sui, address: `0x${'a'.padStart(64, '0')}` },
+      signData: { case: 'signSui', value: { unsignedTxMsg } },
+    })
+    const onError = vi.fn()
+    const input = {
+      toKeysignPayload,
+      onError,
+      reviewedPayload: toKeysignPayload(reviewed),
+      transactionChangedMessage: 'Review again',
+    }
+    await expect(
+      getKeysignPayloadToSign({ ...input, query: query({ data: reviewed }) })
+    ).resolves.toEqual(toKeysignPayload(reviewed))
+
+    const rebuilt = create(KeysignPayloadSchema, {
+      ...reviewed,
+      signData: {
+        case: 'signSui',
+        value: create(SignSuiSchema, { unsignedTxMsg: 'invalid' }),
+      },
+    })
+    await expect(
+      getKeysignPayloadToSign({ ...input, query: query({ data: rebuilt }) })
+    ).resolves.toBeNull()
+    expect(onError).toHaveBeenCalledWith('Review again')
   })
 
   it('does not report an error on success', async () => {
