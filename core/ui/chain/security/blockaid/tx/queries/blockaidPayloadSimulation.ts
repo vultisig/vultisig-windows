@@ -19,6 +19,8 @@ import { getBlockaidTxSimulationInput } from '@vultisig/core-mpc/security/blocka
 import { KeysignPayload } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
 import base58 from 'bs58'
 
+import { hasBlockaidSolanaAssetMovements } from '../utils/hasBlockaidSolanaAssetMovements'
+
 export const getBlockaidSimulationQueryWithParsing = (
   input: BlockaidTxSimulationInput<BlockaidSimulationSupportedChain>
 ): UseQueryOptions<
@@ -48,10 +50,7 @@ export const getBlockaidSimulationQueryWithParsing = (
 
       if (isChainOfKind(input.chain, 'solana')) {
         const solanaSim = sim as BlockaidSolanaSimulation
-        if (
-          'account_assets_diff' in solanaSim.account_summary &&
-          solanaSim.account_summary.account_assets_diff.length > 0
-        ) {
+        if (hasBlockaidSolanaAssetMovements(solanaSim)) {
           return await parseBlockaidSolanaSimulation(solanaSim)
         }
         return null
