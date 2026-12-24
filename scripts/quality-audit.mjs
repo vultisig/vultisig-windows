@@ -70,6 +70,21 @@ const suppressions = [
     owner: 'vultisig/windows',
     reviewBy: '2027-01-01',
   },
+  // cheerio 1.2.0 still depends on domutils 3.x; 4.x is ESM-only and breaks
+  // css-select's adapter (adapter.isTag). No 3.x patch exists.
+  ...[
+    [1254456, 'GHSA-42h4-gpjh-8xhf'],
+    [1254538, 'GHSA-67qx-9g9r-35qr'],
+  ].map(([id, advisory]) => ({
+    id,
+    advisory,
+    package: 'domutils',
+    path: 'markdown-link-check > markdown-link-extractor > html-link-extractor > cheerio > domutils',
+    reason:
+      'Denial-of-service issues in domutils (<=4.0.2). The patched releases are 4.1.0+, but cheerio 1.2.0 (latest) depends on domutils ^3.2.2 and css-select 5.x, and a root domutils 4.1.2 resolution breaks markdown-link-check with "adapter.isTag is not a function". There is no patched 3.x release. cheerio is pulled only by markdown-link-check for repo Markdown, never by the shipped desktop or extension runtime, and the docs checker parses repository files rather than untrusted HTML or feeds. Suppress until cheerio publishes a release that depends on patched domutils.',
+    owner: 'vultisig/windows',
+    reviewBy: '2027-04-01',
+  })),
   {
     id: 1251581,
     advisory: 'GHSA-w3gc-668g-rf8f',
