@@ -643,7 +643,7 @@ __metadata:
     "@polkadot/util": "npm:^14.0.3"
     "@polkadot/util-crypto": "npm:^14.0.3"
     "@react-spring/web": "npm:^10.1.1"
-    "@rive-app/react-webgl2": "npm:4.26.2"
+    "@rive-app/react-webgl2": "npm:4.42.0"
     "@solana/spl-token": "npm:^0.4.14"
     "@solana/web3.js": "npm:^1.98.4"
     "@storybook/addon-docs": "npm:10.6.3"
@@ -2094,7 +2094,7 @@ __metadata:
     "@radix-ui/react-roving-focus": "npm:^1.1.12"
     "@radix-ui/react-tabs": "npm:^1.1.14"
     "@react-spring/web": "npm:^10.1.1"
-    "@rive-app/react-webgl2": "npm:4.26.2"
+    "@rive-app/react-webgl2": "npm:4.42.0"
     "@storybook/addon-a11y": "npm:10.2.19"
     "@storybook/addon-docs": "npm:10.6.3"
     "@storybook/addon-vitest": "npm:10.6.3"
@@ -3740,21 +3740,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rive-app/react-webgl2@npm:4.26.2":
-  version: 4.26.2
-  resolution: "@rive-app/react-webgl2@npm:4.26.2"
+"@rive-app/react-webgl2@npm:4.42.0":
+  version: 4.42.0
+  resolution: "@rive-app/react-webgl2@npm:4.42.0"
   dependencies:
-    "@rive-app/webgl2": "npm:2.34.2"
+    "@rive-app/webgl2": "npm:2.57.0"
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0
-  checksum: 10c0/d723db4e0a800965528a2527ecd608f24e6f1183a3ff1d90a400fcdd69f06770b546a12e0edc67e75700b9074d498bacd24058518efe3d6a5e0c30ba97602f25
+  checksum: 10c0/0b659dc0428397b0fa19fe166b501230cf342393aea457f07694bbfde6b79d878908e6e5af446fb4bb24ed7ebe833d2cbf094ca11a8e88eaf72de8163d4922f3
   languageName: node
   linkType: hard
 
-"@rive-app/webgl2@npm:2.34.2":
-  version: 2.34.2
-  resolution: "@rive-app/webgl2@npm:2.34.2"
-  checksum: 10c0/174adac5133c3a7c0cc6083d71b8df42a97b1d7fb74e8714d4a6a2cf32962739913aa8d08f4c68734bf2b3dea9f4f606be6ce5e0aca4b8682bae3669070dc418
+"@rive-app/webgl2@npm:2.57.0":
+  version: 2.57.0
+  resolution: "@rive-app/webgl2@npm:2.57.0"
+  checksum: 10c0/34f45a431a436e7c7b785620162735b08e7fb67ef7d71abb061a773df93a4d17a05ef0cb570cf759275e61f3ccb012bc81294780163b6151c87c6f8474cbe1c9
   languageName: node
   linkType: hard
 

@@ -2175,4 +2175,22 @@ export const pt = {
   output_script: 'Script de saída Bitcoin',
   transaction_inputs: 'Entradas de Bitcoin',
   transaction_outputs: 'Saídas do Bitcoin',
+  deviceCountPicker: {
+    title: 'Quantos dispositivos você tem?',
+    decrease: 'Diminuir número de dispositivos',
+    increase: 'Aumentar número de dispositivos',
+    recommended: 'Recomendado',
+    fastTitle: 'Rápido e fácil',
+    fastDescription:
+      'Assine com <w>apenas 1 dispositivo</w>. Nosso servidor seguro assina com você para segurança multisig. Compatível com a loja de aplicativos.',
+    twoDevicesTitle: 'Apenas seus dispositivos',
+    twoDevicesDescription:
+      'Apenas seus dispositivos são signatários autorizados. Assinar transações <w>requer 2 dispositivos</w>. Autocustódia total ao seu alcance.',
+    threeDevicesTitle: 'Melhor equilíbrio',
+    threeDevicesDescription:
+      'A combinação perfeita entre praticidade e segurança. Assinar transações requer <w>pelo menos 2 dispositivos</w>.',
+    fourPlusTitle: 'Segurança máxima',
+    fourPlusDescription:
+      'Segurança máxima, ideal para tesourarias ou DAOs. Assinar transações requer <w>pelo menos 3 dispositivos</w>.',
+  },
 }

@@ -5,13 +5,12 @@ import { getBackupDeviceAnimationSource } from '../getBackupAnimationSource'
 export const useBackupDeviceAnimation = (userDeviceCount: number) => {
   const animationSource = getBackupDeviceAnimationSource(userDeviceCount)
 
-  const { RiveComponent, rive } = useRive({
+  const { RiveComponent } = useRive({
     src: `/core/animations/${animationSource}.riv`,
     autoplay: true,
   })
 
   return {
     RiveComponent,
-    isLoading: !rive,
   }
 }

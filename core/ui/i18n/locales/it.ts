@@ -2176,4 +2176,22 @@ export const it = {
   output_script: 'Script di output Bitcoin',
   transaction_inputs: 'Input Bitcoin',
   transaction_outputs: 'output di Bitcoin',
+  deviceCountPicker: {
+    title: 'Quanti dispositivi hai?',
+    decrease: 'Riduci numero di dispositivi',
+    increase: 'Aumenta numero di dispositivi',
+    recommended: 'Consigliato',
+    fastTitle: 'Veloce e semplice',
+    fastDescription:
+      'Firma con <w>un solo dispositivo</w>. Il nostro server sicuro firma con te per una sicurezza multisig. Compatibile con gli app store.',
+    twoDevicesTitle: 'Solo i tuoi dispositivi',
+    twoDevicesDescription:
+      'Solo i tuoi dispositivi sono firmatari autorizzati. Firmare le transazioni <w>richiede 2 dispositivi</w>. Piena autocustodia a portata di mano.',
+    threeDevicesTitle: 'Miglior equilibrio',
+    threeDevicesDescription:
+      'Il mix perfetto tra praticità e sicurezza. Firmare le transazioni richiede <w>almeno 2 dispositivi</w>.',
+    fourPlusTitle: 'Massima sicurezza',
+    fourPlusDescription:
+      'Massima sicurezza, ideale per tesorerie o DAO. Firmare le transazioni richiede <w>almeno 3 dispositivi</w>.',
+  },
 }

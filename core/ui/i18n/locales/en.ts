@@ -2116,4 +2116,22 @@ export const en = {
     'Signing {{count}} input. This takes longer than usual.',
   keysign_many_inputs_other:
     'Signing {{count}} inputs. This takes longer than usual.',
+  deviceCountPicker: {
+    title: 'How many devices do you have?',
+    decrease: 'Decrease device count',
+    increase: 'Increase device count',
+    recommended: 'Recommended',
+    fastTitle: 'Fast & easy',
+    fastDescription:
+      'Sign with <w>only 1 device</w>. Our secure server signs with you for multisig security. App store compatible.',
+    twoDevicesTitle: 'Only your devices',
+    twoDevicesDescription:
+      'Only your devices are authorized signers. Signing transactions <w>takes 2 devices</w>. Full self-custody at your fingertips.',
+    threeDevicesTitle: 'Best balance',
+    threeDevicesDescription:
+      'The perfect mix between convenience and security. Signing transactions takes <w>at least 2 devices</w>.',
+    fourPlusTitle: 'Maximum security',
+    fourPlusDescription:
+      'Highest security and perfect for treasuries or DAOs. Signing transactions takes <w>at least 3 devices</w>.',
+  },
 }
