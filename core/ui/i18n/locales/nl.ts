@@ -2159,4 +2159,12 @@ export const nl = {
   output_script: 'Bitcoin-uitvoerscript',
   transaction_inputs: 'Bitcoin-inputs',
   transaction_outputs: 'Bitcoin-uitgangen',
+  sui_encoded_split_amount: 'Gecodeerde gesplitste hoeveelheid',
+  sui_gas_owner: 'Gasbetaler',
+  sui_review_warning:
+    "Sommige effecten van een transactie kunnen niet volledig worden vastgesteld aan de hand van de commando's. Bekijk elk commando en de bijbehorende invoer. Ondertekening autoriseert de volledige transactie, inclusief acties binnen Move-aanroepen.",
+  sui_review_acknowledge:
+    'Ik begrijp dat ondertekenen alle opdrachten autoriseert, inclusief effecten die niet volledig kunnen worden gedecodeerd.',
+  sui_review_changed:
+    'De transactie is gewijzigd. Controleer de bijgewerkte transactie voordat u tekent.',
 }

@@ -2,10 +2,16 @@ import { Collapse } from '@lib/ui/layout/Collapse'
 import { HStack, VStack } from '@lib/ui/layout/Stack'
 import { Panel } from '@lib/ui/panel/Panel'
 import { Text } from '@lib/ui/text'
+import { getColor } from '@lib/ui/theme/getters'
 import { MiddleTruncate } from '@lib/ui/truncate'
 import { normalizeStructTag, SUI_TYPE_ARG } from '@mysten/sui/utils'
+import {
+  getSuiTransferDetails,
+  SuiTransferDetails,
+} from '@vultisig/core-chain/chains/sui/transactionReview/getTransferDetails'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
+import styled from 'styled-components'
 
 import { collectInputHints, InputHint, renderMoveType } from './abi'
 import {
@@ -16,6 +22,10 @@ import {
 import { knownMoveCallEntry, knownObjectLabelKey } from './knownEntities'
 import { SuiArgument, SuiCommand, SuiPtbInput, SuiTxData } from './types'
 import { SuiObjectInfo, useSuiPtbMetadataQuery } from './useSuiPtbMetadata'
+
+const CommandPanel = styled(Panel)`
+  background: ${getColor('background')};
+`
 
 const mistPerSui = 1_000_000_000n
 const suiCoinType = normalizeStructTag(SUI_TYPE_ARG)
@@ -58,6 +68,7 @@ type CommandRowProps = {
    * for this MoveCall, if any — overrides the generic "Arguments:" line. */
   knownLabel?: string
   paramNames?: string[]
+  transfer?: SuiTransferDetails
 }
 
 const CommandRow: FC<CommandRowProps> = ({
@@ -65,6 +76,7 @@ const CommandRow: FC<CommandRowProps> = ({
   index,
   knownLabel,
   paramNames,
+  transfer,
 }) => {
   const { t } = useTranslation()
   switch (command.kind) {
@@ -106,12 +118,37 @@ const CommandRow: FC<CommandRowProps> = ({
           <Text size={13} weight={500} color="contrast">
             {index}. {t('sui_transfer_objects')}
           </Text>
-          <Text size={12} color="shy">
-            {t('sui_objects_to', {
-              count: command.objects.length,
-              address: renderArgument(command.address),
-            })}
-          </Text>
+          {transfer ? (
+            <>
+              <Text size={12} color="shy">
+                {t('destination_address')}
+              </Text>
+              <Text
+                size={13}
+                color="contrast"
+                style={{ overflowWrap: 'anywhere' }}
+              >
+                {transfer.recipient ?? t('unknown')}
+              </Text>
+              <Text size={12} color="shy">
+                {t('sui_encoded_split_amount')}
+              </Text>
+              <Text size={14} color="contrast">
+                {transfer.splitAmount === undefined
+                  ? t('unknown')
+                  : transfer.nativeCoin
+                    ? formatSuiAmount(transfer.splitAmount)
+                    : t('sui_base_units', { amount: transfer.splitAmount })}
+              </Text>
+            </>
+          ) : (
+            <Text size={12} color="shy">
+              {t('sui_objects_to', {
+                count: command.objects.length,
+                address: renderArgument(command.address),
+              })}
+            </Text>
+          )}
           <Text size={12} color="shy">
             {command.objects.map(renderArgument).join(', ')}
           </Text>
@@ -296,12 +333,11 @@ const InputRow: FC<InputRowProps> = ({ input, index, hint, objectInfo }) => {
   )
 }
 
-type SignSuiDisplayProps = { data: SuiTxData }
+type SignSuiDisplayProps = { data: SuiTxData; review?: boolean }
 
 /**
- * Decoded view of a Sui Programmable Transaction Block, rendered above the
- * raw-bytes collapse in the sign-message popup. Shows sender + gas data,
- * plus collapsable Commands and Inputs sections.
+ * Decoded view of a Sui Programmable Transaction Block. Shows sender and gas
+ * data, with commands always visible during approval and collapsible inputs.
  *
  * Fires a `useSuiPtbMetadataQuery` for every distinct MoveCall and object
  * input — function ABIs feed an `InputHint` map so Pure inputs are decoded
@@ -312,12 +348,44 @@ type SignSuiDisplayProps = { data: SuiTxData }
  * cached for 5 minutes; per-call failures are tolerated and the affected
  * row falls back to the by-length / raw-hex rendering.
  */
-export const SignSuiDisplay: FC<SignSuiDisplayProps> = ({ data }) => {
+export const SignSuiDisplay: FC<SignSuiDisplayProps> = ({
+  data,
+  review = false,
+}) => {
   const { t } = useTranslation()
   const metadataQuery = useSuiPtbMetadataQuery(data)
   const abis = metadataQuery.data?.abis ?? new Map()
   const objects = metadataQuery.data?.objects ?? new Map()
   const inputHints = collectInputHints(data.commands, abis)
+
+  const commands = data.commands.map((command, index) => {
+    const known =
+      command.kind === 'MoveCall'
+        ? knownMoveCallEntry({
+            package: command.package,
+            module: command.module,
+            function: command.function,
+          })
+        : undefined
+    const row = (
+      <CommandRow
+        command={command}
+        index={index}
+        knownLabel={known ? t(known.labelKey) : undefined}
+        paramNames={known?.paramKeys?.map(k => t(k))}
+        transfer={
+          review
+            ? getSuiTransferDetails({ data, commandIndex: index })
+            : undefined
+        }
+      />
+    )
+    return review ? (
+      <CommandPanel key={index}>{row}</CommandPanel>
+    ) : (
+      <VStack key={index}>{row}</VStack>
+    )
+  })
 
   return (
     <VStack gap={16}>
@@ -337,6 +405,20 @@ export const SignSuiDisplay: FC<SignSuiDisplayProps> = ({ data }) => {
               flexGrow
             />
           </HStack>
+          {review && data.gasData.owner !== data.sender && (
+            <VStack gap={4}>
+              <Text size={13} color="shy">
+                {t('sui_gas_owner')}
+              </Text>
+              <Text
+                size={13}
+                color="contrast"
+                style={{ overflowWrap: 'anywhere' }}
+              >
+                {data.gasData.owner}
+              </Text>
+            </VStack>
+          )}
           <HStack alignItems="center" justifyContent="space-between" gap={8}>
             <Text size={13} color="shy">
               {t('sui_gas_budget')}
@@ -355,31 +437,21 @@ export const SignSuiDisplay: FC<SignSuiDisplayProps> = ({ data }) => {
           </HStack>
         </VStack>
       </Panel>
-      {data.commands.length > 0 && (
-        <Collapse title={t('sui_commands', { count: data.commands.length })}>
-          <VStack gap={12}>
-            {data.commands.map((command, index) => {
-              const known =
-                command.kind === 'MoveCall'
-                  ? knownMoveCallEntry({
-                      package: command.package,
-                      module: command.module,
-                      function: command.function,
-                    })
-                  : undefined
-              return (
-                <CommandRow
-                  key={index}
-                  command={command}
-                  index={index}
-                  knownLabel={known ? t(known.labelKey) : undefined}
-                  paramNames={known?.paramKeys?.map(k => t(k))}
-                />
-              )
-            })}
-          </VStack>
-        </Collapse>
-      )}
+      {data.commands.length > 0 &&
+        (review ? (
+          <Panel>
+            <VStack gap={12}>
+              <Text size={14} weight={500}>
+                {t('sui_commands', { count: data.commands.length })}
+              </Text>
+              {commands}
+            </VStack>
+          </Panel>
+        ) : (
+          <Collapse title={t('sui_commands', { count: data.commands.length })}>
+            <VStack gap={12}>{commands}</VStack>
+          </Collapse>
+        ))}
       {data.inputs.length > 0 && (
         <Collapse title={t('sui_inputs', { count: data.inputs.length })}>
           <VStack gap={8}>

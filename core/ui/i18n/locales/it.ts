@@ -2176,4 +2176,12 @@ export const it = {
   output_script: 'Script di output Bitcoin',
   transaction_inputs: 'Input Bitcoin',
   transaction_outputs: 'output di Bitcoin',
+  sui_encoded_split_amount: 'Importo suddiviso codificato',
+  sui_gas_owner: 'Pagatore di gas',
+  sui_review_warning:
+    "Alcuni effetti della transazione non possono essere completamente determinati dai comandi. Esaminare attentamente ogni comando e i relativi input. La firma autorizza l'intera transazione, incluse le azioni all'interno delle chiamate Move.",
+  sui_review_acknowledge:
+    'Comprendo che la firma autorizza tutti i comandi, compresi gli effetti che non possono essere completamente decodificati.',
+  sui_review_changed:
+    'La transazione è stata modificata. Si prega di rivedere la transazione aggiornata prima di firmare.',
 }

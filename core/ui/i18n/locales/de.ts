@@ -2191,4 +2191,12 @@ export const de = {
   output_script: 'Bitcoin-Ausgabeskript',
   transaction_inputs: 'Bitcoin-Eingaben',
   transaction_outputs: 'Bitcoin-Ausgaben',
+  sui_encoded_split_amount: 'Kodierter Teilbetrag',
+  sui_gas_owner: 'Gaszahler',
+  sui_review_warning:
+    'Einige Auswirkungen einer Transaktion lassen sich nicht vollständig aus den Befehlen ableiten. Überprüfen Sie daher jeden Befehl und seine Eingaben. Durch die Signierung wird die gesamte Transaktion autorisiert, einschließlich der Aktionen innerhalb von Move-Aufrufen.',
+  sui_review_acknowledge:
+    'Mir ist bewusst, dass die Signierung alle Befehle autorisiert, einschließlich solcher, die nicht vollständig dekodiert werden können.',
+  sui_review_changed:
+    'Die Transaktion hat sich geändert. Bitte überprüfen Sie die aktualisierte Transaktion, bevor Sie unterschreiben.',
 }

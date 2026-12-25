@@ -2175,4 +2175,12 @@ export const pt = {
   output_script: 'Script de saída Bitcoin',
   transaction_inputs: 'Entradas de Bitcoin',
   transaction_outputs: 'Saídas do Bitcoin',
+  sui_encoded_split_amount: 'Valor dividido codificado',
+  sui_gas_owner: 'pagador de gás',
+  sui_review_warning:
+    'Alguns efeitos da transação não podem ser totalmente determinados pelos comandos. Analise cada comando e suas entradas. A assinatura autoriza toda a transação, incluindo as ações dentro das chamadas Move.',
+  sui_review_acknowledge:
+    'Entendo que a assinatura autoriza todos os comandos, incluindo efeitos que não podem ser totalmente decodificados.',
+  sui_review_changed:
+    'A transação foi alterada. Revise a transação atualizada antes de assinar.',
 }

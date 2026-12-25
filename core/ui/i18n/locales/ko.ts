@@ -2102,4 +2102,12 @@ export const ko = {
   output_script: '비트코인 출력 스크립트',
   transaction_inputs: '비트코인 입력',
   transaction_outputs: '비트코인 출력',
+  sui_encoded_split_amount: '인코딩된 분할 금액',
+  sui_gas_owner: '가스 요금 납부자',
+  sui_review_warning:
+    '일부 거래 효과는 명령만으로는 완전히 파악할 수 없습니다. 각 명령과 입력값을 검토하십시오. 서명은 이동(Move) 호출 내부의 작업을 포함하여 전체 거래를 승인합니다.',
+  sui_review_acknowledge:
+    '서명을 통해 모든 명령, 심지어 완전히 해독할 수 없는 효과까지도 승인될 수 있다는 것을 이해합니다.',
+  sui_review_changed:
+    '거래 내용이 변경되었습니다. 서명하기 전에 변경된 거래 내용을 확인하십시오.',
 }

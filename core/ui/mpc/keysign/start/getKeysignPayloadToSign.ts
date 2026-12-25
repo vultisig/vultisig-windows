@@ -1,4 +1,5 @@
 import { KeysignMessagePayload } from '@vultisig/core-mpc/keysign/keysignPayload/KeysignMessagePayload'
+import { getSuiKeysignReview } from '@vultisig/core-mpc/keysign/suiReview'
 import { attempt } from '@vultisig/lib-utils/attempt'
 import { extractErrorMsg } from '@vultisig/lib-utils/error/extractErrorMsg'
 
@@ -13,6 +14,8 @@ type GetKeysignPayloadToSignInput<T> = {
   toKeysignPayload: (data: T) => KeysignMessagePayload
   /** Reports why signing was refused, for display on the review screen. */
   onError: (message: string) => void
+  reviewedPayload?: KeysignMessagePayload
+  transactionChangedMessage?: string
 }
 
 /**
@@ -32,6 +35,8 @@ export const getKeysignPayloadToSign = async <T>({
   query,
   toKeysignPayload,
   onError,
+  reviewedPayload,
+  transactionChangedMessage,
 }: GetKeysignPayloadToSignInput<T>): Promise<KeysignMessagePayload | null> => {
   const result = await attempt(() => refreshKeysignPayload(query))
 
@@ -45,6 +50,28 @@ export const getKeysignPayloadToSign = async <T>({
   if ('error' in payload) {
     onError(extractErrorMsg(payload.error))
     return null
+  }
+
+  if (
+    reviewedPayload &&
+    'keysign' in reviewedPayload &&
+    'keysign' in payload.data
+  ) {
+    const reviewed = getSuiKeysignReview(reviewedPayload.keysign)
+    const rebuilt = getSuiKeysignReview(payload.data.keysign)
+    if (
+      (reviewed || rebuilt) &&
+      (!reviewed ||
+        !rebuilt ||
+        'unreadable' in reviewed ||
+        'unreadable' in rebuilt ||
+        reviewed.transactionBytes !== rebuilt.transactionBytes ||
+        reviewedPayload.keysign.coin?.address !==
+          payload.data.keysign.coin?.address)
+    ) {
+      onError(transactionChangedMessage ?? 'The reviewed transaction changed')
+      return null
+    }
   }
 
   return payload.data

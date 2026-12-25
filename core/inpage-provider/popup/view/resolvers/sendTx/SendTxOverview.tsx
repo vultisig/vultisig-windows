@@ -33,13 +33,16 @@ import { SignBitcoinDisplay } from '@core/ui/mpc/keysign/tx/components/SignBitco
 import { SignDirectDisplay } from '@core/ui/mpc/keysign/tx/components/SignDirectDisplay'
 import { SignSolanaDisplay } from '@core/ui/mpc/keysign/tx/components/SignSolanaDisplay'
 import { SignTonDisplay } from '@core/ui/mpc/keysign/tx/components/SignTonDisplay'
+import { TxVaultSourceLabel } from '@core/ui/mpc/keysign/tx/components/TxVaultSourceLabel'
 import { getCosmosSignDataNativeAmount } from '@core/ui/mpc/keysign/tx/cosmos/getCosmosSignDataNativeAmount'
 import { getCosmosSignDataReview } from '@core/ui/mpc/keysign/tx/cosmos/getCosmosSignDataReview'
 import { SignRippleDisplay } from '@core/ui/mpc/keysign/tx/ripple/SignRippleDisplay'
-import { parseSuiTx } from '@core/ui/mpc/keysign/tx/sui/parser'
-import { SignSuiDisplay } from '@core/ui/mpc/keysign/tx/sui/SignSuiDisplay'
+import { TransactionOverviewItem } from '@core/ui/mpc/keysign/verify/components/TransactionOverviewItem'
 import { useCore } from '@core/ui/state/core'
-import { useCurrentVaultNullablePublicKey } from '@core/ui/vault/state/currentVault'
+import {
+  useCurrentVault,
+  useCurrentVaultNullablePublicKey,
+} from '@core/ui/vault/state/currentVault'
 import {
   HorizontalLine,
   IconWrapper,
@@ -61,6 +64,7 @@ import { useTransformQueryData } from '@lib/ui/query/hooks/useTransformQueryData
 import { Query } from '@lib/ui/query/Query'
 import { WarningBlock } from '@lib/ui/status/WarningBlock'
 import { Text } from '@lib/ui/text'
+import { MiddleTruncate } from '@lib/ui/truncate'
 import { useQuery } from '@tanstack/react-query'
 import { Chain, OtherChain } from '@vultisig/core-chain/Chain'
 import { isChainOfKind } from '@vultisig/core-chain/ChainKind'
@@ -109,6 +113,7 @@ export const SendTxOverview = ({
   const transactionPayload = usePopupInput<'sendTx'>()
 
   const { chain, address } = coin
+  const { name: vaultName } = useCurrentVault()
 
   const { goBack } = useCore()
 
@@ -165,8 +170,6 @@ export const SendTxOverview = ({
   // inactive for Sui (it only covers EVM + Solana), so we scan here directly.
   const suiTransactionBytes =
     'sui' in customTxData ? customTxData.sui.transactionBytes : null
-
-  const suiTxData = suiTransactionBytes ? parseSuiTx(suiTransactionBytes) : null
 
   const suiIntentQuery = useQuery({
     queryKey: ['blockaidSuiScan', address, suiTransactionBytes],
@@ -600,7 +603,23 @@ export const SendTxOverview = ({
                     keysignPayload.signData.case === 'signSui' ? (
                     <>
                       <List>
-                        <ListItem description={address} title={t('from')} />
+                        <TransactionOverviewItem
+                          label={t('from')}
+                          value={
+                            <TxVaultSourceLabel
+                              name={vaultName}
+                              address={
+                                <MiddleTruncate
+                                  color="textShy"
+                                  text={`(${address})`}
+                                  weight={500}
+                                  size={13}
+                                  width={132}
+                                />
+                              }
+                            />
+                          }
+                        />
                         <ListItem
                           description={getKeysignChain(keysignPayload)}
                           title={t('network')}
@@ -609,7 +628,6 @@ export const SendTxOverview = ({
                       {suiIntentQuery.data ? (
                         <SuiTxIntentDisplay intent={suiIntentQuery.data} />
                       ) : null}
-                      {suiTxData ? <SignSuiDisplay data={suiTxData} /> : null}
                     </>
                   ) : chain === OtherChain.Ripple &&
                     keysignPayload.signData.case === 'signRipple' ? (

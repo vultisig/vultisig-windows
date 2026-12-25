@@ -2,6 +2,7 @@ import { VStack } from '@lib/ui/layout/Stack'
 import { WarningBlock } from '@lib/ui/status/WarningBlock'
 import { KeysignMessagePayload } from '@vultisig/core-mpc/keysign/keysignPayload/KeysignMessagePayload'
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { StartKeysignPrompt } from '../prompt/StartKeysignPrompt'
 import { StartKeysignPromptProps } from '../prompt/StartKeysignPromptProps'
@@ -32,6 +33,7 @@ export const StartKeysignPromptWithRefresh = <T,>({
   toKeysignPayload,
   promptProps,
 }: StartKeysignPromptWithRefreshProps<T>) => {
+  const { t } = useTranslation()
   const [refreshError, setRefreshError] = useState<string | null>(null)
 
   // A rebuild is a network round-trip. The prompts disable their button while
@@ -50,6 +52,8 @@ export const StartKeysignPromptWithRefresh = <T,>({
           query: keysignPayloadQuery,
           toKeysignPayload,
           onError: setRefreshError,
+          reviewedPayload: promptProps.keysignPayload,
+          transactionChangedMessage: t('sui_review_changed'),
         }),
     })
   }

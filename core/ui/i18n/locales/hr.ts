@@ -2153,4 +2153,12 @@ export const hr = {
   output_script: 'Izlazni skript za Bitcoin',
   transaction_inputs: 'Bitcoin unosi',
   transaction_outputs: 'Izlazi Bitcoina',
+  sui_encoded_split_amount: 'Kodirani podijeljeni iznos',
+  sui_gas_owner: 'Platitelj plina',
+  sui_review_warning:
+    'Neki učinci transakcija ne mogu se u potpunosti utvrditi iz naredbi. Pregledajte svaku naredbu i njezine unose. Potpisivanje autorizira cijelu transakciju, uključujući radnje unutar poziva Move.',
+  sui_review_acknowledge:
+    'Razumijem da potpisivanje autorizira sve naredbe, uključujući efekte koji se ne mogu u potpunosti dekodirati.',
+  sui_review_changed:
+    'Transakcija se promijenila. Pregledajte ažuriranu transakciju prije potpisivanja.',
 }

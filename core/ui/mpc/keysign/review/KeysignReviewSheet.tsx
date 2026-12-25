@@ -23,6 +23,8 @@ import { useBlockaidTxScanQuery } from '../../../chain/security/blockaid/tx/quer
 import { RefetchableKeysignPayloadQuery } from '../start/refreshKeysignPayload'
 import { resolveStartKeysignPromptProps } from '../start/resolveStartKeysignPromptProps'
 import { StartKeysignPromptWithRefresh } from '../start/StartKeysignPromptWithRefresh'
+import { SuiKeysignReviewSection } from '../tx/sui/SuiKeysignReviewSection'
+import { useSuiKeysignReview } from '../tx/sui/useSuiKeysignReview'
 import { ReviewBadgeTone, ReviewSheet } from './ReviewSheet'
 import { ReviewTerms } from './ReviewTerms'
 import { ReviewWarningBanner } from './ReviewWarningBanner'
@@ -85,6 +87,7 @@ export const KeysignReviewSheet = ({
   swapQuote,
 }: KeysignReviewSheetProps) => {
   const { t } = useTranslation()
+  const suiReview = useSuiKeysignReview(keysignPayloadQuery.data)
 
   const [termsAccepted, setTermsAccepted] = useState<boolean[]>(
     new Array(terms.length).fill(false)
@@ -112,7 +115,7 @@ export const KeysignReviewSheet = ({
     keysignPayloadQuery,
     isScanning,
     extraPendingMessage,
-    disabledMessage,
+    disabledMessage: disabledMessage ?? suiReview.disabledMessage,
     toAddressLabel,
     swapQuote,
   })
@@ -180,6 +183,7 @@ export const KeysignReviewSheet = ({
         withOverlay={false}
       />
       {children}
+      <SuiKeysignReviewSection {...suiReview} />
     </ReviewSheet>
   )
 }
