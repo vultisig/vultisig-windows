@@ -2153,4 +2153,9 @@ export const hr = {
   output_script: 'Izlazni skript za Bitcoin',
   transaction_inputs: 'Bitcoin unosi',
   transaction_outputs: 'Izlazi Bitcoina',
+  opening_vault: 'Otvaranje trezora',
+  vault_key_shares_unreadable_for_session:
+    'Ovaj uređaj ne može čitati svoje dijeljene ključeve za ovaj trezor, pa ne može sudjelovati u ovoj sesiji.',
+  vault_changed_during_keysign:
+    'Ovaj se trezor promijenio na ovom uređaju, tako da se ne može pridružiti ovom zahtjevu za potpisivanje.',
 }

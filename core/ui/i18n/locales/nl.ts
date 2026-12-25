@@ -2159,4 +2159,9 @@ export const nl = {
   output_script: 'Bitcoin-uitvoerscript',
   transaction_inputs: 'Bitcoin-inputs',
   transaction_outputs: 'Bitcoin-uitgangen',
+  vault_key_shares_unreadable_for_session:
+    'Dit apparaat kan de sleutels voor deze kluis niet lezen en kan daarom niet deelnemen aan deze sessie.',
+  opening_vault: 'Kluis openen',
+  vault_changed_during_keysign:
+    'Deze kluis is op dit apparaat gewijzigd, waardoor het niet kan deelnemen aan dit ondertekeningsverzoek.',
 }

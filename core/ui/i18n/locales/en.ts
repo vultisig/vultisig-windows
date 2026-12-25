@@ -920,6 +920,7 @@ export const en = {
     "You've co-signed the QBTC claim. The other device will finish and broadcast it.",
   qbtc_claim_password_description:
     'Enter your Fast Vault password to co-sign the claim transaction.',
+  opening_vault: 'Opening vault',
   receive: 'Receive',
   redeem: 'Redeem',
   reenter_password: 'Re-enter Password',
@@ -1827,8 +1828,12 @@ export const en = {
   pool: 'Pool',
   paired: 'Paired',
   paired_address: 'Paired Address',
+  vault_changed_during_keysign:
+    "This vault changed on this device, so it can't join this signing request.",
   vault_is_not_loaded: 'Vault is not loaded',
   vault_is_not_loaded_description: 'Please import the correct share.',
+  vault_key_shares_unreadable_for_session:
+    "This device can't read its key shares for this vault, so it can't take part in this session.",
   yesterday: 'Yesterday',
   you_are_bonding: "You're bonding",
   you_are_unbonding: "You're unbonding",

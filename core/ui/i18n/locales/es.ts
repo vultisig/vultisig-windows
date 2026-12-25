@@ -2170,4 +2170,9 @@ export const es = {
   output_script: 'Script de salida de Bitcoin',
   transaction_inputs: 'Entradas de Bitcoin',
   transaction_outputs: 'Salidas de Bitcoin',
+  vault_key_shares_unreadable_for_session:
+    'Este dispositivo no puede leer sus claves compartidas para esta bóveda, por lo que no puede participar en esta sesión.',
+  opening_vault: 'Apertura de la bóveda',
+  vault_changed_during_keysign:
+    'Esta bóveda ha cambiado en este dispositivo, por lo que no puede unirse a esta solicitud de firma.',
 }

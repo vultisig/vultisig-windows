@@ -2102,4 +2102,9 @@ export const ko = {
   output_script: '비트코인 출력 스크립트',
   transaction_inputs: '비트코인 입력',
   transaction_outputs: '비트코인 출력',
+  opening_vault: '금고 열기',
+  vault_key_shares_unreadable_for_session:
+    '이 장치는 이 볼트에 대한 키 공유를 읽을 수 없으므로 이 세션에 참여할 수 없습니다.',
+  vault_changed_during_keysign:
+    '이 기기에서 해당 금고가 변경되었으므로 이 서명 요청에 참여할 수 없습니다.',
 }
