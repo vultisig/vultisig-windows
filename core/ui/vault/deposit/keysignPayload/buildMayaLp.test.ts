@@ -99,3 +99,38 @@ describe('buildDepositKeysignPayload add_maya_lp', () => {
     expect(getChainSpecific).not.toHaveBeenCalled()
   })
 })
+
+describe('buildDepositKeysignPayload unbond_with_lp', () => {
+  const buildUnbond = (amount?: string) =>
+    buildDepositKeysignPayload({
+      coin: cacaoCoin,
+      action: 'unbond_with_lp',
+      depositData: amount === undefined ? {} : { amount },
+      amount,
+      memo: 'UNBOND:BTC.BTC:1000:maya1node',
+      vaultId: 'vault-id',
+      localPartyId: 'party-id',
+      publicKey: null,
+      hexPublicKeyOverride: '02'.repeat(33),
+      libType: 'DKLS',
+      walletCore: {} as WalletCore,
+    })
+
+  beforeEach(() => {
+    getChainSpecific.mockReset()
+    getChainSpecific.mockResolvedValue({
+      case: 'mayaSpecific',
+      value: {},
+    })
+  })
+
+  it.each([undefined, '1'])(
+    'signs exactly 1 base unit of CACAO with amount %s',
+    async amount => {
+      const payload = await buildUnbond(amount)
+
+      expect(payload.toAmount).toBe('1')
+      expect(getChainSpecific.mock.calls[0][0].isDeposit).toBe(true)
+    }
+  )
+})
