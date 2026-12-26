@@ -82,7 +82,7 @@ The extension provides:
 | MayaChain   | `MayaChain-1`         | Cosmos        |
 | Osmosis     | `osmosis-1`           | Cosmos        |
 | Polkadot    | `Polkadot_polkadot`   | Custom        |
-| QBTC        | `QBTC_qbtc`           | Custom (MLDSA)|
+| QBTC        | `QBTC_qbtc-1`         | Custom (MLDSA)|
 | Ripple      | `Ripple_ripple`       | Custom        |
 | Solana      | `solana:mainnet`      | Wallet Standard |
 | Sui         | `sui:mainnet`         | Wallet Standard |
@@ -401,7 +401,7 @@ honestly. `Paths` is passed through and shown to the user as a routing notice.
 QBTC is a post-quantum Cosmos SDK chain that signs with **ML-DSA-44** rather than secp256k1/ed25519. Vultisig exposes QBTC via two complementary surfaces:
 
 - **`window.vultisig.qbtc`** -- recommended QBTC-native provider with explicit MLDSA semantics. Use this when you control the dApp client.
-- **`window.keplr`** (chainId `qbtc-testnet`) -- compatibility route for Keplr-shape dApps and cosmjs / cosmos-kit clients that can't be modified. The Keplr `algo` field is reported as `secp256k1` because the Keplr `Algo` union has no MLDSA enum, but the `pubKey` bytes returned are the real ML-DSA-44 key (see "Public key shape" below).
+- **`window.keplr`** (chainId `qbtc-1`) -- compatibility route for Keplr-shape dApps and cosmjs / cosmos-kit clients that can't be modified. The Keplr `algo` field is reported as `secp256k1` because the Keplr `Algo` union has no MLDSA enum, but the `pubKey` bytes returned are the real ML-DSA-44 key (see "Public key shape" below).
 
 **Account Management (`window.vultisig.qbtc`):**
 - `request_accounts` -- connect and return the QBTC bech32 address
@@ -412,8 +412,8 @@ QBTC is a post-quantum Cosmos SDK chain that signs with **ML-DSA-44** rather tha
 - `get_transaction_by_hash`
 
 **Keplr-compat methods (`window.keplr`):**
-- `enable('qbtc-testnet')`
-- `getKey('qbtc-testnet')` / `getOfflineSigner('qbtc-testnet').getAccounts()`
+- `enable('qbtc-1')`
+- `getKey('qbtc-1')` / `getOfflineSigner('qbtc-1').getAccounts()`
 - `signDirect(chainId, signer, signDoc)` / `signAmino(chainId, signer, signDoc)`
 
 **Vault requirement (important):** QBTC requires the user's vault to carry an ML-DSA public key (`vault.publicKeyMldsa`). MLDSA keygen is gated by the `Enable MLDSA` toggle in Vultisig Developer Options at vault creation time -- vaults created with the toggle off cannot use QBTC on either surface. If a dApp calls `window.vultisig.qbtc.request({ method: 'request_accounts' })` against a vault without MLDSA support, the provider rejects with:
@@ -424,7 +424,7 @@ Vultisig Developer Options and create a new vault.
 code: 4100 (Unauthorized)
 ```
 
-**Public key shape:** Unlike other chains, the `publicKey` (or Keplr `pubKey`) returned for QBTC is the raw ML-DSA-44 hex public key (~1312 bytes), not a 33-byte compressed secp256k1 key. dApps verifying signatures must use ML-DSA-44 verification regardless of which surface they used; the `algo: 'secp256k1'` tag reported by `window.keplr.getKey('qbtc-testnet')` is a compatibility shim and does not describe the actual signing algorithm.
+**Public key shape:** Unlike other chains, the `publicKey` (or Keplr `pubKey`) returned for QBTC is the raw ML-DSA-44 hex public key (~1312 bytes), not a 33-byte compressed secp256k1 key. dApps verifying signatures must use ML-DSA-44 verification regardless of which surface they used; the `algo: 'secp256k1'` tag reported by `window.keplr.getKey('qbtc-1')` is a compatibility shim and does not describe the actual signing algorithm.
 
 ### Plugin Provider (`window.vultisig.plugin`)
 
@@ -647,14 +647,14 @@ const connectQbtcViaKeplr = async () => {
     return;
   }
 
-  await window.keplr.enable("qbtc-testnet");
-  const key = await window.keplr.getKey("qbtc-testnet");
+  await window.keplr.enable("qbtc-1");
+  const key = await window.keplr.getKey("qbtc-1");
   console.log("QBTC address:", key.bech32Address);
   // key.pubKey is the raw ML-DSA-44 public key (~1312 bytes).
   // key.algo is reported as 'secp256k1' for Keplr API compatibility;
   // verify signatures with ML-DSA-44 regardless.
 
-  const signer = window.keplr.getOfflineSigner("qbtc-testnet");
+  const signer = window.keplr.getOfflineSigner("qbtc-1");
   // Use `signer` with cosmjs's StargateClient.connectWithSigner to broadcast.
 };
 ```

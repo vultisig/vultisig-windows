@@ -1,4 +1,5 @@
 import { callBackground } from '@core/inpage-provider/background'
+import { qbtcChainId } from '@core/ui/qbtc/dapp/qbtcDirectConstants'
 import { ChainInfo } from '@keplr-wallet/types'
 import { CosmosChain, OtherChain } from '@vultisig/core-chain/Chain'
 import { getCosmosChainId } from '@vultisig/core-chain/chains/cosmos/chainInfo'
@@ -48,9 +49,6 @@ const supportedKeplrChains = [
 const advertisedKeplrChains = supportedKeplrChains.filter(
   chain => chain !== CosmosChain.TerraClassic
 )
-
-/** QBTC chain ID. Mirrors the constant used throughout the SDK (QBTCHelper, ClaimRunner) so dApps that query the live block header see the same chain ID Vultisig signs for. */
-const qbtcChainId = 'qbtc'
 
 /**
  * QBTC isn't a `CosmosChain` in the SDK (it's `OtherChain.QBTC` because it
