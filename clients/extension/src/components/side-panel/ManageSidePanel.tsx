@@ -17,8 +17,8 @@ const switchToSidePanel = async () => {
   const currentWindow = await chrome.windows.getCurrent()
   if (currentWindow.id == null) return false
 
-  // Clear the action popup before open(): opening the side panel tears the
-  // popup down, and an in-flight setPopup('') from that dying page can be
+  // Apply toolbar behavior before open(): opening the side panel tears the
+  // popup down, and an in-flight setPanelBehavior from that dying page can be
   // aborted — leaving the next toolbar click on the popup path. The background
   // storage listener also applies this, but doing it here covers the current
   // gesture before open() runs.

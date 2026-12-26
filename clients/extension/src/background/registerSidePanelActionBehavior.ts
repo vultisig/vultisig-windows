@@ -7,9 +7,9 @@ import {
 /**
  * Keeps toolbar-icon click behavior aligned with the side-panel preference.
  *
- * Clearing `action.default_popup` must happen in the service worker: enabling
- * the panel from the action popup closes that popup, which can abort in-page
- * `setPopup('')` work before the next icon click.
+ * `setPanelBehavior` must run in the service worker: enabling the panel from
+ * the action popup closes that popup, which can abort in-page work before the
+ * next icon click.
  *
  * Gate on `chrome.sidePanel` only. Firefox builds strip that API and the
  * sidePanel permission, so this is a no-op there without reading the Vite
