@@ -129,7 +129,7 @@ describe('getKeyImportDerivationGroups', () => {
 
   it('preserves input order within each group', () => {
     const chains: Chain[] = [
-      EvmChain.Blast,
+      EvmChain.Base,
       UtxoChain.Bitcoin,
       EvmChain.Ethereum,
       CosmosChain.THORChain,
@@ -141,7 +141,7 @@ describe('getKeyImportDerivationGroups', () => {
 
     const evmGroup = groups.find(g => g.chains.includes(EvmChain.Ethereum))
     expect(evmGroup?.chains).toEqual([
-      EvmChain.Blast,
+      EvmChain.Base,
       EvmChain.Ethereum,
       EvmChain.Arbitrum,
     ])

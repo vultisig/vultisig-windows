@@ -1,5 +1,6 @@
 import { ManageBlockaid } from '@core/ui/chain/security/blockaid/ManageBlockaid'
 import { useCoreNavigate } from '@core/ui/navigation/hooks/useCoreNavigate'
+import { hasMldsa65Key } from '@core/ui/qbtc/utils/hasMldsa65Key'
 import { SettingsItem } from '@core/ui/settings/SettingsItem'
 import { SettingsPageHeader } from '@core/ui/settings/SettingsPageHeader'
 import { SettingsSection } from '@core/ui/settings/SettingsSection'
@@ -40,7 +41,7 @@ export const VaultSettingsAdvancedPage = () => {
               title={t('reshare')}
             />
           )}
-          {!vault.publicKeyMldsa && (
+          {!hasMldsa65Key(vault) && (
             <SettingsItem
               description={t('post_quantum_keygen_description')}
               icon={<FilePenIcon />}

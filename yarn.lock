@@ -460,11 +460,11 @@ __metadata:
     "@tanstack/react-query-persist-client": "npm:^5.101.0"
     "@types/react": "npm:19.2.14"
     "@types/react-dom": "npm:^19.2.3"
-    "@vultisig/core-chain": "npm:6.4.1"
+    "@vultisig/core-chain": "npm:8.0.0"
     "@vultisig/core-config": "npm:0.9.1"
-    "@vultisig/core-mpc": "npm:5.2.0"
+    "@vultisig/core-mpc": "npm:7.0.0"
     "@vultisig/lib-utils": "npm:0.10.7"
-    "@vultisig/sdk": "npm:11.1.0"
+    "@vultisig/sdk": "npm:13.0.0"
     "@wailsapp/runtime": "workspace:^"
     eslint: "npm:^9.39.2"
     eslint-plugin-jsx-a11y: "npm:^6.10.2"
@@ -524,10 +524,10 @@ __metadata:
     "@types/react-dom": "npm:^19.2.3"
     "@types/web-push": "npm:^3"
     "@types/ws": "npm:^8"
-    "@vultisig/core-chain": "npm:6.4.1"
-    "@vultisig/core-mpc": "npm:5.2.0"
+    "@vultisig/core-chain": "npm:8.0.0"
+    "@vultisig/core-mpc": "npm:7.0.0"
     "@vultisig/lib-utils": "npm:0.10.7"
-    "@vultisig/sdk": "npm:11.1.0"
+    "@vultisig/sdk": "npm:13.0.0"
     "@wallet-standard/base": "npm:^1.1.1"
     "@wallet-standard/features": "npm:^1.1.1"
     bech32: "npm:^2.0.0"
@@ -582,9 +582,9 @@ __metadata:
     "@tanstack/react-query": "npm:^5.101.0"
     "@tanstack/react-query-persist-client": "npm:^5.101.0"
     "@trustwallet/wallet-core": "npm:^4.10.1"
-    "@vultisig/core-chain": "npm:6.4.1"
+    "@vultisig/core-chain": "npm:8.0.0"
     "@vultisig/core-config": "npm:0.9.1"
-    "@vultisig/core-mpc": "npm:5.2.0"
+    "@vultisig/core-mpc": "npm:7.0.0"
     "@vultisig/lib-utils": "npm:0.10.7"
     react: "npm:19.2.4"
     react-i18next: "npm:^16.5.8"
@@ -606,9 +606,9 @@ __metadata:
     "@solana/web3.js": "npm:^1.98.4"
     "@tanstack/react-query": "npm:^5.101.0"
     "@trustwallet/wallet-core": "npm:^4.10.1"
-    "@vultisig/core-chain": "npm:6.4.1"
+    "@vultisig/core-chain": "npm:8.0.0"
     "@vultisig/core-config": "npm:0.9.1"
-    "@vultisig/core-mpc": "npm:5.2.0"
+    "@vultisig/core-mpc": "npm:7.0.0"
     "@vultisig/lib-utils": "npm:0.10.7"
     bitcoinjs-lib: "npm:^7.0.2"
     cosmjs-types: "npm:^0.11.0"
@@ -658,12 +658,12 @@ __metadata:
     "@types/react": "npm:19.2.14"
     "@types/react-dom": "npm:^19.2.3"
     "@vitejs/plugin-react": "npm:5.1.3"
-    "@vultisig/core-chain": "npm:6.4.1"
+    "@vultisig/core-chain": "npm:8.0.0"
     "@vultisig/core-config": "npm:0.9.1"
-    "@vultisig/core-mpc": "npm:5.2.0"
+    "@vultisig/core-mpc": "npm:7.0.0"
     "@vultisig/lib-mldsa": "npm:0.9.0"
     "@vultisig/lib-utils": "npm:0.10.7"
-    "@vultisig/sdk": "npm:11.1.0"
+    "@vultisig/sdk": "npm:13.0.0"
     bitcoinjs-lib: "npm:^7.0.2"
     bs58: "npm:^6.0.0"
     cosmjs-types: "npm:^0.11.0"
@@ -3998,9 +3998,9 @@ __metadata:
     "@core/ui": "workspace:^"
     "@lib/ui": "workspace:^"
     "@tanstack/react-query": "npm:^5.101.0"
-    "@vultisig/core-chain": "npm:6.4.1"
+    "@vultisig/core-chain": "npm:8.0.0"
     "@vultisig/core-config": "npm:0.9.1"
-    "@vultisig/core-mpc": "npm:5.2.0"
+    "@vultisig/core-mpc": "npm:7.0.0"
     "@vultisig/lib-utils": "npm:0.10.7"
     react: "npm:19.2.4"
     react-dom: "npm:19.2.4"
@@ -6192,12 +6192,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vultisig/core-chain@npm:6.4.1":
-  version: 6.4.1
-  resolution: "@vultisig/core-chain@npm:6.4.1"
+"@vultisig/core-chain@npm:8.0.0":
+  version: 8.0.0
+  resolution: "@vultisig/core-chain@npm:8.0.0"
   dependencies:
     7z-wasm: "npm:^1.2.0"
-    "@bufbuild/protobuf": "npm:^2.16.0"
+    "@bufbuild/protobuf": "npm:^2.17.0"
     "@cosmjs/amino": "npm:^0.39.0"
     "@cosmjs/encoding": "npm:^0.39.0"
     "@cosmjs/proto-signing": "npm:^0.39.0"
@@ -6213,7 +6213,7 @@ __metadata:
     "@solana/web3.js": "npm:^1.98.4"
     "@ton/core": "npm:^0.63.1"
     "@ton/crypto": "npm:^3.3.0"
-    "@trustwallet/wallet-core": "npm:^4.7.3"
+    "@trustwallet/wallet-core": "npm:^4.10.0"
     "@vultisig/core-config": "npm:0.9.1"
     "@vultisig/lib-utils": "npm:0.10.7"
     "@vultisig/mpc-types": "npm:0.4.0"
@@ -6226,10 +6226,10 @@ __metadata:
     ethers: "npm:^6.17.0"
     long: "npm:^5.3.2"
     ripple-address-codec: "npm:^5.0.1"
-    tiny-secp256k1: "npm:^2.2.4"
+    tiny-secp256k1: "npm:^2.2.5"
     viem: "npm:^2.55.10"
     xrpl: "npm:^5.3.0"
-  checksum: 10c0/189433ec10b480d7cfd21cee003a1d8a02d7c98b698b2ed3564bfe88233774277763f128013407fa3acd9b0d029a8f50f92bfa1cd286c7a157659311352bff64
+  checksum: 10c0/1d0d89ef0205dfb41a8f67e903ffd4ab47348b3339002599a742c38a8eae4a3f6e3ce147298bd968c3b4f4962fd00313b48f4e89ba1be049b55156cabf50a8b0
   languageName: node
   linkType: hard
 
@@ -6240,18 +6240,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vultisig/core-mpc@npm:5.2.0":
-  version: 5.2.0
-  resolution: "@vultisig/core-mpc@npm:5.2.0"
+"@vultisig/core-mpc@npm:7.0.0":
+  version: 7.0.0
+  resolution: "@vultisig/core-mpc@npm:7.0.0"
   dependencies:
     7z-wasm: "npm:^1.2.0"
-    "@bufbuild/protobuf": "npm:^2.16.0"
+    "@bufbuild/protobuf": "npm:^2.17.0"
     "@cosmjs/encoding": "npm:^0.39.0"
     "@mysten/sui": "npm:^2.22.1"
     "@noble/hashes": "npm:^2.4.0"
     "@solana/web3.js": "npm:^1.98.4"
-    "@trustwallet/wallet-core": "npm:^4.7.3"
-    "@vultisig/core-chain": "npm:6.4.1"
+    "@trustwallet/wallet-core": "npm:^4.10.0"
+    "@vultisig/core-chain": "npm:8.0.0"
     "@vultisig/core-config": "npm:0.9.1"
     "@vultisig/lib-dkls": "npm:0.9.0"
     "@vultisig/lib-mldsa": "npm:0.9.0"
@@ -6264,7 +6264,7 @@ __metadata:
     cosmjs-types: "npm:^0.11.0"
     long: "npm:^5.3.2"
     viem: "npm:^2.55.10"
-  checksum: 10c0/63316495a6360f1ae03dd0445d3e80411efc31548e472c0842d661a2e8a743c5b96743f9ec68817651ef501cacbd8e36d250f3d54737f1babfb8ea4515b25007
+  checksum: 10c0/316c45c2565ab877151a904f0ae9e250ca5f1b49bceb65d5ba6df5a689dff8eb13934a43cbdee99b8d247d93903d7905c52c1720dbf6d0eecc171eff7a9e9a99
   languageName: node
   linkType: hard
 
@@ -6315,19 +6315,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vultisig/sdk@npm:11.1.0":
-  version: 11.1.0
-  resolution: "@vultisig/sdk@npm:11.1.0"
+"@vultisig/sdk@npm:13.0.0":
+  version: 13.0.0
+  resolution: "@vultisig/sdk@npm:13.0.0"
   dependencies:
     7z-wasm: "npm:^1.2.0"
     "@balancer-labs/balancer-maths": "npm:^0.0.41"
-    "@bufbuild/protobuf": "npm:^2.16.0"
+    "@bufbuild/protobuf": "npm:^2.17.0"
     "@cosmjs/proto-signing": "npm:^0.39.0"
     "@cosmjs/stargate": "npm:^0.39.0"
     "@solana/web3.js": "npm:^1.98.4"
     "@ton/core": "npm:^0.63.1"
     "@ton/crypto": "npm:^3.3.0"
-    "@trustwallet/wallet-core": "npm:^4.7.3"
+    "@trustwallet/wallet-core": "npm:^4.10.0"
     "@vultisig/lib-dkls": "npm:0.9.0"
     "@vultisig/lib-mldsa": "npm:0.9.0"
     "@vultisig/lib-schnorr": "npm:0.9.0"
@@ -6335,7 +6335,7 @@ __metadata:
     buffer: "npm:^6.0.3"
     koffi: "npm:^3.1.4"
     ripple-binary-codec: "npm:^2.11.0"
-    tiny-secp256k1: "npm:^2.2.4"
+    tiny-secp256k1: "npm:^2.2.5"
     viem: "npm:^2.55.10"
     zod: "npm:^4.4.3"
   peerDependencies:
@@ -6427,7 +6427,7 @@ __metadata:
       optional: true
     xrpl:
       optional: true
-  checksum: 10c0/261dce9e2697ed0e9fe1fe0194210cf2ea1db255320ae7790ea0e931321167354fdaad45cf9c06d303e4fa953713d92a3e734e76bb21076c1d79a2d856b37bc0
+  checksum: 10c0/82b78e87e75dae227e289a4ad3978e945a9ff8f98e8765ecbab0d74ef90162eeedd05b83a7d4dc6f2931771ff9b40920cd711e268ee1a625cc06637e3066c376
   languageName: node
   linkType: hard
 
@@ -16232,12 +16232,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tiny-secp256k1@npm:^2.2.4":
-  version: 2.2.4
-  resolution: "tiny-secp256k1@npm:2.2.4"
+"tiny-secp256k1@npm:^2.2.5":
+  version: 2.2.5
+  resolution: "tiny-secp256k1@npm:2.2.5"
   dependencies:
     uint8array-tools: "npm:0.0.7"
-  checksum: 10c0/51645e9f5e45ea8d1a160eb18dc63375359d32390bdeadb33e3e17779c2cde05f69b7a92533e69f6c6138dd48c07c2bff198c23721d5084924336e6c1ebe1f04
+  checksum: 10c0/db514ccf560419ab640da5d51a509f033b2f755da82806a6a27b58743b3ea08583164ea1b0ae25d53cb88fa15e21ac281f8ed74438e9192a8e0f69466d0c41ce
   languageName: node
   linkType: hard
 

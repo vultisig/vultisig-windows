@@ -1,4 +1,5 @@
 import { useAssertWalletCore } from '@core/ui/chain/providers/WalletCoreProvider'
+import { hasMldsa65Key } from '@core/ui/qbtc/utils/hasMldsa65Key'
 import { useTonWalletVersion } from '@core/ui/storage/tonW5Enabled'
 import { useVaults } from '@core/ui/storage/vaults'
 import { Chain } from '@vultisig/core-chain/Chain'
@@ -41,7 +42,7 @@ export const useVaultNameForAddress = ({
     deriveAddress: vault => {
       if (isKeyImportVault(vault) && !vault.chainPublicKeys?.[chain])
         return null
-      if (getSignatureAlgorithm(chain) === 'mldsa' && !vault.publicKeyMldsa)
+      if (getSignatureAlgorithm(chain) === 'mldsa' && !hasMldsa65Key(vault))
         return null
 
       try {
