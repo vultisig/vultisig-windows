@@ -23,7 +23,7 @@ import {
 import { usePasscode } from '../../passcodeEncryption/state/passcode'
 import { useIsPasscodeRequired } from '../../passcodeEncryption/state/useIsPasscodeRequired'
 import { currentProductBrand } from '../../product/brand'
-import { getStaleMldsaCoins } from '../../qbtc/utils/getStaleMldsaCoins'
+import { rederiveMldsaCoins } from '../../qbtc/utils/rederiveMldsaCoins'
 import { useCreateCoinsMutation } from '../../storage/coins'
 import { useSetCurrentVaultIdMutation } from '../../storage/currentVaultId'
 import { StorageKey } from '../../storage/StorageKey'
@@ -45,6 +45,7 @@ export const useCreateVaultMutation = (
   const [passcode] = usePasscode()
 
   const {
+    createCoin,
     createVault,
     deleteCoin,
     getCoins,
@@ -117,18 +118,18 @@ export const useCreateVaultMutation = (
       // A vault that replaced its ML-DSA key (legacy ML-DSA-44 to ML-DSA-65)
       // keeps QBTC coins stored under the old address; rewrite them so the
       // wallet shows the address its new key controls.
-      const rederiveMldsaCoins = async () => {
-        const storedCoins = (await getCoins())[vaultId] ?? []
-        const staleCoins = getStaleMldsaCoins({ vault, coins: storedCoins })
-        if (staleCoins.length === 0) return
-
-        for (const { coin } of staleCoins) {
-          await deleteCoin({ vaultId, coinKey: coin })
+      const rewriteStaleMldsaCoins = async () => {
+        try {
+          await rederiveMldsaCoins({
+            vaultId,
+            vault,
+            getCoins,
+            createCoin,
+            deleteCoin,
+          })
+        } finally {
+          await refetchQueries([StorageKey.vaultsCoins])
         }
-        await createCoins({
-          vaultId,
-          coins: staleCoins.map(({ coin, address }) => ({ ...coin, address })),
-        })
       }
 
       if (recoveryVault) {
@@ -150,7 +151,7 @@ export const useCreateVaultMutation = (
         })
 
         await Promise.allSettled([
-          createVaultCoins().then(rederiveMldsaCoins),
+          createVaultCoins().then(rewriteStaleMldsaCoins),
           refetchQueries([StorageKey.vaults]),
           setCurrentVaultId(vaultId),
         ])
@@ -158,7 +159,7 @@ export const useCreateVaultMutation = (
       }
 
       await createVaultCoins()
-      await rederiveMldsaCoins()
+      await rewriteStaleMldsaCoins()
 
       await refetchQueries([StorageKey.vaults])
 
