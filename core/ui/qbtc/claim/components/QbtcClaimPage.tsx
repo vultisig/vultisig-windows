@@ -19,7 +19,6 @@ import {
   getClaimableUtxosQueryKey,
   useClaimableUtxosQuery,
 } from '../hooks/useClaimableUtxosQuery'
-import { useClaimWithProofDisabledQuery } from '../hooks/useClaimWithProofDisabledQuery'
 import { QbtcClaimResultData } from './ClaimBroadcastingPhase'
 import { ClaimResult } from './ClaimResult'
 import { ClaimRunner } from './ClaimRunner'
@@ -37,7 +36,6 @@ export const QbtcClaimPage = () => {
 
   const btcAddress = useCurrentVaultAddress(Chain.Bitcoin)
   const utxosQuery = useClaimableUtxosQuery({ btcAddress })
-  const disabledQuery = useClaimWithProofDisabledQuery()
   const securityType = useCurrentVaultSecurityType()
   const queryClient = useQueryClient()
 
@@ -46,10 +44,14 @@ export const QbtcClaimPage = () => {
   const [pendingUtxos, setPendingUtxos] = useState<ClaimableUtxo[] | null>(null)
   const [error, setError] = useState<Error | null>(null)
 
-  const claimExplicitlyDisabled = disabledQuery.data === true
+  const claimExplicitlyDisabled = utxosQuery.data?.claimsDisabled === true
   // Fail closed — keep the CTA off until the kill-switch query resolves.
   const claimGateClosed =
-    disabledQuery.isPending || disabledQuery.isError || claimExplicitlyDisabled
+    !utxosQuery.data ||
+    claimExplicitlyDisabled ||
+    !utxosQuery.data.snapshotLoaded ||
+    utxosQuery.isError ||
+    utxosQuery.isFetching
 
   const handleConfirm = (utxos: ClaimableUtxo[]) => {
     setError(null)
@@ -64,6 +66,22 @@ export const QbtcClaimPage = () => {
 
   const handlePasswordFinish = ({ password }: { password: string }) => {
     if (!pendingUtxos) return
+    if (
+      utxosQuery.isError ||
+      !pendingUtxos.every(({ txid, vout, amount }) =>
+        utxosQuery.data?.utxos.some(
+          utxo =>
+            utxo.state === 'claimable' &&
+            utxo.txid === txid &&
+            utxo.vout === vout &&
+            utxo.amount === amount
+        )
+      )
+    ) {
+      setPendingUtxos(null)
+      setSelected(new Set())
+      return
+    }
     setStep({ claiming: { utxos: pendingUtxos, password } })
     setPendingUtxos(null)
   }
@@ -107,22 +125,24 @@ export const QbtcClaimPage = () => {
                 </WarningBlock>
               )}
 
-              <MatchQuery
-                value={utxosQuery}
-                pending={() => <Spinner />}
-                error={() => (
-                  <Text color="danger">{t('qbtc_claim_failed_to_load')}</Text>
-                )}
-                success={utxos => (
-                  <ClaimUtxoSelection
-                    utxos={utxos}
-                    selected={selected}
-                    onSelectedChange={setSelected}
-                    disabled={claimGateClosed}
-                    onConfirm={handleConfirm}
-                  />
-                )}
-              />
+              {utxosQuery.isError ? (
+                <Text color="danger">{t('qbtc_claim_failed_to_load')}</Text>
+              ) : (
+                <MatchQuery
+                  value={utxosQuery}
+                  pending={() => <Spinner />}
+                  success={({ utxos, syncDelayed }) => (
+                    <ClaimUtxoSelection
+                      utxos={utxos}
+                      selected={selected}
+                      onSelectedChange={setSelected}
+                      syncDelayed={syncDelayed}
+                      disabled={claimGateClosed}
+                      onConfirm={handleConfirm}
+                    />
+                  )}
+                />
+              )}
             </VStack>
 
             <FastVaultPasswordModal

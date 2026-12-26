@@ -1,3 +1,4 @@
+import { hasMldsa65Key } from '@core/ui/qbtc/utils/hasMldsa65Key'
 import { useCore } from '@core/ui/state/core'
 import { useCombineQueries } from '@lib/ui/query/hooks/useCombineQueries'
 import { useRefetchQueries } from '@lib/ui/query/hooks/useRefetchQueries'
@@ -11,6 +12,7 @@ import {
 import { Chain } from '@vultisig/core-chain/Chain'
 import { AccountCoin } from '@vultisig/core-chain/coin/AccountCoin'
 import { isFeeCoin } from '@vultisig/core-chain/coin/utils/isFeeCoin'
+import { getSignatureAlgorithm } from '@vultisig/core-chain/signing/SignatureAlgorithm'
 import {
   getVaultId,
   Vault,
@@ -65,15 +67,22 @@ type MergeVaultsWithCoinsInput = {
 
 const supportedChains = new Set<string>(Object.values(Chain))
 
+/**
+ * Joins each vault with its stored coins, ordered as the user arranged them.
+ * Coins of retired chains, and MLDSA-chain coins of a vault without an
+ * ML-DSA-65 key, stay in storage but are left out of the wallet: a legacy
+ * ML-DSA-44 address cannot sign on QBTC, so it must not be shown to receive.
+ */
 export const mergeVaultsWithCoins = ({
   vaults,
   coins,
 }: MergeVaultsWithCoinsInput) => {
   return sortEntitiesWithOrder(vaults).map(vault => {
-    // Keep retired-chain records in storage; only supported chains enter the
-    // active wallet model and its SDK resolver tables.
-    const vaultCoins = (coins[getVaultId(vault)] ?? []).filter(coin =>
-      supportedChains.has(coin.chain)
+    const canUseMldsaChains = hasMldsa65Key(vault)
+    const vaultCoins = (coins[getVaultId(vault)] ?? []).filter(
+      coin =>
+        supportedChains.has(coin.chain) &&
+        (canUseMldsaChains || getSignatureAlgorithm(coin.chain) !== 'mldsa')
     )
     const vaultChains = vaultCoins.filter(isFeeCoin).map(coin => coin.chain)
 
