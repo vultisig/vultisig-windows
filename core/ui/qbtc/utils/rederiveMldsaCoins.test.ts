@@ -1,6 +1,7 @@
 import { Chain } from '@vultisig/core-chain/Chain'
 import {
   AccountCoin,
+  AccountCoinKey,
   accountCoinKeyToString,
 } from '@vultisig/core-chain/coin/AccountCoin'
 import { chainFeeCoin } from '@vultisig/core-chain/coin/chainFeeCoin'
@@ -30,29 +31,26 @@ const solanaCoin: AccountCoin = {
 const staleNative = qbtcCoin(legacyAddress)
 const staleToken = qbtcCoin(legacyAddress, 'qbtc-token')
 
+type Storage = Pick<CoinsStorage, 'getCoins' | 'createCoins' | 'deleteCoin'>
+
 /** Desktop-style storage: a coin key includes its address. */
 const createDesktopCoinsStorage = (initial: AccountCoin[]) => {
   let stored = [...initial]
 
-  const storage: Pick<CoinsStorage, 'getCoins' | 'createCoin' | 'deleteCoin'> =
-    {
-      getCoins: async () => ({ [vaultId]: stored }),
-      createCoin: async ({ coin }) => {
-        stored = [
-          ...stored.filter(
-            existing =>
-              accountCoinKeyToString(existing) !== accountCoinKeyToString(coin)
-          ),
-          coin,
-        ]
-      },
-      deleteCoin: async ({ coinKey }) => {
-        stored = stored.filter(
-          coin =>
-            accountCoinKeyToString(coin) !== accountCoinKeyToString(coinKey)
-        )
-      },
-    }
+  const without = (coins: AccountCoinKey[]) => {
+    const keys = coins.map(accountCoinKeyToString)
+    return stored.filter(coin => !keys.includes(accountCoinKeyToString(coin)))
+  }
+
+  const storage: Storage = {
+    getCoins: async () => ({ [vaultId]: stored }),
+    createCoins: async ({ coins }) => {
+      stored = [...without(coins), ...coins]
+    },
+    deleteCoin: async ({ coinKey }) => {
+      stored = without([coinKey])
+    },
+  }
 
   return {
     storage,
@@ -81,34 +79,47 @@ describe('rederiveMldsaCoins', () => {
     ])
   })
 
-  it('puts deleted QBTC records back when a replacement write fails', async () => {
-    let shouldFailTokenRewrite = true
-    const createCoin: CoinsStorage['createCoin'] = async input => {
-      if (
-        shouldFailTokenRewrite &&
-        input.coin.id === staleToken.id &&
-        input.coin.address === currentAddress
-      ) {
-        shouldFailTokenRewrite = false
-        throw new Error('storage is full')
-      }
-      await memory.storage.createCoin(input)
-    }
-
+  it('changes nothing when storage rejects the replacements', async () => {
     await expect(
       rederiveMldsaCoins({
         vaultId,
         vault: { publicKeyMldsa: mldsa65PublicKey },
-        getCoins: memory.storage.getCoins,
-        deleteCoin: memory.storage.deleteCoin,
-        createCoin,
+        ...memory.storage,
+        createCoins: async () => {
+          throw new Error('storage is full')
+        },
       })
     ).rejects.toThrow('storage is full')
 
-    expect(memory.coins()).toHaveLength(3)
-    expect(memory.coins()).toEqual(
-      expect.arrayContaining([solanaCoin, staleNative, staleToken])
-    )
+    expect(memory.coins()).toEqual([solanaCoin, staleNative, staleToken])
+  })
+
+  it('keeps every token when deleting the old records fails, and cleans up on the next run', async () => {
+    const input = {
+      vaultId,
+      vault: { publicKeyMldsa: mldsa65PublicKey },
+      ...memory.storage,
+    }
+    const rewritten = [
+      solanaCoin,
+      { ...staleNative, address: currentAddress },
+      { ...staleToken, address: currentAddress },
+    ]
+
+    await expect(
+      rederiveMldsaCoins({
+        ...input,
+        deleteCoin: async () => {
+          throw new Error('storage is locked')
+        },
+      })
+    ).rejects.toThrow('storage is locked')
+
+    expect(memory.coins()).toEqual(expect.arrayContaining(rewritten))
+
+    await rederiveMldsaCoins(input)
+
+    expect(memory.coins()).toEqual(rewritten)
   })
 
   it('rewrites nothing when every QBTC coin already uses the current key', async () => {

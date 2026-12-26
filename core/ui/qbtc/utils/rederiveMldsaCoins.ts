@@ -1,67 +1,50 @@
+import { accountCoinKeyToString } from '@vultisig/core-chain/coin/AccountCoin'
 import { Vault } from '@vultisig/core-mpc/vault/Vault'
-import { attempt } from '@vultisig/lib-utils/attempt'
 
 import { CoinsStorage } from '../../storage/coins'
 import { getStaleMldsaCoins } from './getStaleMldsaCoins'
-
-type StaleMldsaCoin = ReturnType<typeof getStaleMldsaCoins>[number]
 
 type RederiveMldsaCoinsInput = {
   vaultId: string
   vault: Pick<Vault, 'publicKeyMldsa'>
   getCoins: CoinsStorage['getCoins']
-  createCoin: CoinsStorage['createCoin']
+  createCoins: CoinsStorage['createCoins']
   deleteCoin: CoinsStorage['deleteCoin']
 }
 
 /**
  * Rewrites stored QBTC coins onto the address the vault's current ML-DSA-65
- * key derives. Each record is deleted before its replacement is written,
- * because coin identity on the extension ignores the address and would
- * otherwise drop the new record with the old one. A failed write puts the
- * deleted records back so a token is not left missing from storage.
+ * key derives. The replacements are stored before any old record is deleted,
+ * so a storage failure at any point can leave an old record behind but never
+ * lose a token.
  */
 export const rederiveMldsaCoins = async ({
   vaultId,
   vault,
   getCoins,
-  createCoin,
+  createCoins,
   deleteCoin,
 }: RederiveMldsaCoinsInput) => {
-  const storedCoins = (await getCoins())[vaultId] ?? []
-  const staleCoins = getStaleMldsaCoins({ vault, coins: storedCoins })
+  const getVaultCoins = async () => (await getCoins())[vaultId] ?? []
+
+  const staleCoins = getStaleMldsaCoins({ vault, coins: await getVaultCoins() })
   if (staleCoins.length === 0) return
 
-  const rewritten: StaleMldsaCoin[] = []
+  await createCoins({
+    vaultId,
+    coins: staleCoins.map(({ coin, address }) => ({ ...coin, address })),
+  })
 
-  const restore = async (coins: StaleMldsaCoin[]) => {
-    for (const { coin, address } of coins) {
-      // Best-effort: a failing restore must not hide why the rewrite failed.
-      await attempt(deleteCoin({ vaultId, coinKey: { ...coin, address } }))
-      await attempt(createCoin({ vaultId, coin }))
+  // Coin identity on the extension ignores the address: the write above already
+  // replaced the old records there, and deleting them by key would remove the
+  // new ones. Only desktop still holds the old records at this point.
+  const storedKeys = new Set(
+    (await getVaultCoins()).map(accountCoinKeyToString)
+  )
+
+  for (const { coin } of staleCoins) {
+    if (storedKeys.has(accountCoinKeyToString(coin))) {
+      await deleteCoin({ vaultId, coinKey: coin })
     }
-  }
-
-  for (const stale of staleCoins) {
-    const deleted = await attempt(deleteCoin({ vaultId, coinKey: stale.coin }))
-
-    if ('error' in deleted) {
-      await restore(rewritten)
-      throw deleted.error
-    }
-
-    const created = await attempt(
-      createCoin({
-        vaultId,
-        coin: { ...stale.coin, address: stale.address },
-      })
-    )
-
-    if ('error' in created) {
-      await restore([stale, ...rewritten])
-      throw created.error
-    }
-
-    rewritten.push(stale)
   }
 }

@@ -45,7 +45,6 @@ export const useCreateVaultMutation = (
   const [passcode] = usePasscode()
 
   const {
-    createCoin,
     createVault,
     deleteCoin,
     getCoins,
@@ -124,7 +123,7 @@ export const useCreateVaultMutation = (
             vaultId,
             vault,
             getCoins,
-            createCoin,
+            createCoins,
             deleteCoin,
           })
         } finally {
