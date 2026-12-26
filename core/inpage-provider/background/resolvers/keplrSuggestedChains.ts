@@ -7,6 +7,7 @@ import { BackgroundResolver } from '@core/inpage-provider/background/resolver'
 import { shouldBePresent } from '@vultisig/lib-utils/assert/shouldBePresent'
 import { getUrlBaseDomain } from '@vultisig/lib-utils/url/baseDomain'
 
+import { isUnsupportedQbtcChain } from '../../keplr/isUnsupportedQbtcChain'
 import { validateSuggestedChainInfo } from '../../keplr/validateSuggestedChainInfo'
 import { callPopupFromBackground } from '../../popup/resolvers/background'
 import { getSiteVaultId } from '../core/appSession'
@@ -16,16 +17,24 @@ const emptyRecord: KeplrSuggestedChainsRecord = {}
 const getRequiredSiteVaultId = async (requestOrigin: string) =>
   shouldBePresent(await getSiteVaultId(requestOrigin), 'siteVaultId')
 
-/** Suggested chains the user approved for the requesting site. */
+/**
+ * Suggested chains the user approved for the requesting site. Leaves out QBTC
+ * entries stored before `validateSuggestedChainInfo` refused them.
+ */
 export const getKeplrSuggestedChains: BackgroundResolver<
   'getKeplrSuggestedChains'
 > = async ({ context: { requestOrigin } }) => {
   const vaultId = await getSiteVaultId(requestOrigin)
   if (!vaultId) return emptyRecord
-  return getKeplrSuggestedChainsForHost({
+  const chains = await getKeplrSuggestedChainsForHost({
     vaultId,
     host: getUrlBaseDomain(requestOrigin),
   })
+  return Object.fromEntries(
+    Object.entries(chains).filter(
+      ([, chainInfo]) => !isUnsupportedQbtcChain(chainInfo)
+    )
+  )
 }
 
 /**

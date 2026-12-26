@@ -10,6 +10,12 @@
  */
 export const qbtcChainId = 'qbtc-1'
 
+/** Chain ID of the network `qbtc-1` replaced. Nothing may sign for it. */
+export const retiredQbtcChainId = 'qbtc'
+
+/** Bech32 prefix of QBTC account addresses. */
+export const qbtcBech32Prefix = 'qbtc'
+
 /** Native fee denom for QBTC. */
 export const qbtcFeeDenom = 'qbtc'
 
