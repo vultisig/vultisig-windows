@@ -2191,4 +2191,22 @@ export const de = {
   output_script: 'Bitcoin-Ausgabeskript',
   transaction_inputs: 'Bitcoin-Eingaben',
   transaction_outputs: 'Bitcoin-Ausgaben',
+  deviceCountPicker: {
+    title: 'Wie viele Geräte hast du?',
+    decrease: 'Geräteanzahl verringern',
+    increase: 'Geräteanzahl erhöhen',
+    recommended: 'Empfohlen',
+    fastTitle: 'Schnell & einfach',
+    fastDescription:
+      'Signiere mit <w>nur 1 Gerät</w>. Unser sicherer Server signiert mit dir für Multisig-Sicherheit. Kompatibel mit dem App Store.',
+    twoDevicesTitle: 'Nur deine Geräte',
+    twoDevicesDescription:
+      'Nur deine Geräte sind autorisierte Unterzeichner. Das Signieren von Transaktionen <w>erfordert 2 Geräte</w>. Volle Selbstverwahrung.',
+    threeDevicesTitle: 'Beste Balance',
+    threeDevicesDescription:
+      'Die perfekte Mischung aus Komfort und Sicherheit. Das Signieren von Transaktionen erfordert <w>mindestens 2 Geräte</w>.',
+    fourPlusTitle: 'Maximale Sicherheit',
+    fourPlusDescription:
+      'Höchste Sicherheit, ideal für Treasuries oder DAOs. Das Signieren von Transaktionen erfordert <w>mindestens 3 Geräte</w>.',
+  },
 }
