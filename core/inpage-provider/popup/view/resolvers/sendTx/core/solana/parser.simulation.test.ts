@@ -3,8 +3,13 @@ import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   createAssociatedTokenAccountIdempotentInstruction,
   createAssociatedTokenAccountInstruction,
+  createTransferCheckedInstruction,
   createTransferInstruction,
+  ExtensionType,
+  getAccount,
   getAssociatedTokenAddressSync,
+  getMint,
+  TOKEN_2022_PROGRAM_ID,
 } from '@solana/spl-token'
 import {
   ComputeBudgetProgram,
@@ -30,6 +35,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { oneInchSwapProgram } from './parseProgramCall/swapPrograms'
 import { parseSolanaTx } from './parser'
 
+vi.mock('@solana/spl-token', async importOriginal => ({
+  ...(await importOriginal<typeof import('@solana/spl-token')>()),
+  getAccount: vi.fn(),
+  getMint: vi.fn(),
+}))
 vi.mock('@vultisig/core-chain/security/blockaid/tx/simulation', () => ({
   getTxBlockaidSimulation: vi.fn(),
 }))
@@ -438,6 +448,97 @@ describe('Solana approval with the shared simulation parser', () => {
       })
     }
   )
+})
+
+describe('Solana approval of a Token-2022 transfer whose mint runs a transfer hook', () => {
+  const token2022AccountOf = (owner: PublicKey) =>
+    getAssociatedTokenAddressSync(
+      new PublicKey(mint),
+      owner,
+      false,
+      TOKEN_2022_PROGRAM_ID
+    )
+  const transactions = serialize(
+    createTransferCheckedInstruction(
+      token2022AccountOf(sender),
+      new PublicKey(mint),
+      token2022AccountOf(recipient),
+      sender,
+      1,
+      6,
+      [],
+      TOKEN_2022_PROGRAM_ID
+    )
+  )
+  const extensionHeader = Buffer.alloc(4)
+  extensionHeader.writeUInt16LE(ExtensionType.TransferHook, 0)
+  extensionHeader.writeUInt16LE(64, 2)
+
+  beforeEach(() => {
+    vi.mocked(getAccount).mockImplementation(async (_connection, address) => ({
+      address,
+      mint: new PublicKey(mint),
+      owner: address.equals(token2022AccountOf(sender)) ? sender : recipient,
+      amount: 1000n,
+      delegate: null,
+      delegatedAmount: 0n,
+      isInitialized: true,
+      isFrozen: false,
+      isNative: false,
+      rentExemptReserve: null,
+      closeAuthority: null,
+      tlvData: Buffer.alloc(0),
+    }))
+    vi.mocked(getMint).mockResolvedValue({
+      address: new PublicKey(mint),
+      mintAuthority: null,
+      supply: 1000n,
+      decimals: 6,
+      isInitialized: true,
+      freezeAuthority: null,
+      tlvData: Buffer.concat([
+        extensionHeader,
+        sender.toBuffer(),
+        unknownProgram.toBuffer(),
+      ]),
+    })
+  })
+
+  it('stays on raw review when the simulation service is unavailable', async () => {
+    vi.mocked(getTxBlockaidSimulation).mockRejectedValue(
+      new Error('Unavailable')
+    )
+    await expect(parse(transactions)).resolves.toEqual({
+      raw: expect.objectContaining({ transactions }),
+    })
+  })
+
+  it('stays on raw review when Blockaid fails to simulate the transaction', async () => {
+    vi.mocked(getTxBlockaidSimulation).mockResolvedValue(failedSimulation)
+    await expect(parse(transactions)).resolves.toEqual({
+      raw: expect.objectContaining({ transactions }),
+    })
+  })
+
+  it('still names the destination of a simulated transfer', async () => {
+    vi.mocked(getTxBlockaidSimulation).mockResolvedValue({
+      account_summary: {
+        account_assets_diff: [
+          movement(
+            { type: 'TOKEN', address: mint, decimals: 6, logo: '' },
+            -1n
+          ),
+        ],
+      },
+    })
+    await expect(parse(transactions)).resolves.toMatchObject({
+      transfer: {
+        inAmount: '1',
+        receiverAddress: recipient.toBase58(),
+        rawTransactions: transactions,
+      },
+    })
+  })
 })
 
 describe('Solana approval of a 1inch swap', () => {

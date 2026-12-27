@@ -1,6 +1,7 @@
 import {
   Account,
   getAccount,
+  getMint,
   TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
   TokenAccountNotFoundError,
@@ -17,6 +18,7 @@ import { parseProgramCall } from './index'
 vi.mock('@solana/spl-token', async importOriginal => ({
   ...(await importOriginal<typeof import('@solana/spl-token')>()),
   getAccount: vi.fn(),
+  getMint: vi.fn(),
 }))
 
 const publicKeyFromSeed = (seed: number) =>
@@ -82,6 +84,7 @@ const parseSingleInstruction = (
     getCoin,
     swapProvider: '',
     data: 'raw-transaction',
+    isOnlyReview: true,
   })
 
 const token2022ProgramIndex = keys.indexOf(TOKEN_2022_PROGRAM_ID)
@@ -95,6 +98,15 @@ describe('parseProgramCall', () => {
       )
       if (!account) throw new TokenAccountNotFoundError()
       return account
+    })
+    vi.mocked(getMint).mockResolvedValue({
+      address: mint,
+      mintAuthority: null,
+      supply: 1000n,
+      decimals: 6,
+      isInitialized: true,
+      freezeAuthority: null,
+      tlvData: Buffer.alloc(0),
     })
   })
 

@@ -1,7 +1,10 @@
 import {
   Account,
   ASSOCIATED_TOKEN_PROGRAM_ID,
+  ExtensionType,
   getAccount,
+  getMint,
+  Mint,
   TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
   TokenAccountNotFoundError,
@@ -21,6 +24,7 @@ import {
 vi.mock('@solana/spl-token', async importOriginal => ({
   ...(await importOriginal<typeof import('@solana/spl-token')>()),
   getAccount: vi.fn(),
+  getMint: vi.fn(),
 }))
 
 const publicKeyFromSeed = (seed: number) =>
@@ -237,6 +241,26 @@ const getCoin = async ({ id }: CoinKey): Promise<Coin> => ({
   ticker: 'TKN',
 })
 
+const hookProgram = publicKeyFromSeed(18)
+
+const transferHookExtension = (programId: PublicKey) => {
+  const value = Buffer.concat([vaultWallet.toBuffer(), programId.toBuffer()])
+  const header = Buffer.alloc(4)
+  header.writeUInt16LE(ExtensionType.TransferHook, 0)
+  header.writeUInt16LE(value.length, 2)
+  return Buffer.concat([header, value])
+}
+
+const token2022Mint = (tlvData = Buffer.alloc(0)): Mint => ({
+  address: mint,
+  mintAuthority: null,
+  supply: 1000n,
+  decimals: 6,
+  isInitialized: true,
+  freezeAuthority: null,
+  tlvData,
+})
+
 const lookedUpAccounts = () =>
   vi.mocked(getAccount).mock.calls.map(([, address, , programId]) => ({
     address: address.toBase58(),
@@ -246,6 +270,8 @@ const lookedUpAccounts = () =>
 describe('parseTokenInstruction', () => {
   beforeEach(() => {
     vi.mocked(getAccount).mockReset()
+    vi.mocked(getMint).mockReset()
+    vi.mocked(getMint).mockResolvedValue(token2022Mint())
   })
 
   it('rejects a token instruction that is not a transfer before reading any account', async () => {
@@ -261,6 +287,7 @@ describe('parseTokenInstruction', () => {
         instruction,
         keys,
         getCoin,
+        isOnlyReview: true,
       })
     ).rejects.toThrow('Unsupported token instruction: Approve')
     expect(getAccount).not.toHaveBeenCalled()
@@ -278,6 +305,7 @@ describe('parseTokenInstruction', () => {
       instruction,
       keys: transferKeys,
       getCoin,
+      isOnlyReview: true,
     })
 
     expect(result).toMatchObject({
@@ -312,6 +340,7 @@ describe('parseTokenInstruction', () => {
       instruction,
       keys: transferKeys,
       getCoin,
+      isOnlyReview: true,
     })
 
     expect(result).toMatchObject({
@@ -338,6 +367,7 @@ describe('parseTokenInstruction', () => {
       instruction,
       keys: transferKeys,
       getCoin,
+      isOnlyReview: true,
     })
 
     expect(result).toMatchObject({
@@ -361,6 +391,7 @@ describe('parseTokenInstruction', () => {
       instruction,
       keys: transferKeys,
       getCoin,
+      isOnlyReview: true,
     })
 
     expect(result).toMatchObject({
@@ -384,6 +415,7 @@ describe('parseTokenInstruction', () => {
         instruction,
         keys: transferKeys,
         getCoin,
+        isOnlyReview: true,
       })
     ).rejects.toThrow('Unable to determine recipient address')
   })
@@ -406,7 +438,80 @@ describe('parseTokenInstruction', () => {
         instruction,
         keys: transferKeys,
         getCoin,
+        isOnlyReview: true,
       })
     ).rejects.toThrow('rpc unavailable')
+  })
+
+  describe('transfer hooks', () => {
+    beforeEach(() => {
+      mockTokenAccounts([senderAccount, walletBAccount])
+    })
+
+    type ParseTransferInput = {
+      programId?: PublicKey
+      isOnlyReview?: boolean
+    }
+
+    const parseTransfer = ({
+      programId = TOKEN_2022_PROGRAM_ID,
+      isOnlyReview = true,
+    }: ParseTransferInput = {}) => {
+      const instruction = transferChecked({
+        programId,
+        destination: walletBTokenAccount,
+      })
+      return parseTokenInstruction({
+        tx: transferTx([instruction]),
+        instruction,
+        keys: transferKeys,
+        getCoin,
+        isOnlyReview,
+      })
+    }
+
+    const summary = {
+      transfer: { inAmount: '100', receiverAddress: walletB.toBase58() },
+    }
+
+    it('refuses to summarise a mint with an active hook', async () => {
+      vi.mocked(getMint).mockResolvedValue(
+        token2022Mint(transferHookExtension(hookProgram))
+      )
+
+      await expect(parseTransfer()).rejects.toThrow('runs a transfer hook')
+    })
+
+    it('refuses to summarise a mint whose hook status cannot be read', async () => {
+      vi.mocked(getMint).mockRejectedValue(new Error('rpc unavailable'))
+
+      await expect(parseTransfer()).rejects.toThrow('rpc unavailable')
+    })
+
+    it('summarises a mint whose hook extension has no program set', async () => {
+      vi.mocked(getMint).mockResolvedValue(
+        token2022Mint(transferHookExtension(PublicKey.default))
+      )
+
+      await expect(parseTransfer()).resolves.toMatchObject(summary)
+    })
+
+    it('summarises a mint without the hook extension, read with the Token-2022 program', async () => {
+      await expect(parseTransfer()).resolves.toMatchObject(summary)
+
+      const [, address, , programId] = vi.mocked(getMint).mock.calls[0]
+      expect(address.toBase58()).toBe(mint.toBase58())
+      expect(programId?.toBase58()).toBe(TOKEN_2022_PROGRAM_ID.toBase58())
+    })
+
+    it.each([
+      ['a legacy SPL transfer', { programId: TOKEN_PROGRAM_ID }],
+      ['a transfer backed by a simulation', { isOnlyReview: false }],
+    ])('does not read the mint of %s', async (_, input) => {
+      vi.mocked(getMint).mockRejectedValue(new Error('rpc unavailable'))
+
+      await expect(parseTransfer(input)).resolves.toMatchObject(summary)
+      expect(getMint).not.toHaveBeenCalled()
+    })
   })
 })
