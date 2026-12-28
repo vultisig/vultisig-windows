@@ -5,7 +5,10 @@ import { CosmosChain, OtherChain } from '@vultisig/core-chain/Chain'
 import { getCosmosChainId } from '@vultisig/core-chain/chains/cosmos/chainInfo'
 import { cosmosFeeCoinDenom } from '@vultisig/core-chain/chains/cosmos/cosmosFeeCoinDenom'
 import { cosmosRpcUrl } from '@vultisig/core-chain/chains/cosmos/cosmosRpcUrl'
-import { qbtcRestUrl } from '@vultisig/core-chain/chains/cosmos/qbtc/tendermintRpcUrl'
+import {
+  qbtcRestUrl,
+  qbtcTendermintRpcUrl,
+} from '@vultisig/core-chain/chains/cosmos/qbtc/tendermintRpcUrl'
 import { chainFeeCoin } from '@vultisig/core-chain/coin/chainFeeCoin'
 
 export type SupportedKeplrChain = (typeof supportedKeplrChains)[number]
@@ -150,15 +153,22 @@ const buildBech32Config = (prefix: string) => ({
 const getKeplrFeeDenom = (chain: SupportedKeplrChain): string =>
   chain === OtherChain.QBTC ? 'qbtc' : cosmosFeeCoinDenom[chain]
 
-const getKeplrRpcUrl = (chain: SupportedKeplrChain): string =>
-  chain === OtherChain.QBTC ? qbtcRestUrl : cosmosRpcUrl[chain]
+type KeplrEndpoints = Pick<ChainInfo, 'rpc' | 'rest'>
+
+/**
+ * QBTC serves its CometBFT RPC and its REST API from different hosts. The
+ * other chains keep the single URL they have always reported for both.
+ */
+const getKeplrEndpoints = (chain: SupportedKeplrChain): KeplrEndpoints =>
+  chain === OtherChain.QBTC
+    ? { rpc: qbtcTendermintRpcUrl, rest: qbtcRestUrl }
+    : { rpc: cosmosRpcUrl[chain], rest: cosmosRpcUrl[chain] }
 
 const buildKeplrChainInfo = (chain: SupportedKeplrChain): ChainInfo => {
   const prefix = bech32Prefix[chain]
   const denom = getKeplrFeeDenom(chain)
   const { ticker, decimals } = chainFeeCoin[chain]
   const average = keplrAverageGasPrice[chain]
-  const rpc = getKeplrRpcUrl(chain)
 
   const currency = {
     coinDenom: ticker,
@@ -176,8 +186,7 @@ const buildKeplrChainInfo = (chain: SupportedKeplrChain): ChainInfo => {
   }
 
   return {
-    rpc,
-    rest: rpc,
+    ...getKeplrEndpoints(chain),
     chainId: getKeplrChainId(chain),
     chainName: chainName[chain],
     bip44: { coinType: bip44CoinType[chain] },
