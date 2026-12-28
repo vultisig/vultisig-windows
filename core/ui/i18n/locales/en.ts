@@ -380,7 +380,7 @@ export const en = {
   enable_tss_batching: 'Enable TSS Batching',
   post_quantum_keygen: 'Post-Quantum Key Generation',
   post_quantum_keygen_description:
-    'Generate an MLDSA-65 key to protect against attacks by quantum computers',
+    'Generate MLDSA-65 key for quantum resistance',
   enable_token_instruction:
     'Enable at least one token to view balances and manage positions.',
   enter_address: 'Enter Address',

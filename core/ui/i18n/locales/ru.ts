@@ -291,7 +291,7 @@ export const ru = {
   enable_tss_batching: 'Включить пакетную обработку TSS',
   post_quantum_keygen: 'Постквантовая генерация ключей',
   post_quantum_keygen_description:
-    'Сгенерируйте ключ MLDSA-65 для защиты от атак квантовых компьютеров.',
+    'Сгенерируйте ключ MLDSA-65 для квантовой устойчивости',
   enable_token_instruction:
     'Включите минимум один токен, чтобы видеть балансы и управлять позициями.',
   enter_address: 'Введите адрес',

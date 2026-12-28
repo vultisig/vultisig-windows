@@ -276,7 +276,7 @@ export const zh = {
   enable_dkls: '启用 DKLS',
   enable_tss_batching: '启用 TSS 批处理',
   post_quantum_keygen: '后量子密钥生成',
-  post_quantum_keygen_description: '生成 MLDSA-65 密钥以抵御量子计算机的攻击',
+  post_quantum_keygen_description: '生成 MLDSA-65 密钥以抵御量子攻击',
   enable_token_instruction: '请至少启用一个代币，以查看余额和管理仓位。',
   enter_address: '输入地址',
   enter_address_here: '在此输入地址',

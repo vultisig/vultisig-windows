@@ -50,11 +50,18 @@ const topLevelTranslationOverrides: Partial<
     // "Withdraw" is the Whales pool memo; keep it untranslated.
     ton_withdrawal_ready:
       '출금 준비됨 - "Withdraw"를 다시 보내 자금을 받으세요.',
+    // Machine translation renders "quantum resistance" as physical or electrical
+    // resistance. Keep the wording the string had before the key level changed.
+    post_quantum_keygen_description:
+      '양자 내성을 위한 MLDSA-65 키를 생성합니다',
   },
   de: {
     // "Withdraw" is the Whales pool memo; keep it untranslated.
     ton_withdrawal_ready:
       'Auszahlung bereit - sende erneut "Withdraw", um deine Mittel abzuholen.',
+    // Keep the wording the string had before the key level changed.
+    post_quantum_keygen_description:
+      'MLDSA-65-Schlüssel für Quantenresistenz generieren',
   },
   es: {
     // Machine translation leaves stray spaces before punctuation around placeholders.
@@ -63,6 +70,9 @@ const topLevelTranslationOverrides: Partial<
     // "Withdraw" is the Whales pool memo; keep it untranslated.
     ton_withdrawal_ready:
       'Retiro listo: envía "Withdraw" de nuevo para reclamar tus fondos.',
+    // Keep the wording the string had before the key level changed.
+    post_quantum_keygen_description:
+      'Genera una clave MLDSA-65 para resistencia cuántica',
   },
   hr: {
     // Machine translation leaves stray spaces before punctuation around placeholders.
@@ -71,6 +81,10 @@ const topLevelTranslationOverrides: Partial<
     // "Withdraw" is the Whales pool memo; keep it untranslated.
     ton_withdrawal_ready:
       'Isplata spremna - pošaljite "Withdraw" ponovno kako biste preuzeli sredstva.',
+    // Machine translation renders "quantum resistance" as physical or electrical
+    // resistance. Keep the wording the string had before the key level changed.
+    post_quantum_keygen_description:
+      'Generiraj MLDSA-65 ključ za kvantnu otpornost',
   },
   pt: {
     // Machine translation leaves stray spaces before punctuation around placeholders.
@@ -79,6 +93,9 @@ const topLevelTranslationOverrides: Partial<
     // "Withdraw" is the Whales pool memo; keep it untranslated.
     ton_withdrawal_ready:
       'Saque pronto - envie "Withdraw" novamente para resgatar seus fundos.',
+    // Keep the wording the string had before the key level changed.
+    post_quantum_keygen_description:
+      'Gere uma chave MLDSA-65 para resistência quântica',
   },
   it: {
     // Machine translation leaves stray spaces before punctuation around placeholders.
@@ -87,20 +104,33 @@ const topLevelTranslationOverrides: Partial<
     // "Withdraw" is the Whales pool memo; keep it untranslated.
     ton_withdrawal_ready:
       'Prelievo pronto: invia di nuovo "Withdraw" per riscuotere i tuoi fondi.',
+    // Keep the wording the string had before the key level changed.
+    post_quantum_keygen_description:
+      'Genera una chiave MLDSA-65 per la resistenza quantistica',
   },
   nl: {
     // "Withdraw" is the Whales pool memo; keep it untranslated.
     ton_withdrawal_ready:
       'Opname gereed - stuur opnieuw "Withdraw" om je tegoed te claimen.',
+    // Machine translation renders "quantum resistance" as physical or electrical
+    // resistance. Keep the wording the string had before the key level changed.
+    post_quantum_keygen_description:
+      'Genereer een MLDSA-65-sleutel voor quantumbestendigheid',
   },
   ru: {
     // "Withdraw" is the Whales pool memo; keep it untranslated.
     ton_withdrawal_ready:
       'Вывод готов - отправьте "Withdraw" ещё раз, чтобы получить средства.',
+    // Machine translation renders "quantum resistance" as physical or electrical
+    // resistance. Keep the wording the string had before the key level changed.
+    post_quantum_keygen_description:
+      'Сгенерируйте ключ MLDSA-65 для квантовой устойчивости',
   },
   zh: {
     // "Withdraw" is the Whales pool memo; keep it untranslated.
     ton_withdrawal_ready: '提取已就绪--再次发送 "Withdraw" 以领取资金。',
+    // Keep the wording the string had before the key level changed.
+    post_quantum_keygen_description: '生成 MLDSA-65 密钥以抵御量子攻击',
   },
 }
 

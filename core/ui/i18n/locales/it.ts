@@ -295,7 +295,7 @@ export const it = {
   enable_tss_batching: 'Abilita il batching TSS',
   post_quantum_keygen: 'Generazione di chiavi post-quantistiche',
   post_quantum_keygen_description:
-    'Genera una chiave MLDSA-65 per proteggerti dagli attacchi dei computer quantistici.',
+    'Genera una chiave MLDSA-65 per la resistenza quantistica',
   enable_token_instruction:
     'Abilita almeno un token per visualizzare i saldi e gestire le posizioni.',
   enter_address: "Inserisci l'indirizzo",

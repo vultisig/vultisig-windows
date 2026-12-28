@@ -293,7 +293,7 @@ export const hr = {
   enable_tss_batching: 'Omogući grupiranje TSS-a',
   post_quantum_keygen: 'Postkvantno generiranje ključeva',
   post_quantum_keygen_description:
-    'Generirajte MLDSA-65 ključ za zaštitu od napada kvantnih računala',
+    'Generiraj MLDSA-65 ključ za kvantnu otpornost',
   enable_token_instruction:
     'Omogućite barem jedan token za pregled stanja i upravljanje pozicijama.',
   enter_address: 'Unesite adresu',
