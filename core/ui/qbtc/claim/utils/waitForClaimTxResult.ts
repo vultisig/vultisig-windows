@@ -1,4 +1,5 @@
 import { qbtcRestUrl } from '@vultisig/core-chain/chains/cosmos/qbtc/tendermintRpcUrl'
+import { attempt } from '@vultisig/lib-utils/attempt'
 import { sleep } from '@vultisig/lib-utils/sleep'
 
 type ClaimTxResult = {
@@ -136,11 +137,41 @@ const parseClaimResultFromEvents = ({
   txHash,
 })
 
+const parseClaimTxResponse = ({
+  body,
+  txHash,
+}: {
+  body: string
+  txHash: string
+}): ClaimTxResult => {
+  const { tx_response: txResponse }: TxQueryResponse = JSON.parse(body)
+
+  if (!txResponse) {
+    throw new Error(`QBTC claim tx ${txHash}: missing tx_response`)
+  }
+
+  if (txResponse.code !== 0) {
+    throw new Error(
+      `QBTC claim tx error: ${txResponse.raw_log || txResponse.log}`
+    )
+  }
+
+  return parseClaimResultFromEvents({ events: txResponse.events, txHash })
+}
+
+const maxRequestTimeoutMs = 10_000
+
+const isRetryableStatus = (status: number) =>
+  status === 404 || status === 429 || status >= 500
+
 /**
- * Polls the QBTC REST API until a proof-service-broadcast claim transaction is included.
+ * Polls the QBTC REST API until a claim transaction broadcast by the proof
+ * service is included, then returns its claim totals.
  *
- * @param input Transaction hash plus optional total timeout and polling interval.
- * @returns Parsed claim totals from the included transaction events.
+ * The transaction is already broadcast, so a query that times out, loses its
+ * connection or gets a 404, 429 or 5xx says nothing about the claim and is
+ * retried until the deadline. A failed transaction or an unexpected response
+ * throws immediately.
  */
 export const waitForClaimTxResult = async ({
   txHash,
@@ -149,49 +180,41 @@ export const waitForClaimTxResult = async ({
 }: WaitForClaimTxResultInput): Promise<ClaimTxResult> => {
   const url = `${qbtcRestUrl}/cosmos/tx/v1beta1/txs/${txHash}`
   const deadline = Date.now() + timeoutMs
+  const getRemainingMs = () => Math.max(0, deadline - Date.now())
 
-  while (Date.now() <= deadline) {
+  while (getRemainingMs() > 0) {
     const controller = new AbortController()
     const timer = setTimeout(
       () => controller.abort(),
-      Math.min(intervalMs, 10_000)
+      Math.min(maxRequestTimeoutMs, getRemainingMs())
     )
-    let response: Response
 
-    try {
-      response = await fetch(url, { signal: controller.signal })
-    } finally {
-      clearTimeout(timer)
-    }
+    // Reading the body is part of the request: it can stall or drop too.
+    const request = await attempt(async () => {
+      const response = await fetch(url, { signal: controller.signal })
+      const body = await response.text()
+      return { response, body }
+    })
+    clearTimeout(timer)
 
-    if (response.ok) {
-      const data: TxQueryResponse = await response.json()
-      const txResponse = data.tx_response
+    if (!('error' in request)) {
+      const { response, body } = request.data
 
-      if (!txResponse) {
-        throw new Error(`QBTC claim tx ${txHash}: missing tx_response`)
+      if (response.ok) {
+        return parseClaimTxResponse({ body, txHash })
       }
 
-      if (txResponse.code !== 0) {
+      if (!isRetryableStatus(response.status)) {
         throw new Error(
-          `QBTC claim tx error: ${txResponse.raw_log || txResponse.log}`
+          `QBTC claim inclusion query failed (${response.status}): ${body}`
         )
       }
-
-      return parseClaimResultFromEvents({
-        events: txResponse.events,
-        txHash,
-      })
     }
 
-    if (response.status !== 404) {
-      const text = await response.text()
-      throw new Error(
-        `QBTC claim inclusion query failed (${response.status}): ${text}`
-      )
+    const remainingMs = getRemainingMs()
+    if (remainingMs > 0) {
+      await sleep(Math.min(intervalMs, remainingMs))
     }
-
-    await sleep(intervalMs)
   }
 
   throw new Error(`QBTC claim tx ${txHash} not included within ${timeoutMs}ms`)
