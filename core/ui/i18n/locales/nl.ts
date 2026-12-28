@@ -1368,9 +1368,7 @@ export const nl = {
   qbtc_onboarding_get_started: 'Aan de slag',
   qbtc_claim_description:
     "QBTC is een kwantumbestendige versie van BTC. Je bestaande BTC-UTXO's kunnen als QBTC worden geclaimd in een verhouding van 1:1. Selecteer hieronder welke UTXO's je wilt claimen.",
-  qbtc_claim_eligible_utxos: 'Geschikte UTXOs',
-  qbtc_claim_confirmed_blocks_ago: 'Bevestigd · {{count}} blokken geleden',
-  qbtc_claim_pending_confirmation: 'Bevestiging in afwachting',
+  qbtc_claim_pending_confirmation: 'Wachten op Bitcoin-bevestiging',
   qbtc_claim_all: 'Claim alles',
   qbtc_claim_count: 'Claim {{count}} van {{total}}',
   raw_message: 'Onbewerkt bericht',
@@ -2177,4 +2175,15 @@ export const nl = {
     fourPlusDescription:
       'Hoogste beveiliging, ideaal voor treasuries of DAO-organisaties. Transacties ondertekenen vereist <w>minimaal 3 apparaten</w>.',
   },
+  qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
+  qbtc_claim_ready: 'Klaar om te claimen',
+  qbtc_claim_estimated_wait: 'Geschatte wachttijd: {{time}}',
+  qbtc_claim_blocks_remaining: 'resterende Bitcoin-blokken: {{count}}',
+  qbtc_claim_waiting_index: 'Wachten op indexering QBTC',
+  qbtc_claim_sync_delayed: 'Bitcoin-synchronisatie vertraagd',
+  qbtc_claim_not_entitled: 'Reeds geclaimd of niet in aanmerking komend',
+  qbtc_claim_invalid_address: 'Adrestype komt niet in aanmerking',
+  qbtc_claim_claims_disabled: 'Claims zijn uitgeschakeld',
+  qbtc_claim_selection_changed:
+    'Sommige geselecteerde UTXOs kunnen niet langer worden geclaimd. Controleer uw selectie en probeer het opnieuw.',
 }

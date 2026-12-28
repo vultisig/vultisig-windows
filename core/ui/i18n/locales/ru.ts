@@ -1373,9 +1373,7 @@ export const ru = {
   qbtc_onboarding_get_started: 'Начать',
   qbtc_claim_description:
     'QBTC — квантово-устойчивая версия BTC. Ваши BTC UTXO можно получить в виде QBTC в соотношении 1:1. Выберите ниже, какие UTXO получить.',
-  qbtc_claim_eligible_utxos: 'Подходящие UTXO',
-  qbtc_claim_confirmed_blocks_ago: 'Подтверждено · блоков назад: {{count}}',
-  qbtc_claim_pending_confirmation: 'Ожидается подтверждение',
+  qbtc_claim_pending_confirmation: 'Ожидаем подтверждения от Bitcoin.',
   qbtc_claim_all: 'Забрать все',
   qbtc_claim_count: 'Получить {{count}} из {{total}}',
   raw_message: 'Исходное сообщение',
@@ -2179,4 +2177,16 @@ export const ru = {
     fourPlusDescription:
       'Наивысшая безопасность для казначейств и DAO. Подписание транзакций требует <w>минимум 3 устройства</w>.',
   },
+  qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
+  qbtc_claim_ready: 'Готов подать заявку',
+  qbtc_claim_estimated_wait: 'Предполагаемое время ожидания: {{time}}',
+  qbtc_claim_blocks_remaining: 'Осталось биткоин-блоков: {{count}}',
+  qbtc_claim_waiting_index: 'Ожидание индексации QBTC',
+  qbtc_claim_sync_delayed: 'Синхронизация биткоина задерживается',
+  qbtc_claim_not_entitled:
+    'Уже подано заявление или не соответствует требованиям',
+  qbtc_claim_invalid_address: 'Тип адреса не подходит',
+  qbtc_claim_claims_disabled: 'Заявки не принимаются',
+  qbtc_claim_selection_changed:
+    'Некоторые выбранные токены UTXOs больше нельзя активировать. Проверьте свой выбор и попробуйте снова.',
 }
