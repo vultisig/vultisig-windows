@@ -1,3 +1,4 @@
+import { hasMldsa65Key } from '@core/ui/qbtc/utils/hasMldsa65Key'
 import { Chain } from '@vultisig/core-chain/Chain'
 import { getSignatureAlgorithm } from '@vultisig/core-chain/signing/SignatureAlgorithm'
 import { isKeyImportVault } from '@vultisig/core-mpc/vault/Vault'
@@ -15,7 +16,7 @@ export const useAvailableChains = (): Chain[] => {
       return getRecordKeys(shouldBePresent(vault.chainPublicKeys))
     }
     const allChains = Object.values(Chain)
-    return vault.publicKeyMldsa
+    return hasMldsa65Key(vault)
       ? allChains
       : allChains.filter(chain => getSignatureAlgorithm(chain) !== 'mldsa')
   }, [vault])

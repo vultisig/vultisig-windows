@@ -35,7 +35,6 @@ const chainDisplayNames: Record<Chain, string> = {
   [Chain.Sei]: 'Sei',
   [Chain.Arbitrum]: 'Arbitrum',
   [Chain.Base]: 'Base',
-  [Chain.Blast]: 'Blast',
   [Chain.Optimism]: 'Optimism',
   [Chain.Zksync]: 'ZKsync',
   [Chain.Mantle]: 'Mantle',

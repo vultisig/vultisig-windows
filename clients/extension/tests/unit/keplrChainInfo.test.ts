@@ -4,7 +4,11 @@ import { getKeplrSupportedChainByChainId } from '../../src/inpage/providers/kepl
 
 describe('getKeplrSupportedChainByChainId', () => {
   it('resolves QBTC even though it is not an SDK CosmosChain', () => {
-    expect(getKeplrSupportedChainByChainId('qbtc')).toBe(OtherChain.QBTC)
+    expect(getKeplrSupportedChainByChainId('qbtc-1')).toBe(OtherChain.QBTC)
+  })
+
+  it('no longer resolves the retired QBTC chain ID', () => {
+    expect(getKeplrSupportedChainByChainId('qbtc')).toBeUndefined()
   })
 
   it('keeps native Cosmos chain resolution intact', () => {
