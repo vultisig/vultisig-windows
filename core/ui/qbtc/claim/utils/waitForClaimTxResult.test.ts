@@ -44,11 +44,12 @@ const delayedFetch =
       )
     })
 
-const droppedBodyResponse = () =>
+const droppedBodyResponse = (status = 200) =>
   new Response(
     new ReadableStream({
       start: controller => controller.error(new TypeError('terminated')),
-    })
+    }),
+    { status }
   )
 
 const stubFetch = (implementation: typeof fetch) => {
@@ -144,6 +145,11 @@ describe('waitForClaimTxResult', () => {
       'an unexpected status',
       () => new Response('bad hash', { status: 400 }),
       'QBTC claim inclusion query failed (400): bad hash',
+    ],
+    [
+      'an unexpected status whose body is lost',
+      () => droppedBodyResponse(400),
+      'QBTC claim inclusion query failed (400)',
     ],
   ])('fails immediately on %s', async (_, response, message) => {
     const fetchMock = stubFetch(async () => response())

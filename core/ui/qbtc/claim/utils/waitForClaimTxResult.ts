@@ -1,5 +1,5 @@
 import { qbtcRestUrl } from '@vultisig/core-chain/chains/cosmos/qbtc/tendermintRpcUrl'
-import { attempt } from '@vultisig/lib-utils/attempt'
+import { attempt, withFallback } from '@vultisig/lib-utils/attempt'
 import { sleep } from '@vultisig/lib-utils/sleep'
 
 type ClaimTxResult = {
@@ -161,8 +161,8 @@ const parseClaimTxResponse = ({
 
 const maxRequestTimeoutMs = 10_000
 
-const isRetryableStatus = (status: number) =>
-  status === 404 || status === 429 || status >= 500
+const isUnexpectedStatus = ({ ok, status }: Response) =>
+  !ok && status !== 404 && status !== 429 && status < 500
 
 /**
  * Polls the QBTC REST API until a claim transaction broadcast by the proof
@@ -192,7 +192,10 @@ export const waitForClaimTxResult = async ({
     // Reading the body is part of the request: it can stall or drop too.
     const request = await attempt(async () => {
       const response = await fetch(url, { signal: controller.signal })
-      const body = await response.text()
+      // An unexpected status is final, so losing its body must not retry it.
+      const body = isUnexpectedStatus(response)
+        ? await withFallback(attempt(response.text()), '')
+        : await response.text()
       return { response, body }
     })
     clearTimeout(timer)
@@ -204,7 +207,7 @@ export const waitForClaimTxResult = async ({
         return parseClaimTxResponse({ body, txHash })
       }
 
-      if (!isRetryableStatus(response.status)) {
+      if (isUnexpectedStatus(response)) {
         throw new Error(
           `QBTC claim inclusion query failed (${response.status}): ${body}`
         )
