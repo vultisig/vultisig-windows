@@ -9,11 +9,20 @@ import { Switch } from '@lib/ui/inputs/switch'
 import { attempt } from '@vultisig/lib-utils/attempt'
 import { useTranslation } from 'react-i18next'
 
+import { applySidePanelActionBehavior } from './applySidePanelActionBehavior'
+
 const switchToSidePanel = async () => {
   if (!chrome.sidePanel) return false
 
   const currentWindow = await chrome.windows.getCurrent()
   if (currentWindow.id == null) return false
+
+  // Apply toolbar behavior before open(): opening the side panel tears the
+  // popup down, and an in-flight setPanelBehavior from that dying page can be
+  // aborted — leaving the next toolbar click on the popup path. The background
+  // storage listener also applies this, but doing it here covers the current
+  // gesture before open() runs.
+  await applySidePanelActionBehavior({ enabled: true })
 
   // A non-throwing open() is our success signal: real failures (missing user
   // gesture, unsupported API) reject and are caught by the attempt() wrapper in
@@ -22,13 +31,11 @@ const switchToSidePanel = async () => {
   // context, which previously reverted the toggle despite a successful open.
   await chrome.sidePanel.open({ windowId: currentWindow.id })
 
-  await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
-
   return true
 }
 
 const switchToPopup = async () => {
-  await chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: false })
+  await applySidePanelActionBehavior({ enabled: false })
 }
 
 /**
