@@ -285,7 +285,8 @@ export const ko = {
   enable_dkls: 'DKLS 활성화',
   enable_tss_batching: 'TSS 배치 활성화',
   post_quantum_keygen: '양자내성 키 생성',
-  post_quantum_keygen_description: '양자 저항을 위한 MLDSA-65 키 생성',
+  post_quantum_keygen_description:
+    '양자 컴퓨터 공격으로부터 보호하기 위해 MLDSA-65 키를 생성합니다.',
   enable_token_instruction:
     '잔액을 확인하고 포지션을 관리하려면 토큰을 하나 이상 활성화하세요.',
   enter_address: '주소 입력',

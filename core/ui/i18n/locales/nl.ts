@@ -291,7 +291,7 @@ export const nl = {
   enable_tss_batching: 'TSS-batchverwerking inschakelen',
   post_quantum_keygen: 'Post-kwantum sleutelgeneratie',
   post_quantum_keygen_description:
-    'Genereer een MLDSA-65-sleutel voor kwantumweerstand.',
+    'Genereer een MLDSA-65-sleutel ter bescherming tegen aanvallen door kwantumcomputers.',
   enable_token_instruction:
     'Schakel minstens één token in om saldi te bekijken en posities te beheren.',
   enter_address: 'Adres invoeren',

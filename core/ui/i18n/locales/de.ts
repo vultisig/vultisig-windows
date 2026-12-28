@@ -294,7 +294,7 @@ export const de = {
   enable_tss_batching: 'TSS-Batching aktivieren',
   post_quantum_keygen: 'Post-Quanten-Schlüsselerzeugung',
   post_quantum_keygen_description:
-    'Generiere einen MLDSA-65-Schlüssel für die Quantenresistenz.',
+    'Generieren Sie einen MLDSA-65-Schlüssel zum Schutz vor Angriffen von Quantencomputern',
   enable_token_instruction:
     'Aktivieren Sie mindestens ein Token, um Kontostände anzuzeigen und Positionen zu verwalten.',
   enter_address: 'Adresse eingeben',
