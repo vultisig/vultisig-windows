@@ -2128,5 +2128,5 @@ export const ko = {
   qbtc_claim_invalid_address: '주소 유형이 적합하지 않습니다',
   qbtc_claim_claims_disabled: '청구가 비활성화되었습니다',
   qbtc_claim_selection_changed:
-    '선택한 일부 UTXOs 더 이상 사용할 수 없습니다. 선택 사항을 확인하고 다시 시도하십시오.',
+    '선택한 UTXO 중 일부는 더 이상 청구할 수 없습니다. 선택 사항을 확인하고 다시 시도하세요.',
 }

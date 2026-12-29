@@ -2178,7 +2178,7 @@ export const ru = {
       'Наивысшая безопасность для казначейств и DAO. Подписание транзакций требует <w>минимум 3 устройства</w>.',
   },
   qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
-  qbtc_claim_ready: 'Готов подать заявку',
+  qbtc_claim_ready: 'Готово к получению',
   qbtc_claim_estimated_wait: 'Предполагаемое время ожидания: {{time}}',
   qbtc_claim_blocks_remaining: 'Осталось биткоин-блоков: {{count}}',
   qbtc_claim_waiting_index: 'Ожидание индексации QBTC',
@@ -2188,5 +2188,5 @@ export const ru = {
   qbtc_claim_invalid_address: 'Тип адреса не подходит',
   qbtc_claim_claims_disabled: 'Заявки не принимаются',
   qbtc_claim_selection_changed:
-    'Некоторые выбранные токены UTXOs больше нельзя активировать. Проверьте свой выбор и попробуйте снова.',
+    'Некоторые из выбранных UTXO больше недоступны для получения QBTC. Проверьте свой выбор и попробуйте снова.',
 }

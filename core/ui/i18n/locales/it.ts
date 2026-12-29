@@ -2193,7 +2193,7 @@ export const it = {
       'Massima sicurezza, ideale per tesorerie o DAO. Firmare le transazioni richiede <w>almeno 3 dispositivi</w>.',
   },
   qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
-  qbtc_claim_ready: 'Pronto a reclamare',
+  qbtc_claim_ready: 'Pronto per la richiesta',
   qbtc_claim_estimated_wait: 'Tempo di attesa stimato: {{time}}',
   qbtc_claim_blocks_remaining: 'Blocchi Bitcoin rimanenti: {{count}}',
   qbtc_claim_waiting_index: "In attesa dell'indicizzazione di QBTC",

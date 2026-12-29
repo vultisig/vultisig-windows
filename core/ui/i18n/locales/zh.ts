@@ -2014,6 +2014,7 @@ export const zh = {
   qbtc_claim_sync_delayed: '比特币同步延迟',
   qbtc_claim_not_entitled: '已领取或不符合资格',
   qbtc_claim_invalid_address: '地址类型不符合条件',
-  qbtc_claim_claims_disabled: '索赔功能已关闭',
-  qbtc_claim_selection_changed: '部分选定的UTXOs已失效。请检查您的选择并重试。',
+  qbtc_claim_claims_disabled: '申领功能已关闭',
+  qbtc_claim_selection_changed:
+    '部分所选 UTXO 已无法申领。请检查您的选择并重试。',
 }

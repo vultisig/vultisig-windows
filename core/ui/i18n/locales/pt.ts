@@ -2201,5 +2201,5 @@ export const pt = {
   qbtc_claim_invalid_address: 'Tipo de endereço não elegível',
   qbtc_claim_claims_disabled: 'As solicitações estão desativadas.',
   qbtc_claim_selection_changed:
-    'Alguns UTXOs selecionados não podem mais ser usados. Revise sua seleção e tente novamente.',
+    'Alguns UTXOs selecionados não podem mais ser reivindicados. Revise sua seleção e tente novamente.',
 }

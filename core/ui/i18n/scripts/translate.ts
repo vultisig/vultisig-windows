@@ -43,6 +43,9 @@ const topLevelTranslationOverrides: Partial<
   Record<Language, Record<string, string>>
 > = {
   ko: {
+    // Machine translation said the UTXOs can no longer be used, not claimed.
+    qbtc_claim_selection_changed:
+      '선택한 UTXO 중 일부는 더 이상 청구할 수 없습니다. 선택 사항을 확인하고 다시 시도하세요.',
     // Google Translate renders "rebond" as reconnecting, which is misleading
     // on a transaction approval surface. Keep the THORChain operation name.
     signed_tx_you_are_rebonding: '재본딩 중이에요',
@@ -73,6 +76,9 @@ const topLevelTranslationOverrides: Partial<
       'Isplata spremna - pošaljite "Withdraw" ponovno kako biste preuzeli sredstva.',
   },
   pt: {
+    // Machine translation said the UTXOs can no longer be used, not claimed.
+    qbtc_claim_selection_changed:
+      'Alguns UTXOs selecionados não podem mais ser reivindicados. Revise sua seleção e tente novamente.',
     // Machine translation leaves stray spaces before punctuation around placeholders.
     ton_gasless_description:
       'Não é necessário GRAM: um relay paga o gás da rede e cobra, em vez disso, uma pequena comissão em {{ticker}}.',
@@ -81,6 +87,8 @@ const topLevelTranslationOverrides: Partial<
       'Saque pronto - envie "Withdraw" novamente para resgatar seus fundos.',
   },
   it: {
+    // Machine translation picked "reclamare", which reads as complaining.
+    qbtc_claim_ready: 'Pronto per la richiesta',
     // Machine translation leaves stray spaces before punctuation around placeholders.
     ton_gasless_description:
       'GRAM non è necessario: un relay paga il gas di rete e addebita invece una piccola commissione in {{ticker}}.',
@@ -94,11 +102,21 @@ const topLevelTranslationOverrides: Partial<
       'Opname gereed - stuur opnieuw "Withdraw" om je tegoed te claimen.',
   },
   ru: {
+    // Machine translation described submitting an application and activating
+    // tokens instead of claiming UTXOs.
+    qbtc_claim_ready: 'Готово к получению',
+    qbtc_claim_selection_changed:
+      'Некоторые из выбранных UTXO больше недоступны для получения QBTC. Проверьте свой выбор и попробуйте снова.',
     // "Withdraw" is the Whales pool memo; keep it untranslated.
     ton_withdrawal_ready:
       'Вывод готов - отправьте "Withdraw" ещё раз, чтобы получить средства.',
   },
   zh: {
+    // Machine translation used the word for a compensation claim.
+    qbtc_claim_claims_disabled: '申领功能已关闭',
+    // Machine translation said the UTXOs can no longer be used, not claimed.
+    qbtc_claim_selection_changed:
+      '部分所选 UTXO 已无法申领。请检查您的选择并重试。',
     // "Withdraw" is the Whales pool memo; keep it untranslated.
     ton_withdrawal_ready: '提取已就绪--再次发送 "Withdraw" 以领取资金。',
   },
