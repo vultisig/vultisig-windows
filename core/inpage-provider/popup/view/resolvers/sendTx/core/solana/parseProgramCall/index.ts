@@ -23,6 +23,8 @@ type Input = {
   getCoin: (coinKey: CoinKey) => Promise<Coin>
   swapProvider: string
   data: string
+  /** Whether no simulated movement backs the summary built here. */
+  isOnlyReview: boolean
 }
 
 type Instruction = TW.Solana.Proto.RawMessage.IInstruction
@@ -78,6 +80,7 @@ export const parseProgramCall = async ({
   getCoin,
   swapProvider,
   data,
+  isOnlyReview,
 }: Input) => {
   const instructions = tx.instructions ?? []
   if (instructions.length === 0) throw new Error('Instructions not found')
@@ -136,7 +139,13 @@ export const parseProgramCall = async ({
     }
 
     return isTokenProgram
-      ? await parseTokenInstruction({ tx, instruction, keys, getCoin })
+      ? await parseTokenInstruction({
+          tx,
+          instruction,
+          keys,
+          getCoin,
+          isOnlyReview,
+        })
       : await parseSystemInstruction({ instruction, keys })
   }
 

@@ -1,6 +1,9 @@
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   getAccount,
+  getMint,
+  getTransferHook,
+  TOKEN_2022_PROGRAM_ID,
   TokenError,
   TokenInstruction,
 } from '@solana/spl-token'
@@ -82,11 +85,35 @@ export const findAtaRecipient = ({
   return accountKeyAt(keys, shouldBePresent(accounts[ataOwnerAccountIndex]))
 }
 
+type AssertNoTransferHookInput = {
+  connection: Connection
+  mint: PublicKey
+}
+
+// A transfer hook is a program the mint makes Token-2022 call during every
+// transfer, so what it moves never appears among the transaction's own
+// instructions. A mint can carry the extension with no program set, which
+// calls nothing.
+const assertNoTransferHook = async ({
+  connection,
+  mint,
+}: AssertNoTransferHookInput) => {
+  const transferHook = getTransferHook(
+    await getMint(connection, mint, undefined, TOKEN_2022_PROGRAM_ID)
+  )
+  if (transferHook && !transferHook.programId.equals(PublicKey.default)) {
+    throw new Error(
+      `Token-2022 mint ${mint.toBase58()} runs a transfer hook, which an instruction summary cannot show`
+    )
+  }
+}
+
 type Input = {
   tx: TW.Solana.Proto.RawMessage.IMessageLegacy
   instruction: TW.Solana.Proto.RawMessage.IInstruction
   keys: PublicKey[]
   getCoin: (coinKey: CoinKey) => Promise<Coin>
+  isOnlyReview: boolean
 }
 
 /**
@@ -95,13 +122,16 @@ type Input = {
  * since each program rejects the other's accounts. The ATA fallback runs only
  * when the destination token account genuinely does not exist yet; any other
  * failure propagates, so a transient RPC error can never be presented to the
- * user as a recipient address.
+ * user as a recipient address. When the summary is the only review, a
+ * Token-2022 mint with an active transfer hook, or one that cannot be read,
+ * is refused, since the hook could move assets the summary omits.
  */
 export const parseTokenInstruction = async ({
   tx,
   instruction,
   keys,
   getCoin,
+  isOnlyReview,
 }: Input): Promise<SolanaTxData> => {
   const accounts = shouldBePresent(instruction.accounts, 'instruction.accounts')
   const programData = shouldBePresent(
@@ -134,6 +164,13 @@ export const parseTokenInstruction = async ({
     undefined,
     programId
   )
+
+  if (isOnlyReview && programId.equals(TOKEN_2022_PROGRAM_ID)) {
+    await assertNoTransferHook({
+      connection,
+      mint: senderTokenAccountInfo.mint,
+    })
+  }
 
   let recipient: string
   try {

@@ -51,6 +51,10 @@ const toAddressTableLookups = (
     readonlyIndexes: readonlyIndexes ?? [],
   }))
 
+type DecodeInstructionsInput = {
+  isOnlyReview: boolean
+}
+
 type GetConfirmedReceiverAddressInput = {
   decodeInstructions: () => Promise<SolanaTxData>
   inputCoin: Coin
@@ -116,7 +120,9 @@ export const parseSolanaTx = async ({
 
   const addressTableLookups = decodedTx.transaction.v0?.addressTableLookups
 
-  const decodeInstructions = async (): Promise<SolanaTxData> => {
+  const decodeInstructions = async ({
+    isOnlyReview,
+  }: DecodeInstructionsInput): Promise<SolanaTxData> => {
     const resolvedKeys = await attempt(async () =>
       resolveAddressTableKeys({
         lookups: toAddressTableLookups(addressTableLookups),
@@ -143,6 +149,7 @@ export const parseSolanaTx = async ({
         getCoin,
         swapProvider,
         data: data[0],
+        isOnlyReview,
       })
     )
 
@@ -220,10 +227,10 @@ export const parseSolanaTx = async ({
 
   // Without a simulation, with one Blockaid failed to run, or with one that
   // saw no net movement for the sender (a transfer back to the sender's own
-  // address), there is nothing a partial instruction summary could hide, so
-  // the instructions carry the review.
+  // address), the instructions carry the review. Nothing then backs them up,
+  // so anything they cannot show must land in the raw review.
   if (!simulation || !hasBlockaidSolanaAssetMovements(simulation)) {
-    return decodeInstructions()
+    return decodeInstructions({ isOnlyReview: true })
   }
 
   const { data: simulationResult } = await attempt(() =>
@@ -269,7 +276,8 @@ export const parseSolanaTx = async ({
             inputCoin,
             inAmount,
             receiverAddress: await getConfirmedReceiverAddress({
-              decodeInstructions,
+              decodeInstructions: () =>
+                decodeInstructions({ isOnlyReview: false }),
               inputCoin,
               inAmount,
             }),
