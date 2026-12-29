@@ -75,7 +75,7 @@ type AreEqualReadabilityValuesInput = {
 
 // Storage reloads can reconstruct identical key maps. Compare both their own
 // field names and values, including optional fields whose value is undefined.
-const areEqualReadabilityValues = ({
+export const areEqualReadabilityValues = ({
   previous,
   next,
 }: AreEqualReadabilityValuesInput) => {
