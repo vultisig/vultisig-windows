@@ -293,7 +293,7 @@ export const pt = {
   enable_tss_batching: 'Habilitar o processamento em lote TSS',
   post_quantum_keygen: 'Geração de chaves pós-quânticas',
   post_quantum_keygen_description:
-    'Gere uma chave MLDSA-44 para resistência quântica',
+    'Gere uma chave MLDSA-65 para resistência quântica',
   enable_token_instruction:
     'Habilite pelo menos um token para visualizar saldos e gerenciar posições.',
   enter_address: 'Insira o endereço',
