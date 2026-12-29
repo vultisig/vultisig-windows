@@ -47,6 +47,7 @@ import { useTranslation } from 'react-i18next'
 
 import { AutoStartKeygen } from './AutoStartKeygen'
 import { minKeygenDevices } from './config'
+import { hasSameSingleKeygenSigners } from './hasSameSingleKeygenSigners'
 import { KeygenDevicesRequirementsInfo } from './KeygenDevicesRequirementsInfo'
 import { SecureVaultPeerDiscoveryScreen } from './SecureVaultPeerDiscoveryScreen'
 
@@ -137,6 +138,19 @@ export const KeygenPeerDiscoveryStep = ({
       return `${t('missing_devices_for_migration')}: ${missingPeers.join(', ')}`
     }
 
+    if (isSingleKeygen) {
+      const { signers } = getRecordUnionValue(keygenVault, 'existingVault')
+      if (
+        !hasSameSingleKeygenSigners({
+          existingSigners: signers,
+          localPartyId,
+          selectedPeers,
+        })
+      ) {
+        return t('select_n_devices', { count: signers.length - 1 })
+      }
+    }
+
     if (targetDeviceCount !== undefined) {
       const requiredPeers = targetDeviceCount - 1
       if (targetDeviceCount <= 3) {
@@ -161,8 +175,10 @@ export const KeygenPeerDiscoveryStep = ({
   }, [
     isMigrate,
     isSingleKeygen,
+    keygenVault,
+    localPartyId,
     missingPeers,
-    selectedPeers.length,
+    selectedPeers,
     t,
     targetDeviceCount,
   ])
