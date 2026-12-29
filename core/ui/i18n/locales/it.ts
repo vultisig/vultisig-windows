@@ -1387,9 +1387,7 @@ export const it = {
   qbtc_onboarding_get_started: 'Inizia',
   qbtc_claim_description:
     'QBTC è una versione di BTC resistente ai computer quantistici. I tuoi UTXO BTC esistenti possono essere riscossi come QBTC con rapporto 1:1. Seleziona qui sotto quali UTXO riscuotere.',
-  qbtc_claim_eligible_utxos: 'UTXO idonei',
-  qbtc_claim_confirmed_blocks_ago: 'Confermato · {{count}} blocchi fa',
-  qbtc_claim_pending_confirmation: 'In attesa di conferma',
+  qbtc_claim_pending_confirmation: 'In attesa della conferma Bitcoin',
   qbtc_claim_all: 'Richiedi tutto',
   qbtc_claim_count: 'Richiedi {{count}} di {{total}}',
   raw_message: 'Messaggio grezzo',
@@ -2194,4 +2192,15 @@ export const it = {
     fourPlusDescription:
       'Massima sicurezza, ideale per tesorerie o DAO. Firmare le transazioni richiede <w>almeno 3 dispositivi</w>.',
   },
+  qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
+  qbtc_claim_ready: 'Pronto per la richiesta',
+  qbtc_claim_estimated_wait: 'Tempo di attesa stimato: {{time}}',
+  qbtc_claim_blocks_remaining: 'Blocchi Bitcoin rimanenti: {{count}}',
+  qbtc_claim_waiting_index: "In attesa dell'indicizzazione di QBTC",
+  qbtc_claim_sync_delayed: 'Sincronizzazione Bitcoin ritardata',
+  qbtc_claim_not_entitled: 'Già richiesto o non idoneo',
+  qbtc_claim_invalid_address: 'Tipo di indirizzo non idoneo',
+  qbtc_claim_claims_disabled: 'Le richieste sono disabilitate',
+  qbtc_claim_selection_changed:
+    'Alcuni UTXOs selezionati non possono più essere riscattati. Rivedi la tua selezione e riprova.',
 }

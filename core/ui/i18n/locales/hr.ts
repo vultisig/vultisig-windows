@@ -1380,9 +1380,7 @@ export const hr = {
   qbtc_onboarding_get_started: 'Započnite',
   qbtc_claim_description:
     'QBTC je kvantno otporna verzija BTC. Vaši postojeći BTC UTXOs ispunjavaju uvjete za preuzimanje kao QBTC u omjeru 1:1. Odaberite koji UTXOs želite preuzeti u nastavku.',
-  qbtc_claim_eligible_utxos: 'Prihvatljivi UTXO-i',
-  qbtc_claim_confirmed_blocks_ago: 'Potvrđeno · prije {{count}} blokova',
-  qbtc_claim_pending_confirmation: 'Čeka se potvrda',
+  qbtc_claim_pending_confirmation: 'Čeka se potvrda za Bitcoin',
   qbtc_claim_all: 'Zatraži sve',
   qbtc_claim_count: 'Preuzmi {{count}} od {{total}}',
   raw_message: 'Sirova poruka',
@@ -2171,4 +2169,15 @@ export const hr = {
     fourPlusDescription:
       'Najviša sigurnost, savršena za riznice ili DAO-ove. Potpisivanje transakcija zahtijeva <w>najmanje 3 uređaja</w>.',
   },
+  qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
+  qbtc_claim_ready: 'Spremno za podnošenje zahtjeva',
+  qbtc_claim_estimated_wait: 'Procijenjeno vrijeme čekanja: {{time}}',
+  qbtc_claim_blocks_remaining: 'Preostali Bitcoin blokovi: {{count}}',
+  qbtc_claim_waiting_index: 'Čekanje na indeksiranje QBTC',
+  qbtc_claim_sync_delayed: 'Sinkronizacija Bitcoina odgođena',
+  qbtc_claim_not_entitled: 'Već zatraženo ili ne ispunjava uvjete',
+  qbtc_claim_invalid_address: 'Vrsta adrese nije prihvatljiva',
+  qbtc_claim_claims_disabled: 'Zahtjevi su onemogućeni',
+  qbtc_claim_selection_changed:
+    'Neki odabrani UTXOs više se ne mogu zatražiti. Pregledajte svoj odabir i pokušajte ponovno.',
 }

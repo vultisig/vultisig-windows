@@ -1380,9 +1380,7 @@ export const es = {
   qbtc_onboarding_get_started: 'Empezar',
   qbtc_claim_description:
     'QBTC es una versión de BTC resistente a la computación cuántica. Tus UTXO de BTC existentes pueden reclamarse como QBTC en una proporción 1:1. Selecciona abajo qué UTXO quieres reclamar.',
-  qbtc_claim_eligible_utxos: 'UTXO elegibles',
-  qbtc_claim_confirmed_blocks_ago: 'Confirmado · hace {{count}} bloques',
-  qbtc_claim_pending_confirmation: 'Pendiente de confirmación',
+  qbtc_claim_pending_confirmation: 'Esperando la confirmación de Bitcoin',
   qbtc_claim_all: 'Reclamar todo',
   qbtc_claim_count: 'Reclamar {{count}} de {{total}}',
   raw_message: 'Mensaje sin formato',
@@ -2188,4 +2186,15 @@ export const es = {
     fourPlusDescription:
       'Máxima seguridad, ideal para tesorerías o DAOs. Firmar transacciones requiere <w>al menos 3 dispositivos</w>.',
   },
+  qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
+  qbtc_claim_ready: 'Listo para reclamar',
+  qbtc_claim_estimated_wait: 'Tiempo de espera estimado: {{time}}',
+  qbtc_claim_blocks_remaining: 'Bloques de Bitcoin restantes: {{count}}',
+  qbtc_claim_waiting_index: 'Esperando la indexación de QBTC',
+  qbtc_claim_sync_delayed: 'Sincronización de Bitcoin retrasada',
+  qbtc_claim_not_entitled: 'Ya reclamado o no elegible',
+  qbtc_claim_invalid_address: 'Tipo de dirección no elegible',
+  qbtc_claim_claims_disabled: 'Las reclamaciones están desactivadas',
+  qbtc_claim_selection_changed:
+    'Algunos UTXOs seleccionados ya no se pueden reclamar. Revise su selección e inténtelo de nuevo.',
 }

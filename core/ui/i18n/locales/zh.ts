@@ -1274,9 +1274,7 @@ export const zh = {
   qbtc_onboarding_get_started: '开始使用',
   qbtc_claim_description:
     'QBTC 是 BTC 的抗量子版本。您现有的 BTC UTXO 可按 1:1 的比例申领为 QBTC。请在下方选择要申领的 UTXO。',
-  qbtc_claim_eligible_utxos: '符合条件的 UTXO',
-  qbtc_claim_confirmed_blocks_ago: '已确认 · {{count}}个区块前',
-  qbtc_claim_pending_confirmation: '待确认',
+  qbtc_claim_pending_confirmation: '等待比特币确认',
   qbtc_claim_all: '全部申领',
   qbtc_claim_count: '申领{{count}}/{{total}}',
   raw_message: '原始消息',
@@ -2008,4 +2006,15 @@ export const zh = {
     fourPlusDescription:
       '最高级别安全保障，适合金库或DAO。签名交易需要<w>至少3台设备</w>。',
   },
+  qbtc_claim_bitcoin_utxos: '比特币UTXOs',
+  qbtc_claim_ready: '准备领取',
+  qbtc_claim_estimated_wait: '预计等待时间： {{time}}',
+  qbtc_claim_blocks_remaining: '剩余比特币区块： {{count}}',
+  qbtc_claim_waiting_index: '等待QBTC索引',
+  qbtc_claim_sync_delayed: '比特币同步延迟',
+  qbtc_claim_not_entitled: '已领取或不符合资格',
+  qbtc_claim_invalid_address: '地址类型不符合条件',
+  qbtc_claim_claims_disabled: '申领功能已关闭',
+  qbtc_claim_selection_changed:
+    '部分所选 UTXO 已无法申领。请检查您的选择并重试。',
 }

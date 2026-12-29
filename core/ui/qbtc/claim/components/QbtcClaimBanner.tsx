@@ -12,7 +12,6 @@ import { Chain } from '@vultisig/core-chain/Chain'
 import { useTranslation } from 'react-i18next'
 
 import { useClaimableUtxosQuery } from '../hooks/useClaimableUtxosQuery'
-import { useClaimWithProofDisabledQuery } from '../hooks/useClaimWithProofDisabledQuery'
 import {
   BannerCta,
   BannerDismissButton,
@@ -30,8 +29,9 @@ import {
 
 /** Promotional banner shown on the BTC chain detail page that takes the user
  * into the QBTC claim flow. Visible for any vault holding an MLDSA key with at
- * least one claimable UTXO, where ClaimWithProof is not globally disabled - the
- * flow itself co-signs with the server or a second device depending on the
+ * least one UTXO that can be claimed right now; outputs still waiting for
+ * confirmations are only shown on the claim page, reachable from QBTC. The flow
+ * itself co-signs with the server or a second device depending on the
  * vault, so neither kind is excluded here. Dismissing it hides it for the
  * cooldown its entry sets in the shared per-banner dismiss registry. */
 export const QbtcClaimBanner = () => {
@@ -43,13 +43,14 @@ export const QbtcClaimBanner = () => {
   const dismissBanner = useDismissBanner()
 
   const utxosQuery = useClaimableUtxosQuery({ btcAddress })
-  const disabledQuery = useClaimWithProofDisabledQuery()
 
   const hasMldsaKey = hasMldsa65Key(vault)
-  const claimEnabled = disabledQuery.data === false
-  const hasClaimableUtxos = (utxosQuery.data?.length ?? 0) > 0
+  // Outputs are only ever `claimable` while claims are enabled on chain.
+  const hasClaimableUtxos = utxosQuery.data?.utxos.some(
+    ({ state }) => state === 'claimable'
+  )
 
-  if (!hasMldsaKey || !claimEnabled || !hasClaimableUtxos) {
+  if (!hasMldsaKey || !hasClaimableUtxos) {
     return null
   }
 
