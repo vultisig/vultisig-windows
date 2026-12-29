@@ -18,6 +18,7 @@ import {
   resolveExtensionProductBrand,
 } from './src/brand/extensionBrandConfig'
 import { extensionBrandVitePlugin } from './src/brand/extensionBrandVitePlugin'
+import { qbtcTestnetVitePlugin } from './src/qbtcTestnet/qbtcTestnetVitePlugin'
 
 const rootDir = path.resolve(__dirname, '../..')
 const extensionNodePolyfills = (isFirefoxBuild = false) =>
@@ -173,6 +174,19 @@ const getFirefoxManualChunk = (buildName: string, id: string) => {
   return undefined
 }
 
+const qbtcNetworks = ['mainnet', 'testnet'] as const
+type QbtcNetwork = (typeof qbtcNetworks)[number]
+
+const resolveQbtcNetwork = (value = 'mainnet'): QbtcNetwork => {
+  const network = qbtcNetworks.find(candidate => candidate === value)
+  if (!network) {
+    throw new Error(
+      `Unsupported VULTISIG_QBTC_NETWORK "${value}". Expected ${qbtcNetworks.join(' or ')}.`
+    )
+  }
+  return network
+}
+
 const getChunkInput = (chunk: string, isFirefoxBuild: boolean) =>
   chunk === 'background' && isFirefoxBuild
     ? 'src/background/firefox.ts'
@@ -199,6 +213,10 @@ export default defineConfig(async ({ mode }) => {
   const chunk = process.env.CHUNK
   const isDev = !!process.env.VITE_DEV_RELOAD
   const isFirefoxBuild = process.env.VULTISIG_EXTENSION_TARGET === 'firefox'
+  const qbtcNetworkPlugins =
+    resolveQbtcNetwork(process.env.VULTISIG_QBTC_NETWORK) === 'testnet'
+      ? [qbtcTestnetVitePlugin()]
+      : []
   const productBrand = resolveExtensionProductBrand(
     process.env.VULTISIG_EXTENSION_BRAND
   )
@@ -257,6 +275,7 @@ export default defineConfig(async ({ mode }) => {
       resolve: { dedupe: [...vultisigMpcDedupe] },
       plugins: [
         preserveDefineDataProperty(),
+        ...qbtcNetworkPlugins,
         extensionVultisigSdk(),
         tsconfigPaths({ root: rootDir }),
         extensionBrandVitePlugin({
@@ -305,6 +324,7 @@ export default defineConfig(async ({ mode }) => {
       resolve: { dedupe: [...vultisigMpcDedupe] },
       plugins: [
         preserveDefineDataProperty(),
+        ...qbtcNetworkPlugins,
         tsconfigPaths({ root: rootDir }),
         ...getCommonPlugins({
           nodePolyfills: extensionNodePolyfills(isFirefoxBuild),
