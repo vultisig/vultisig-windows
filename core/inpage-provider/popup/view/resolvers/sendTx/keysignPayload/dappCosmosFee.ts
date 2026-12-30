@@ -1,3 +1,4 @@
+import { getDappCosmosFeeAmounts } from '@core/ui/mpc/keysign/fee/getDappCosmosFeeAmounts'
 import { fromBase64 } from '@cosmjs/encoding'
 import { CosmosChain } from '@vultisig/core-chain/Chain'
 import { cosmosFeeCoinDenom } from '@vultisig/core-chain/chains/cosmos/cosmosFeeCoinDenom'
@@ -5,7 +6,7 @@ import { CosmosMsgType } from '@vultisig/core-chain/chains/cosmos/cosmosMsgTypes
 import { getCosmosChainKind } from '@vultisig/core-chain/chains/cosmos/utils/getCosmosChainKind'
 import { KeysignPayload } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
 import { attempt } from '@vultisig/lib-utils/attempt'
-import { AuthInfo, TxBody } from 'cosmjs-types/cosmos/tx/v1beta1/tx'
+import { TxBody } from 'cosmjs-types/cosmos/tx/v1beta1/tx'
 
 type DappCosmosFeeAmount = { denom: string; amount: string }
 
@@ -13,25 +14,6 @@ const executeContractMsgTypes: ReadonlySet<string> = new Set([
   CosmosMsgType.MSG_EXECUTE_CONTRACT,
   CosmosMsgType.MSG_EXECUTE_CONTRACT_URL,
 ])
-
-/**
- * Extracts dApp-signed Cosmos fee amounts from Amino or Direct sign data.
- */
-export const getDappCosmosFeeAmounts = (
-  signData: KeysignPayload['signData']
-): readonly DappCosmosFeeAmount[] | undefined => {
-  if (signData.case === 'signAmino') {
-    return signData.value.fee?.amount
-  }
-  if (signData.case === 'signDirect') {
-    const result = attempt(() =>
-      AuthInfo.decode(fromBase64(signData.value.authInfoBytes))
-    )
-    if ('error' in result) return undefined
-    return result.data.fee?.amount
-  }
-  return undefined
-}
 
 /**
  * Checks whether Cosmos sign data contains an execute-contract message.
