@@ -1,11 +1,9 @@
+import { getDappCosmosFeeAmounts } from '@core/ui/mpc/keysign/fee/getDappCosmosFeeAmounts'
 import { CosmosChain } from '@vultisig/core-chain/Chain'
 import { sumFeeAmountForCosmosChainFeeDenom } from '@vultisig/core-chain/chains/cosmos/sumFeeAmountForCosmosChainFeeDenom'
 import { KeysignPayload } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
 
-import {
-  getDappCosmosFeeAmounts,
-  isExecuteContractSignData,
-} from './dappCosmosFee'
+import { isExecuteContractSignData } from './dappCosmosFee'
 
 type ApplyCosmosFeeFromSignDataInput = {
   keysignPayload: KeysignPayload

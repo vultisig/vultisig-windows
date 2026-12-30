@@ -5,8 +5,25 @@ import { getKeysignChain } from '@vultisig/core-mpc/keysign/utils/getKeysignChai
 import { KeysignPayload } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
 
 import { useAssertWalletCore } from '../../../chain/providers/WalletCoreProvider'
+import { qbtcFeeDenom } from '../../../qbtc/dapp/qbtcDirectConstants'
 import { useCurrentVaultNullablePublicKey } from '../../../vault/state/currentVault'
+import { getDappCosmosFeeAmounts } from './getDappCosmosFeeAmounts'
 import { getKeysignFeeAmount } from './tronMemoFee'
+
+// QBTC signs the pre-built AuthInfo verbatim. Its chain-specific gas can be
+// an estimate, so prefer the native fee carried by the signed bytes.
+const getQbtcSignDirectFee = ({ signData }: KeysignPayload) => {
+  if (signData.case !== 'signDirect') return undefined
+
+  const amounts = getDappCosmosFeeAmounts(signData)?.filter(
+    ({ denom }) => denom.toLowerCase() === qbtcFeeDenom
+  )
+  if (!amounts?.length || amounts.some(({ amount }) => !/^\d+$/.test(amount))) {
+    return undefined
+  }
+
+  return amounts.reduce((total, { amount }) => total + BigInt(amount), 0n)
+}
 
 export const useKeysignFee = (keysignPayload: KeysignPayload) => {
   const chain = getKeysignChain(keysignPayload)
@@ -32,7 +49,7 @@ export const useKeysignFee = (keysignPayload: KeysignPayload) => {
         keysignPayload.blockchainSpecific,
         'cosmosSpecific'
       )
-      return cosmosSpecific.gas
+      return getQbtcSignDirectFee(keysignPayload) ?? cosmosSpecific.gas
     },
   })
 }
