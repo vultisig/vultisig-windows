@@ -1,5 +1,6 @@
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
+  TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
 } from '@solana/spl-token'
 import { ComputeBudgetProgram, PublicKey, SystemProgram } from '@solana/web3.js'
@@ -26,7 +27,12 @@ type Input = {
 
 type Instruction = TW.Solana.Proto.RawMessage.IInstruction
 
-const tokenProgram = TOKEN_PROGRAM_ID.toBase58()
+// Token-2022 shares the legacy program's Transfer and TransferChecked
+// layouts, so both decode through the same token instruction parser.
+const tokenPrograms = new Set([
+  TOKEN_PROGRAM_ID.toBase58(),
+  TOKEN_2022_PROGRAM_ID.toBase58(),
+])
 const systemProgram = SystemProgram.programId.toBase58()
 const associatedTokenProgram = ASSOCIATED_TOKEN_PROGRAM_ID.toBase58()
 const ataPayerAccountIndex = 0
@@ -104,7 +110,8 @@ export const parseProgramCall = async ({
   for (const instruction of instructions) {
     const program = programOf(instruction)
     const isSwap = program === oneInchSwapProgram
-    if (!isSwap && program !== tokenProgram && program !== systemProgram) {
+    const isTokenProgram = tokenPrograms.has(program)
+    if (!isSwap && !isTokenProgram && program !== systemProgram) {
       continue
     }
 
@@ -128,7 +135,7 @@ export const parseProgramCall = async ({
       })
     }
 
-    return program === tokenProgram
+    return isTokenProgram
       ? await parseTokenInstruction({ tx, instruction, keys, getCoin })
       : await parseSystemInstruction({ instruction, keys })
   }

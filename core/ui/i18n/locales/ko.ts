@@ -285,7 +285,7 @@ export const ko = {
   enable_dkls: 'DKLS 활성화',
   enable_tss_batching: 'TSS 배치 활성화',
   post_quantum_keygen: '양자내성 키 생성',
-  post_quantum_keygen_description: '양자 내성을 위한 MLDSA-44 키를 생성합니다',
+  post_quantum_keygen_description: '양자 내성을 위한 MLDSA-65 키를 생성합니다',
   enable_token_instruction:
     '잔액을 확인하고 포지션을 관리하려면 토큰을 하나 이상 활성화하세요.',
   enter_address: '주소 입력',
@@ -1336,9 +1336,7 @@ export const ko = {
   qbtc_onboarding_get_started: '시작하기',
   qbtc_claim_description:
     'QBTC는 양자 내성 버전의 BTC입니다. 보유 중인 BTC UTXO를 1:1 비율로 QBTC로 청구할 수 있습니다. 아래에서 청구할 UTXO를 선택하세요.',
-  qbtc_claim_eligible_utxos: '적격 UTXO',
-  qbtc_claim_confirmed_blocks_ago: '확인됨 · {{count}} 블록 전',
-  qbtc_claim_pending_confirmation: '확인 대기 중',
+  qbtc_claim_pending_confirmation: '비트코인 확인을 기다리는 중입니다',
   qbtc_claim_all: '모두 청구',
   qbtc_claim_count: '{{total}}개 중 {{count}}개 청구',
   raw_message: '원본 메시지',
@@ -2102,4 +2100,33 @@ export const ko = {
   output_script: '비트코인 출력 스크립트',
   transaction_inputs: '비트코인 입력',
   transaction_outputs: '비트코인 출력',
+  deviceCountPicker: {
+    title: '기기를 몇 대 가지고 계신가요?',
+    decrease: '기기 수 줄이기',
+    increase: '기기 수 늘리기',
+    recommended: '권장',
+    fastTitle: '빠르고 간편함',
+    fastDescription:
+      '<w>기기 1대만으로</w> 서명하세요. 보안 서버가 함께 서명하여 멀티시그 보안을 제공합니다. 앱 스토어와 호환됩니다.',
+    twoDevicesTitle: '내 기기만 사용',
+    twoDevicesDescription:
+      '내 기기만 승인된 서명자입니다. 거래 서명에는 <w>기기 2대가 필요합니다</w>. 완전한 자체 보관을 손쉽게 이용하세요.',
+    threeDevicesTitle: '최적의 균형',
+    threeDevicesDescription:
+      '편의성과 보안의 완벽한 조화입니다. 거래 서명에는 <w>최소 2대의 기기</w>가 필요합니다.',
+    fourPlusTitle: '최고 수준의 보안',
+    fourPlusDescription:
+      '트레저리나 DAO에 적합한 최고 수준의 보안입니다. 거래 서명에는 <w>최소 3대의 기기</w>가 필요합니다.',
+  },
+  qbtc_claim_bitcoin_utxos: '비트코인 UTXOs',
+  qbtc_claim_ready: '수령 준비 완료',
+  qbtc_claim_estimated_wait: '예상 대기 시간: {{time}}',
+  qbtc_claim_blocks_remaining: '남은 비트코인 블록 수: {{count}}',
+  qbtc_claim_waiting_index: 'QBTC 인덱싱을 기다리는 중',
+  qbtc_claim_sync_delayed: '비트코인 동기화 지연',
+  qbtc_claim_not_entitled: '이미 신청되었거나 자격이 없는 경우',
+  qbtc_claim_invalid_address: '주소 유형이 적합하지 않습니다',
+  qbtc_claim_claims_disabled: '청구가 비활성화되었습니다',
+  qbtc_claim_selection_changed:
+    '선택한 UTXO 중 일부는 더 이상 청구할 수 없습니다. 선택 사항을 확인하고 다시 시도하세요.',
 }

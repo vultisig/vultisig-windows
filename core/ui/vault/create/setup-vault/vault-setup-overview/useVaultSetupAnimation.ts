@@ -5,7 +5,7 @@ import { getVaultSetupAnimationSource } from './getVaultSetupAnimationSource'
 export const useVaultSetupAnimation = (selectedDeviceCount: number) => {
   const animationSource = getVaultSetupAnimationSource(selectedDeviceCount)
 
-  const { RiveComponent, rive } = useRive({
+  const { RiveComponent } = useRive({
     src: `/core/animations/${animationSource}.riv`,
     autoplay: true,
     stateMachines: ['State Machine 1'],
@@ -13,6 +13,5 @@ export const useVaultSetupAnimation = (selectedDeviceCount: number) => {
 
   return {
     RiveComponent,
-    isLoading: !rive,
   }
 }

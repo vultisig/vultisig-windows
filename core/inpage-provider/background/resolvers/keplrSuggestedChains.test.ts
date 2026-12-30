@@ -256,6 +256,43 @@ describe('suggestKeplrChain', () => {
     ).toBe('evil')
   })
 
+  it.each([
+    ['the retired ID', 'qbtc', 'qbtc'],
+    ['the retired ID with another prefix', 'qbtc', 'cosmos'],
+    ['the testnet ID', 'qbtc-testnet', 'qbtc'],
+    ['an uppercase prefix', 'my-chain-1', 'QBTC'],
+  ])(
+    'refuses QBTC suggested under %s without opening the popup',
+    async (_, chainId, prefix) => {
+      const origin = 'https://good.example.com'
+
+      await expect(
+        suggest({ origin, chainInfo: { ...makeChainInfo(prefix), chainId } })
+      ).rejects.toThrow(
+        `Chain ${chainId} is not supported. Use qbtc-1 for QBTC`
+      )
+
+      expect(mockCallPopupFromBackground).not.toHaveBeenCalled()
+      expect(await getChains(origin)).toEqual({})
+    }
+  )
+
+  it('hides a retired QBTC entry stored by an earlier version', async () => {
+    const other = makeChainInfo('good')
+    storageState.values[StorageKey.keplrSuggestedChainsByHost] = {
+      'vault-1': {
+        'example.com': {
+          qbtc: { ...makeChainInfo('qbtc'), chainId: 'qbtc' },
+          [other.chainId]: other,
+        },
+      },
+    }
+
+    expect(await getChains('https://good.example.com')).toEqual({
+      [other.chainId]: other,
+    })
+  })
+
   it("does not expose one site's chains to another site", async () => {
     await suggest({
       origin: 'https://evil.example.org',

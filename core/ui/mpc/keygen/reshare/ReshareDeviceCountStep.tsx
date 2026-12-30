@@ -26,7 +26,7 @@ const ThresholdOverlay = styled(VStack)`
  * still be secured with: the minimum device count matches iOS
  * (`getThreshold() + 1` === `getKeygenThreshold(currentSigners)`), so a user
  * can't reshare down to a number that would break the threshold. Below the
- * minimum, a "Threshold not met" card is drawn over the picker.
+ * minimum, a "Threshold not met" card is rendered below the slider.
  */
 export const ReshareDeviceCountStep = ({ onFinish }: OnFinishProp<number>) => {
   const { t } = useTranslation()

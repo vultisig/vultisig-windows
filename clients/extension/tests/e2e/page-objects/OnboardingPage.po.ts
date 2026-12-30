@@ -155,17 +155,16 @@ export class OnboardingPage extends BasePage {
 
   /**
    * Check if we're on the SetupVaultPage (after leaving NewVaultPage)
-   * SetupVaultPage shows device selection animation and "Get Started" button
+   * SetupVaultPage shows the device count picker and "Get Started" button
    */
   async isSetupVaultVisible(): Promise<boolean> {
     const hasGetStarted = await this.page
       .getByRole('button', { name: /get.*started/i })
       .isVisible()
-    const hasDeviceAnimation = await this.page
-      .locator('canvas')
-      .first()
+    const hasDevicePicker = await this.page
+      .getByTestId('device-count-picker')
       .isVisible()
-    return hasGetStarted && hasDeviceAnimation
+    return hasGetStarted && hasDevicePicker
   }
 
   /**
@@ -179,10 +178,9 @@ export class OnboardingPage extends BasePage {
   }
 
   /**
-   * Select Fast Vault option (0 devices selected in animation)
+   * Select Fast Vault option (index 0 in the device-count picker)
    */
   async selectFastVault(): Promise<void> {
-    // On SetupVaultPage, click "Get Started" with 0 devices selected = Fast Vault
     const getStartedButton = this.page
       .getByRole('button', { name: /get.*started/i })
       .first()
@@ -193,11 +191,13 @@ export class OnboardingPage extends BasePage {
   }
 
   /**
-   * Select Secure Vault option (requires selecting devices in animation first)
+   * Select Secure Vault option (steps the picker to 2 devices before submitting)
    */
   async selectSecureVault(): Promise<void> {
-    // This requires interacting with the Rive animation to select devices
-    // For now, just click get started (defaults to fast vault if no devices selected)
+    const plusButton = this.page.getByTestId('device-count-plus')
+    if (await plusButton.isVisible()) {
+      await plusButton.click()
+    }
     const getStartedButton = this.page
       .getByRole('button', { name: /get.*started/i })
       .first()

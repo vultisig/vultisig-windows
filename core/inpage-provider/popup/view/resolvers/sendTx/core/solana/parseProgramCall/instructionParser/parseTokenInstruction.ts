@@ -15,15 +15,17 @@ import { SolanaTxData } from '../../types/types'
 import { accountKeyAt } from '../../utils'
 
 const senderAccountIndex = 0
-const receiverAccountIndex = 2
+const ataAccountIndex = 1
 const ataOwnerAccountIndex = 2
 
 // Only these move tokens out of the sender's account. Approvals, burns and
 // authority changes share the program and the amount layout, so reading one
-// of them as a transfer would show a movement that never happens.
-const transferInstructionTypes = new Set<number>([
-  TokenInstruction.Transfer,
-  TokenInstruction.TransferChecked,
+// of them as a transfer would show a movement that never happens. `Transfer`
+// lists [source, destination, authority]; `TransferChecked` adds the mint as
+// [source, mint, destination, authority], so the destination sits elsewhere.
+const destinationAccountIndexByType = new Map<number, number>([
+  [TokenInstruction.Transfer, 1],
+  [TokenInstruction.TransferChecked, 2],
 ])
 
 const debugPrefix = '[parseTokenInstruction]'
@@ -31,25 +33,42 @@ const debugPrefix = '[parseTokenInstruction]'
 type FindAtaRecipientInput = {
   tx: TW.Solana.Proto.RawMessage.IMessageLegacy
   keys: PublicKey[]
+  destination: PublicKey
 }
 
 /**
- * Finds the wallet an associated-token-account creation instruction opens an
- * account for, which is the recipient when the destination token account does
- * not exist on chain yet. Account indices are read against the merged
- * static-plus-lookup key list, so a v0 transaction that loads the recipient
- * from an address lookup table resolves to the right account instead of
- * whatever happens to sit at that index among the static keys.
+ * Finds the wallet that owns a destination token account created in the same
+ * transaction. Only a creation whose associated account is the destination
+ * counts: the associated token program creates an account only at the address
+ * derived from its owner and mint, so that creation's owner is the wallet the
+ * tokens reach, while any other creation names an unrelated wallet. Account
+ * indices are read against the merged static-plus-lookup key list, so a v0
+ * transaction that loads accounts from an address lookup table resolves to
+ * the right ones.
  */
 export const findAtaRecipient = ({
   tx,
   keys,
+  destination,
 }: FindAtaRecipientInput): PublicKey | undefined => {
-  const ataInstruction = (tx.instructions ?? []).find(
-    instruction =>
-      accountKeyAt(keys, shouldBePresent(instruction.programId)).toBase58() ===
-      ASSOCIATED_TOKEN_PROGRAM_ID.toBase58()
-  )
+  const ataInstruction = (tx.instructions ?? []).find(instruction => {
+    if (
+      !accountKeyAt(keys, shouldBePresent(instruction.programId)).equals(
+        ASSOCIATED_TOKEN_PROGRAM_ID
+      )
+    ) {
+      return false
+    }
+
+    const accounts = shouldBePresent(
+      instruction.accounts,
+      'ataInstruction.accounts'
+    )
+    return accountKeyAt(
+      keys,
+      shouldBePresent(accounts[ataAccountIndex])
+    ).equals(destination)
+  })
 
   if (!ataInstruction) {
     return undefined
@@ -71,10 +90,12 @@ type Input = {
 }
 
 /**
- * Parses an SPL token transfer into the approval view's transfer shape. The
- * ATA fallback runs only when the destination token account genuinely does not
- * exist yet; any other failure propagates, so a transient RPC error can never
- * be presented to the user as a recipient address.
+ * Parses a legacy SPL Token or Token-2022 transfer into the approval view's
+ * transfer shape. Token accounts are read with the instruction's own program,
+ * since each program rejects the other's accounts. The ATA fallback runs only
+ * when the destination token account genuinely does not exist yet; any other
+ * failure propagates, so a transient RPC error can never be presented to the
+ * user as a recipient address.
  */
 export const parseTokenInstruction = async ({
   tx,
@@ -89,23 +110,38 @@ export const parseTokenInstruction = async ({
   )
 
   const instructionType = programData[0]
-  if (!transferInstructionTypes.has(instructionType)) {
+  const destinationAccountIndex =
+    destinationAccountIndexByType.get(instructionType)
+  if (destinationAccountIndex === undefined) {
     throw new Error(
       `Unsupported token instruction: ${TokenInstruction[instructionType] ?? instructionType}`
     )
   }
 
+  const programId = accountKeyAt(
+    keys,
+    shouldBePresent(instruction.programId, 'instruction.programId')
+  )
+  const destination = accountKeyAt(
+    keys,
+    shouldBePresent(accounts[destinationAccountIndex])
+  )
+
   const connection = new Connection(`${rootApiUrl}/solana/`)
   const senderTokenAccountInfo = await getAccount(
     connection,
-    accountKeyAt(keys, shouldBePresent(accounts[senderAccountIndex]))
+    accountKeyAt(keys, shouldBePresent(accounts[senderAccountIndex])),
+    undefined,
+    programId
   )
 
   let recipient: string
   try {
     const receiverTokenAccountInfo = await getAccount(
       connection,
-      accountKeyAt(keys, shouldBePresent(accounts[receiverAccountIndex]))
+      destination,
+      undefined,
+      programId
     )
     recipient = receiverTokenAccountInfo.owner.toBase58()
   } catch (error) {
@@ -118,11 +154,14 @@ export const parseTokenInstruction = async ({
       'receiver token account not found. Checking for ATA...'
     )
 
-    const ataRecipient = findAtaRecipient({ tx, keys })
+    const ataRecipient = findAtaRecipient({ tx, keys, destination })
     if (!ataRecipient) {
-      console.warn(debugPrefix, 'no ATA instruction found in tx.instructions')
+      console.warn(
+        debugPrefix,
+        'no ATA instruction creates the destination token account'
+      )
       throw new Error(
-        'Unable to determine recipient address. No direct token account or ATA instruction found.'
+        'Unable to determine recipient address. No direct token account or ATA instruction creating it found.'
       )
     }
 

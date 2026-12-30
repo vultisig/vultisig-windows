@@ -1,10 +1,14 @@
 import { callBackground } from '@core/inpage-provider/background'
+import { qbtcChainId } from '@core/ui/qbtc/dapp/qbtcDirectConstants'
 import { ChainInfo } from '@keplr-wallet/types'
 import { CosmosChain, OtherChain } from '@vultisig/core-chain/Chain'
 import { getCosmosChainId } from '@vultisig/core-chain/chains/cosmos/chainInfo'
 import { cosmosFeeCoinDenom } from '@vultisig/core-chain/chains/cosmos/cosmosFeeCoinDenom'
 import { cosmosRpcUrl } from '@vultisig/core-chain/chains/cosmos/cosmosRpcUrl'
-import { qbtcRestUrl } from '@vultisig/core-chain/chains/cosmos/qbtc/tendermintRpcUrl'
+import {
+  qbtcRestUrl,
+  qbtcTendermintRpcUrl,
+} from '@vultisig/core-chain/chains/cosmos/qbtc/tendermintRpcUrl'
 import { chainFeeCoin } from '@vultisig/core-chain/coin/chainFeeCoin'
 
 export type SupportedKeplrChain = (typeof supportedKeplrChains)[number]
@@ -24,7 +28,7 @@ export type SupportedKeplrChain = (typeof supportedKeplrChains)[number]
 // QBTC is included here so Keplr-shaped dApps can connect via the
 // standard `window.keplr` API in addition to the dedicated
 // `window.vultisig.qbtc` provider. The signing path lies about `algo`
-// (MLDSA-44 doesn't fit Keplr's `'secp256k1' | 'ed25519'` union) — see
+// (MLDSA-65 doesn't fit Keplr's `'secp256k1' | 'ed25519'` union) — see
 // the QBTC branch in `getAccounts` inside `xdefiKeplr.ts`.
 const supportedKeplrChains = [
   CosmosChain.Cosmos,
@@ -49,12 +53,9 @@ const advertisedKeplrChains = supportedKeplrChains.filter(
   chain => chain !== CosmosChain.TerraClassic
 )
 
-/** QBTC chain ID. Mirrors the constant used throughout the SDK (QBTCHelper, ClaimRunner) so dApps that query the live block header see the same chain ID Vultisig signs for. */
-const qbtcChainId = 'qbtc'
-
 /**
  * QBTC isn't a `CosmosChain` in the SDK (it's `OtherChain.QBTC` because it
- * signs with MLDSA-44, not secp256k1), so `getCosmosChainId` doesn't know
+ * signs with MLDSA-65, not secp256k1), so `getCosmosChainId` doesn't know
  * about it. Centralize the chainId lookup so every site that resolves
  * Keplr-known chains stays consistent.
  */
@@ -152,15 +153,22 @@ const buildBech32Config = (prefix: string) => ({
 const getKeplrFeeDenom = (chain: SupportedKeplrChain): string =>
   chain === OtherChain.QBTC ? 'qbtc' : cosmosFeeCoinDenom[chain]
 
-const getKeplrRpcUrl = (chain: SupportedKeplrChain): string =>
-  chain === OtherChain.QBTC ? qbtcRestUrl : cosmosRpcUrl[chain]
+type KeplrEndpoints = Pick<ChainInfo, 'rpc' | 'rest'>
+
+/**
+ * QBTC serves its CometBFT RPC and its REST API from different hosts. The
+ * other chains keep the single URL they have always reported for both.
+ */
+const getKeplrEndpoints = (chain: SupportedKeplrChain): KeplrEndpoints =>
+  chain === OtherChain.QBTC
+    ? { rpc: qbtcTendermintRpcUrl, rest: qbtcRestUrl }
+    : { rpc: cosmosRpcUrl[chain], rest: cosmosRpcUrl[chain] }
 
 const buildKeplrChainInfo = (chain: SupportedKeplrChain): ChainInfo => {
   const prefix = bech32Prefix[chain]
   const denom = getKeplrFeeDenom(chain)
   const { ticker, decimals } = chainFeeCoin[chain]
   const average = keplrAverageGasPrice[chain]
-  const rpc = getKeplrRpcUrl(chain)
 
   const currency = {
     coinDenom: ticker,
@@ -178,8 +186,7 @@ const buildKeplrChainInfo = (chain: SupportedKeplrChain): ChainInfo => {
   }
 
   return {
-    rpc,
-    rest: rpc,
+    ...getKeplrEndpoints(chain),
     chainId: getKeplrChainId(chain),
     chainName: chainName[chain],
     bip44: { coinType: bip44CoinType[chain] },

@@ -80,6 +80,11 @@ const solSent = (lamports: bigint): BlockaidSolanaSimulation => ({
 const noMovement: BlockaidSolanaSimulation = {
   account_summary: { account_assets_diff: [] },
 }
+// What Blockaid returns for a transaction it cannot simulate. It arrives as
+// JSON without the `account_summary` its declared type promises.
+const failedSimulation = JSON.parse(
+  '{"status":"Error","error":"Failed to simulate transaction","error_details":null}'
+)
 
 let walletCore: WalletCore
 const sender = Keypair.fromSeed(new Uint8Array(32).fill(1)).publicKey
@@ -264,6 +269,17 @@ describe('Solana approval with the shared simulation parser', () => {
     vi.mocked(getTxBlockaidSimulation).mockRejectedValue(
       new Error('Unavailable')
     )
+    await expect(parse()).resolves.toMatchObject({
+      transfer: {
+        inAmount: '1',
+        receiverAddress: recipient.toBase58(),
+        rawTransactions: data,
+      },
+    })
+  })
+
+  it('decodes instructions when Blockaid fails to simulate the transaction', async () => {
+    vi.mocked(getTxBlockaidSimulation).mockResolvedValue(failedSimulation)
     await expect(parse()).resolves.toMatchObject({
       transfer: {
         inAmount: '1',

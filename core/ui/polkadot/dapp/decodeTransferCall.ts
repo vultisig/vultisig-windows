@@ -1,8 +1,15 @@
 import { hexToU8a } from '@polkadot/util'
 import { encodeAddress } from '@polkadot/util-crypto'
 import { OtherChain } from '@vultisig/core-chain/Chain'
+import { KeysignPayload } from '@vultisig/core-mpc/types/vultisig/keysign/v1/keysign_message_pb'
+import { isOneOf } from '@vultisig/lib-utils/array/isOneOf'
+import { attempt } from '@vultisig/lib-utils/attempt'
 
-import { SubstrateChain } from './PolkadotSignerPayload'
+import {
+  PolkadotSignerPayloadJSON,
+  SubstrateChain,
+  substrateChains,
+} from './PolkadotSignerPayload'
 
 /** Recipient and value of a Balances transfer read out of a dApp's call. */
 type SubstrateTransfer = {
@@ -185,4 +192,50 @@ export const decodeSubstrateTransfer = ({
     recipient: encodeAddress(destination, ss58PrefixByChain[chain]),
     amount,
   }
+}
+
+type SubstrateDappCall =
+  | { transfer: SubstrateTransfer }
+  | { otherCall: true }
+  | { unreadable: true }
+
+/**
+ * Reads the call a Substrate dApp keysign will sign. Recognises the payload by
+ * the same rule `useKeysignMutation` signs it by, and returns `undefined` for
+ * anything that rule would not treat as a dApp `signPayload`. A dApp call that
+ * also carries another chain's signing data is unreadable: signing ignores those
+ * fields, but the verify views would describe them.
+ */
+export const readSubstrateDappCall = ({
+  coin,
+  memo,
+  contractPayload,
+  swapPayload,
+  signData,
+  erc20ApprovePayload,
+}: KeysignPayload): SubstrateDappCall | undefined => {
+  const chain = coin?.chain
+  if (!chain || !isOneOf(chain, substrateChains) || !memo) return
+
+  const parsed = attempt((): PolkadotSignerPayloadJSON | null =>
+    JSON.parse(memo)
+  )
+  if ('error' in parsed) return
+
+  const { method, genesisHash } = parsed.data ?? {}
+  if (!method || !genesisHash) return
+
+  if (
+    contractPayload.case ||
+    swapPayload.case ||
+    signData.case ||
+    erc20ApprovePayload
+  ) {
+    return { unreadable: true }
+  }
+
+  const decoded = attempt(() => decodeSubstrateTransfer({ method, chain }))
+  if ('error' in decoded) return { unreadable: true }
+
+  return decoded.data ? { transfer: decoded.data } : { otherCall: true }
 }

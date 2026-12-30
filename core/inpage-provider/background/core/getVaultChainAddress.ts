@@ -1,5 +1,6 @@
 import { tonW5EnabledStorage } from '@core/extension/storage/tonW5Enabled'
 import { getWalletCore } from '@core/extension/tw'
+import { hasMldsa65Key } from '@core/ui/qbtc/utils/hasMldsa65Key'
 import { getTonWalletVersion } from '@core/ui/storage/tonW5Enabled'
 import { Chain } from '@vultisig/core-chain/Chain'
 import { getChainAddress } from '@vultisig/core-chain/publicKey/address/getChainAddress'
@@ -28,9 +29,9 @@ export const getVaultChainAddress = async ({
     }
   }
 
-  // MLDSA chains (e.g. QBTC) require a post-quantum key that older vaults
-  // don't carry.
-  if (getSignatureAlgorithm(chain) === 'mldsa' && !vault.publicKeyMldsa) {
+  // MLDSA chains (e.g. QBTC) require an ML-DSA-65 key. Older vaults carry
+  // none, or a legacy ML-DSA-44 key the chain rejects.
+  if (getSignatureAlgorithm(chain) === 'mldsa' && !hasMldsa65Key(vault)) {
     return ''
   }
 

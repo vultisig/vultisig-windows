@@ -380,7 +380,7 @@ export const en = {
   enable_tss_batching: 'Enable TSS Batching',
   post_quantum_keygen: 'Post-Quantum Key Generation',
   post_quantum_keygen_description:
-    'Generate MLDSA-44 key for quantum resistance',
+    'Generate MLDSA-65 key for quantum resistance',
   enable_token_instruction:
     'Enable at least one token to view balances and manage positions.',
   enter_address: 'Enter Address',
@@ -893,9 +893,18 @@ export const en = {
   qbtc_onboarding_get_started: 'Get started',
   qbtc_claim_description:
     'QBTC is a quantum-resistant version of BTC. Your existing BTC UTXOs are eligible to be claimed as QBTC at a 1:1 ratio. Select which UTXOs to claim below.',
-  qbtc_claim_eligible_utxos: 'Eligible UTXOs',
-  qbtc_claim_confirmed_blocks_ago: 'Confirmed · {{count}} blocks ago',
-  qbtc_claim_pending_confirmation: 'Pending confirmation',
+  qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
+  qbtc_claim_ready: 'Ready to claim',
+  qbtc_claim_pending_confirmation: 'Waiting for Bitcoin confirmation',
+  qbtc_claim_estimated_wait: 'Estimated wait: {{time}}',
+  qbtc_claim_blocks_remaining: 'Bitcoin blocks remaining: {{count}}',
+  qbtc_claim_waiting_index: 'Waiting for QBTC indexing',
+  qbtc_claim_sync_delayed: 'Bitcoin sync delayed',
+  qbtc_claim_not_entitled: 'Already claimed or not eligible',
+  qbtc_claim_invalid_address: 'Address type not eligible',
+  qbtc_claim_claims_disabled: 'Claims are disabled',
+  qbtc_claim_selection_changed:
+    'Some selected UTXOs can no longer be claimed. Review your selection and try again.',
   qbtc_claim_all: 'Claim All',
   qbtc_claim_count: 'Claim {{count}} of {{total}}',
   qbtc_claim_no_claimable_utxos: 'No claimable UTXOs found for this address.',
@@ -2116,4 +2125,22 @@ export const en = {
     'Signing {{count}} input. This takes longer than usual.',
   keysign_many_inputs_other:
     'Signing {{count}} inputs. This takes longer than usual.',
+  deviceCountPicker: {
+    title: 'How many devices do you have?',
+    decrease: 'Decrease device count',
+    increase: 'Increase device count',
+    recommended: 'Recommended',
+    fastTitle: 'Fast & easy',
+    fastDescription:
+      'Sign with <w>only 1 device</w>. Our secure server signs with you for multisig security. App store compatible.',
+    twoDevicesTitle: 'Only your devices',
+    twoDevicesDescription:
+      'Only your devices are authorized signers. Signing transactions <w>takes 2 devices</w>. Full self-custody at your fingertips.',
+    threeDevicesTitle: 'Best balance',
+    threeDevicesDescription:
+      'The perfect mix between convenience and security. Signing transactions takes <w>at least 2 devices</w>.',
+    fourPlusTitle: 'Maximum security',
+    fourPlusDescription:
+      'Highest security and perfect for treasuries or DAOs. Signing transactions takes <w>at least 3 devices</w>.',
+  },
 }

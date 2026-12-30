@@ -32,7 +32,8 @@ const synthesizeMasterKeyShares = (commVault: Vault): Vault_KeyShare[] => {
   const masterPublicKeys: Record<SignatureAlgorithm, string | undefined> = {
     ecdsa: commVault.publicKeyEcdsa,
     eddsa: commVault.publicKeyEddsa,
-    mldsa: commVault.publicKeyMldsa44 || undefined,
+    mldsa:
+      commVault.publicKeyMldsa65 || commVault.publicKeyMldsa44 || undefined,
   }
 
   return signingAlgorithms.flatMap(algorithm => {

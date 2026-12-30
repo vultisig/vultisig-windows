@@ -1,5 +1,6 @@
 import { withoutDefiOnlyCoins } from '@core/ui/chain/coin/withoutDefiOnlyCoins'
 import { useAssertWalletCore } from '@core/ui/chain/providers/WalletCoreProvider'
+import { hasMldsa65Key } from '@core/ui/qbtc/utils/hasMldsa65Key'
 import { useTonWalletVersion } from '@core/ui/storage/tonW5Enabled'
 import { Chain } from '@vultisig/core-chain/Chain'
 import { AccountCoin } from '@vultisig/core-chain/coin/AccountCoin'
@@ -79,7 +80,7 @@ export const useCurrentVaultAddress = (chain: Chain) => {
     // post-quantum key. Vaults created before MLDSA keygen don't have one, so
     // they simply have no address on these chains — return empty rather than
     // throwing (callers treat '' as "not derivable / disabled").
-    if (getSignatureAlgorithm(chain) === 'mldsa' && !vault.publicKeyMldsa) {
+    if (getSignatureAlgorithm(chain) === 'mldsa' && !hasMldsa65Key(vault)) {
       return ''
     }
 

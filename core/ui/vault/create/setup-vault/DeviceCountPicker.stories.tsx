@@ -35,7 +35,7 @@ export const Reshare: Story = {
 }
 
 // Larger vault (5 devices, min 4): dragging below the minimum disables the CTA
-// and draws the "Threshold not met" card over the picker.
+// and renders the "Threshold not met" card below the slider.
 export const ReshareThresholdNotMet: Story = {
   args: {
     initialIndex: 0,
