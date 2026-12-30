@@ -6,6 +6,11 @@ import { Chain } from '@vultisig/core-chain/Chain'
 import { attempt } from '@vultisig/lib-utils/attempt'
 
 import { EIP1193Error } from '../../../background/handlers/errorHandler'
+import { currentExtensionBrandConfig } from '../../../brand/extensionBrandConfig'
+
+const missingChainAccountMessages: Partial<Record<Chain, string>> = {
+  [Chain.QBTC]: `QBTC requires an MLDSA-enabled vault. Enable MLDSA in ${currentExtensionBrandConfig.provider.walletPickerName} Developer Options and create a new vault.`,
+}
 
 // All injected providers (EVM, Solana, Cosmos, UTXO) live in the same inpage
 // realm, so a multi-chain dApp fires several `requestAccount` calls roughly in
@@ -100,7 +105,10 @@ export const requestAccount = async (
       if (accountResult.data?.address) {
         return accountResult.data
       }
-      throw new EIP1193Error('Unauthorized')
+      throw new EIP1193Error(
+        'Unauthorized',
+        accountResult.data ? missingChainAccountMessages[chain] : undefined
+      )
     }
     // Window closed via X aborts to UserRejectedRequestError. A
     // resolved-but-empty response means the popup was dismissed mid-flow —
