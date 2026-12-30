@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 const currentDir = path.dirname(fileURLToPath(import.meta.url))
 const distDir = path.resolve(currentDir, '..', 'dist')
 const label = 'QBTC testnet'
+const nameSuffix = ` (${label})`
 
 const mainnetPatterns = [
   { name: 'mainnet chain ID', pattern: /["'`]qbtc-1["'`]/g, allowed: 1 },
@@ -38,8 +39,10 @@ const sources = await Promise.all(
   }))
 )
 
+// A text search of the bundle, not a check on a URL someone supplied.
+const testnetRestPattern = /https:\/\/rest\.qbtc\.net\/testnet/
 const testnetFiles = sources.filter(({ source }) =>
-  source.includes('https://rest.qbtc.net/testnet')
+  testnetRestPattern.test(source)
 )
 if (testnetFiles.length === 0) {
   throw new Error(
@@ -65,7 +68,9 @@ const manifestPath = path.resolve(distDir, 'manifest.json')
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
 const labeledManifest = {
   ...manifest,
-  name: `${manifest.name} (${label})`,
+  name: manifest.name.endsWith(nameSuffix)
+    ? manifest.name
+    : `${manifest.name}${nameSuffix}`,
   version_name: `${manifest.version} ${label}`,
 }
 await writeFile(manifestPath, `${JSON.stringify(labeledManifest, null, 2)}\n`)
