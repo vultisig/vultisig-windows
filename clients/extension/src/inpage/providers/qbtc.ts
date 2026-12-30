@@ -5,15 +5,12 @@ import { NotImplementedError } from '@vultisig/lib-utils/error/NotImplementedErr
 import EventEmitter from 'events'
 
 import { EIP1193Error } from '../../background/handlers/errorHandler'
-import { currentExtensionBrandConfig } from '../../brand/extensionBrandConfig'
 import { Callback } from '../constants'
 import { getSharedHandlers } from './core/sharedHandlers'
 import {
   handleQbtcSignAndBroadcast,
   parseSignAndBroadcastParams,
 } from './qbtcSignAndBroadcast'
-
-const mldsaRequiredMessage = `QBTC requires an MLDSA-enabled vault. Enable MLDSA in ${currentExtensionBrandConfig.provider.walletPickerName} Developer Options and create a new vault.`
 
 type SharedHandlers = ReturnType<typeof getSharedHandlers>
 type SendTransactionParams = Parameters<SharedHandlers['send_transaction']>[0]
@@ -74,11 +71,7 @@ export class Qbtc extends EventEmitter {
       }
 
       if (data.method === 'request_accounts') {
-        const accounts = await handlers.request_accounts()
-        if (!accounts[0]) {
-          throw new EIP1193Error('Unauthorized', mldsaRequiredMessage)
-        }
-        return accounts
+        return handlers.request_accounts()
       }
 
       if (data.method === 'send_transaction') {

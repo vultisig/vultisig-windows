@@ -368,21 +368,10 @@ const assertNativeChainForSigning = (chainId: string): void => {
   }
 }
 
-const mldsaRequiredKeplrMessage = `QBTC requires an MLDSA-enabled vault. Enable MLDSA in ${currentExtensionBrandConfig.provider.walletPickerName} Developer Options and create a new vault.`
-
 const getAccounts = async (chainId: string): Promise<AccountData[]> => {
   const nativeChain = getKeplrSupportedChainByChainId(chainId)
   if (nativeChain) {
     const { publicKey, address } = await requestAccount(nativeChain)
-
-    // `getAccount` returns `{ address: '', publicKey: '' }` for MLDSA chains
-    // when the selected vault has no `publicKeyMldsa`. Surface the same
-    // Unauthorized error the native `window.vultisig.qbtc` provider throws,
-    // otherwise downstream `getKey()` / signing fail at `bech32.decode('')`
-    // with an opaque error.
-    if (nativeChain === OtherChain.QBTC && !address) {
-      throw new EIP1193Error('Unauthorized', mldsaRequiredKeplrMessage)
-    }
 
     return [
       {
