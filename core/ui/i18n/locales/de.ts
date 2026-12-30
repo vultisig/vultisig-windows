@@ -294,7 +294,7 @@ export const de = {
   enable_tss_batching: 'TSS-Batching aktivieren',
   post_quantum_keygen: 'Post-Quanten-Schlüsselerzeugung',
   post_quantum_keygen_description:
-    'MLDSA-44-Schlüssel für Quantenresistenz generieren',
+    'MLDSA-65-Schlüssel für Quantenresistenz generieren',
   enable_token_instruction:
     'Aktivieren Sie mindestens ein Token, um Kontostände anzuzeigen und Positionen zu verwalten.',
   enter_address: 'Adresse eingeben',
@@ -1395,17 +1395,7 @@ export const de = {
   qbtc_onboarding_get_started: "Los geht's",
   qbtc_claim_description:
     'QBTC ist eine quantenresistente Version von BTC. Ihre bestehenden BTC-UTXOs können im Verhältnis 1:1 als QBTC geclaimt werden. Wählen Sie unten aus, welche UTXOs Sie claimen möchten.',
-  qbtc_claim_eligible_utxos: 'Berechtigte UTXOs',
   qbtc_claim_pending_confirmation: 'Warten auf Bitcoin-Bestätigung',
-  qbtc_claim_ready: 'Bereit QBTC zu beanspruchen',
-  qbtc_claim_waiting_index: 'Warten auf die Indizierung QBTC',
-  qbtc_claim_waiting: 'Geschätzte Wartezeit: {{eta}}',
-  qbtc_claim_blocks_remaining_one: '{{count}} Bitcoin-Block verbleibend',
-  qbtc_claim_blocks_remaining_other: '{{count}} Bitcoin-Blöcke verbleibend',
-  qbtc_claim_sync_delayed: 'Bitcoin-Synchronisierung verzögert',
-  qbtc_claim_snapshot_loading: 'Warten auf Genesis-Snapshot UTXO',
-  qbtc_claim_not_entitled: 'Bereits beansprucht oder nicht berechtigt',
-  qbtc_claim_invalid_address: 'Bitcoin-Adressen sind nicht zulässig.',
   qbtc_claim_all: 'Alle claimen',
   qbtc_claim_count: '{{count}} von {{total}} claimen',
   raw_message: 'Rohdaten',
@@ -2199,4 +2189,33 @@ export const de = {
   output_script: 'Bitcoin-Ausgabeskript',
   transaction_inputs: 'Bitcoin-Eingaben',
   transaction_outputs: 'Bitcoin-Ausgaben',
+  deviceCountPicker: {
+    title: 'Wie viele Geräte hast du?',
+    decrease: 'Geräteanzahl verringern',
+    increase: 'Geräteanzahl erhöhen',
+    recommended: 'Empfohlen',
+    fastTitle: 'Schnell & einfach',
+    fastDescription:
+      'Signiere mit <w>nur 1 Gerät</w>. Unser sicherer Server signiert mit dir für Multisig-Sicherheit. Kompatibel mit dem App Store.',
+    twoDevicesTitle: 'Nur deine Geräte',
+    twoDevicesDescription:
+      'Nur deine Geräte sind autorisierte Unterzeichner. Das Signieren von Transaktionen <w>erfordert 2 Geräte</w>. Volle Selbstverwahrung.',
+    threeDevicesTitle: 'Beste Balance',
+    threeDevicesDescription:
+      'Die perfekte Mischung aus Komfort und Sicherheit. Das Signieren von Transaktionen erfordert <w>mindestens 2 Geräte</w>.',
+    fourPlusTitle: 'Maximale Sicherheit',
+    fourPlusDescription:
+      'Höchste Sicherheit, ideal für Treasuries oder DAOs. Das Signieren von Transaktionen erfordert <w>mindestens 3 Geräte</w>.',
+  },
+  qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
+  qbtc_claim_ready: 'Bereit zum Beanspruchen',
+  qbtc_claim_estimated_wait: 'Geschätzte Wartezeit: {{time}}',
+  qbtc_claim_blocks_remaining: 'Verbleibende Bitcoin-Blöcke: {{count}}',
+  qbtc_claim_waiting_index: 'Warten auf die Indizierung QBTC',
+  qbtc_claim_sync_delayed: 'Bitcoin-Synchronisierung verzögert',
+  qbtc_claim_not_entitled: 'Bereits beansprucht oder nicht berechtigt',
+  qbtc_claim_invalid_address: 'Adresstyp nicht zulässig',
+  qbtc_claim_claims_disabled: 'Ansprüche sind deaktiviert',
+  qbtc_claim_selection_changed:
+    'Einige ausgewählte UTXOs können nicht mehr beansprucht werden. Überprüfen Sie Ihre Auswahl und versuchen Sie es erneut.',
 }

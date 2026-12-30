@@ -8,7 +8,7 @@
  * 2. OnboardingPage - Shows "vultisig" logo/text, onboarding slides, Next/Skip buttons
  *    OR
  * 2. NewVaultPage - Shows "vultisig" logo, Scan QR, Import, Create new Vault buttons (if onboarding completed)
- * 3. SetupVaultPage - Shows device selection animation, Get Started button
+ * 3. SetupVaultPage - Shows device count picker, Get Started button
  */
 
 import { expect, test } from '../fixtures/extension-loader'
@@ -115,14 +115,11 @@ test.describe('Onboarding Flow', () => {
     await page.close()
   })
 
-  test('Rive plus control selects a two-device vault', async ({
+  test('device count plus and minus controls select a two-device vault', async ({
     context,
     extensionId,
   }) => {
     const page = await context.newPage()
-    // The canvas uses Rive layout, so its controls do not scale with height.
-    // Exercise the actual extension popup viewport instead of the fixture's
-    // default desktop page size.
     await page.setViewportSize({ width: 360, height: 600 })
     const onboardingPage = new OnboardingPage(page, extensionId)
 
@@ -132,21 +129,20 @@ test.describe('Onboarding Flow', () => {
     await onboardingPage.navigateToSetupVault()
 
     const picker = page.getByTestId('device-count-picker')
+    const minus = page.getByTestId('device-count-minus')
+    const plus = page.getByTestId('device-count-plus')
+
     await expect(picker).toHaveAttribute('data-selection-ready', 'true')
     await expect(picker).toHaveAttribute('data-selection-index', '0')
+    await expect(minus).toBeDisabled()
 
-    const riveCanvas = picker.locator('canvas')
-    const canvasBounds = await riveCanvas.boundingBox()
-    expect(canvasBounds).not.toBeNull()
+    await plus.click()
+    await expect(picker).toHaveAttribute('data-selection-index', '1')
 
-    if (!canvasBounds) {
-      throw new Error('Device-selection Rive canvas is unavailable')
-    }
+    await minus.click()
+    await expect(picker).toHaveAttribute('data-selection-index', '0')
 
-    const plusY = canvasBounds.y + canvasBounds.height * 0.33
-    // Upper half of the visible plus control, outside the slider pointer band.
-    await page.mouse.click(canvasBounds.x + canvasBounds.width * 0.91, plusY)
-
+    await plus.click()
     await expect(picker).toHaveAttribute('data-selection-index', '1')
 
     await page
@@ -160,43 +156,86 @@ test.describe('Onboarding Flow', () => {
     await page.close()
   })
 
-  test('Rive slider drag selects a four-device vault', async ({
-    context,
-    extensionId,
-  }) => {
-    const page = await context.newPage()
-    const onboardingPage = new OnboardingPage(page, extensionId)
+  for (const viewport of [
+    { width: 400, height: 600 },
+    { width: 320, height: 480 },
+  ]) {
+    test(`device count slider drag selects a four-device vault at ${viewport.width}x${viewport.height}`, async ({
+      context,
+      extensionId,
+    }) => {
+      const page = await context.newPage()
+      await page.setViewportSize(viewport)
+      const onboardingPage = new OnboardingPage(page, extensionId)
 
-    await onboardingPage.goto()
-    await waitForExtensionReady(page)
-    await onboardingPage.completeOnboarding()
-    await onboardingPage.navigateToSetupVault()
+      await onboardingPage.goto()
+      await waitForExtensionReady(page)
+      await onboardingPage.completeOnboarding()
+      await onboardingPage.navigateToSetupVault()
 
-    const riveCanvas = page.locator('canvas').first()
-    const canvasBounds = await riveCanvas.boundingBox()
-    expect(canvasBounds).not.toBeNull()
+      const picker = page.getByTestId('device-count-picker')
+      const slider = page.getByTestId('device-count-slider')
+      const thumb = page.getByTestId('device-count-slider-thumb')
 
-    if (!canvasBounds) {
-      throw new Error('Device-selection Rive canvas is unavailable')
-    }
+      await expect(picker).toHaveAttribute('data-selection-ready', 'true')
+      await expect(picker).toHaveAttribute('data-selection-index', '0')
 
-    const sliderY = canvasBounds.y + canvasBounds.height * 0.39
-    await page.mouse.move(canvasBounds.x + canvasBounds.width * 0.1, sliderY)
-    await page.mouse.down()
-    await page.mouse.move(
-      canvasBounds.x + canvasBounds.width * 0.9,
-      canvasBounds.y + canvasBounds.height * 0.6
-    )
-    await page.mouse.up()
+      const sliderBounds = await slider.boundingBox()
+      const thumbBounds = await thumb.boundingBox()
+      expect(sliderBounds).not.toBeNull()
+      expect(thumbBounds).not.toBeNull()
 
-    await page
-      .getByRole('button', { name: /get.*started/i })
-      .first()
-      .click()
-    await expect(
-      page.locator('[data-testid="vault-setup-overview-content"]')
-    ).toContainText(/4\+-device vault/i)
+      if (!sliderBounds || !thumbBounds) {
+        throw new Error('Device-count slider or thumb is unavailable')
+      }
 
-    await page.close()
-  })
+      const startX = thumbBounds.x + thumbBounds.width / 2
+      const startY = thumbBounds.y + thumbBounds.height / 2
+      const endX = sliderBounds.x + sliderBounds.width - thumbBounds.width / 2
+
+      await page.mouse.move(startX, startY)
+      await page.mouse.down()
+      await page.mouse.move(
+        endX,
+        Math.min(viewport.height - 20, startY + 120),
+        { steps: 6 }
+      )
+      await page.mouse.up()
+
+      await expect(picker).toHaveAttribute('data-selection-index', '3')
+
+      const afterThumbBounds = await thumb.boundingBox()
+      expect(afterThumbBounds).not.toBeNull()
+      if (!afterThumbBounds) {
+        throw new Error('Device-count slider thumb missing after drag')
+      }
+      expect(afterThumbBounds.x).toBeGreaterThan(thumbBounds.x)
+      expect(Math.abs(afterThumbBounds.y - thumbBounds.y)).toBeLessThanOrEqual(
+        1
+      )
+      await expect(picker.getByText(/maximum security/i)).toBeVisible()
+
+      if (viewport.height >= 600) {
+        const pickerBounds = await picker.boundingBox()
+        const footerBounds = await page.locator('footer').boundingBox()
+        expect(pickerBounds).not.toBeNull()
+        expect(footerBounds).not.toBeNull()
+        if (pickerBounds && footerBounds) {
+          expect(pickerBounds.y + pickerBounds.height).toBeLessThanOrEqual(
+            footerBounds.y
+          )
+        }
+      }
+
+      await page
+        .getByRole('button', { name: /get.*started/i })
+        .first()
+        .click()
+      await expect(
+        page.getByTestId('vault-setup-overview-content')
+      ).toContainText(/4\+-device vault/i)
+
+      await page.close()
+    })
+  }
 })

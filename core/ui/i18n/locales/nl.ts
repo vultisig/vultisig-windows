@@ -291,7 +291,7 @@ export const nl = {
   enable_tss_batching: 'TSS-batchverwerking inschakelen',
   post_quantum_keygen: 'Post-kwantum sleutelgeneratie',
   post_quantum_keygen_description:
-    'Genereer een MLDSA-44-sleutel voor quantumbestendigheid',
+    'Genereer een MLDSA-65-sleutel voor quantumbestendigheid',
   enable_token_instruction:
     'Schakel minstens één token in om saldi te bekijken en posities te beheren.',
   enter_address: 'Adres invoeren',
@@ -1368,17 +1368,7 @@ export const nl = {
   qbtc_onboarding_get_started: 'Aan de slag',
   qbtc_claim_description:
     "QBTC is een kwantumbestendige versie van BTC. Je bestaande BTC-UTXO's kunnen als QBTC worden geclaimd in een verhouding van 1:1. Selecteer hieronder welke UTXO's je wilt claimen.",
-  qbtc_claim_eligible_utxos: 'Geschikte UTXOs',
   qbtc_claim_pending_confirmation: 'Wachten op Bitcoin-bevestiging',
-  qbtc_claim_ready: 'Klaar om QBTC te claimen',
-  qbtc_claim_waiting_index: 'Wachten op indexering QBTC',
-  qbtc_claim_waiting: 'Geschatte wachttijd: {{eta}}',
-  qbtc_claim_blocks_remaining_one: '{{count}} resterend Bitcoin-blok',
-  qbtc_claim_blocks_remaining_other: '{{count}} resterende Bitcoin-blokken',
-  qbtc_claim_sync_delayed: 'Bitcoin-synchronisatie vertraagd',
-  qbtc_claim_snapshot_loading: 'Wachten op de genesis UTXO snapshot',
-  qbtc_claim_not_entitled: 'Reeds geclaimd of niet in aanmerking komend',
-  qbtc_claim_invalid_address: 'Een Bitcoin-adres komt niet in aanmerking.',
   qbtc_claim_all: 'Claim alles',
   qbtc_claim_count: 'Claim {{count}} van {{total}}',
   raw_message: 'Onbewerkt bericht',
@@ -2167,4 +2157,33 @@ export const nl = {
   output_script: 'Bitcoin-uitvoerscript',
   transaction_inputs: 'Bitcoin-inputs',
   transaction_outputs: 'Bitcoin-uitgangen',
+  deviceCountPicker: {
+    title: 'Hoeveel apparaten heb je?',
+    decrease: 'Aantal apparaten verlagen',
+    increase: 'Aantal apparaten verhogen',
+    recommended: 'Aanbevolen',
+    fastTitle: 'Snel & eenvoudig',
+    fastDescription:
+      'Onderteken met <w>slechts 1 apparaat</w>. Onze beveiligde server tekent met je mee voor multisig-beveiliging. Compatibel met de app store.',
+    twoDevicesTitle: 'Alleen jouw apparaten',
+    twoDevicesDescription:
+      'Alleen jouw apparaten zijn gemachtigde ondertekenaars. Transacties ondertekenen <w>vereist 2 apparaten</w>. Volledig zelfbeheer binnen handbereik.',
+    threeDevicesTitle: 'Beste balans',
+    threeDevicesDescription:
+      'De perfecte mix van gemak en veiligheid. Transacties ondertekenen vereist <w>minimaal 2 apparaten</w>.',
+    fourPlusTitle: 'Maximale beveiliging',
+    fourPlusDescription:
+      'Hoogste beveiliging, ideaal voor treasuries of DAO-organisaties. Transacties ondertekenen vereist <w>minimaal 3 apparaten</w>.',
+  },
+  qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
+  qbtc_claim_ready: 'Klaar om te claimen',
+  qbtc_claim_estimated_wait: 'Geschatte wachttijd: {{time}}',
+  qbtc_claim_blocks_remaining: 'resterende Bitcoin-blokken: {{count}}',
+  qbtc_claim_waiting_index: 'Wachten op indexering QBTC',
+  qbtc_claim_sync_delayed: 'Bitcoin-synchronisatie vertraagd',
+  qbtc_claim_not_entitled: 'Reeds geclaimd of niet in aanmerking komend',
+  qbtc_claim_invalid_address: 'Adrestype komt niet in aanmerking',
+  qbtc_claim_claims_disabled: 'Claims zijn uitgeschakeld',
+  qbtc_claim_selection_changed:
+    'Sommige geselecteerde UTXOs kunnen niet langer worden geclaimd. Controleer uw selectie en probeer het opnieuw.',
 }

@@ -224,7 +224,7 @@ export const PartlyChecked: Story = {
         },
         { chain: OtherChain.Solana, isFetching: false, query: resolved([]) },
       ]}
-      uncheckedChains={[EvmChain.Blast, EvmChain.Mantle, EvmChain.Sei]}
+      uncheckedChains={[EvmChain.Mantle, EvmChain.Sei]}
     />
   ),
 }

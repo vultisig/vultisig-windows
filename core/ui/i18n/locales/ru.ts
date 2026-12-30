@@ -291,7 +291,7 @@ export const ru = {
   enable_tss_batching: 'Включить пакетную обработку TSS',
   post_quantum_keygen: 'Постквантовая генерация ключей',
   post_quantum_keygen_description:
-    'Сгенерируйте ключ MLDSA-44 для квантовой устойчивости',
+    'Сгенерируйте ключ MLDSA-65 для квантовой устойчивости',
   enable_token_instruction:
     'Включите минимум один токен, чтобы видеть балансы и управлять позициями.',
   enter_address: 'Введите адрес',
@@ -1373,18 +1373,7 @@ export const ru = {
   qbtc_onboarding_get_started: 'Начать',
   qbtc_claim_description:
     'QBTC — квантово-устойчивая версия BTC. Ваши BTC UTXO можно получить в виде QBTC в соотношении 1:1. Выберите ниже, какие UTXO получить.',
-  qbtc_claim_eligible_utxos: 'Подходящие UTXO',
   qbtc_claim_pending_confirmation: 'Ожидаем подтверждения от Bitcoin.',
-  qbtc_claim_ready: 'Готов получить QBTC',
-  qbtc_claim_waiting_index: 'Ожидание индексации QBTC',
-  qbtc_claim_waiting: 'Примерное время ожидания: {{eta}}',
-  qbtc_claim_blocks_remaining_one: '{{count}} Остаток биткоин-блока',
-  qbtc_claim_blocks_remaining_other: '{{count}} Осталось биткоин-блоков',
-  qbtc_claim_sync_delayed: 'Синхронизация биткоина задерживается',
-  qbtc_claim_snapshot_loading: 'Ожидание снимка genesis UTXO',
-  qbtc_claim_not_entitled:
-    'Уже подано заявление или не соответствует требованиям',
-  qbtc_claim_invalid_address: 'Биткойн-адрес не подходит.',
   qbtc_claim_all: 'Забрать все',
   qbtc_claim_count: 'Получить {{count}} из {{total}}',
   raw_message: 'Исходное сообщение',
@@ -2170,4 +2159,34 @@ export const ru = {
   output_script: 'скрипт вывода биткоинов',
   transaction_inputs: 'Входные данные биткоина',
   transaction_outputs: 'Выходы биткоина',
+  deviceCountPicker: {
+    title: 'Сколько у вас устройств?',
+    decrease: 'Уменьшить количество устройств',
+    increase: 'Увеличить количество устройств',
+    recommended: 'Рекомендуется',
+    fastTitle: 'Быстро и просто',
+    fastDescription:
+      'Подписывайте с помощью <w>всего 1 устройства</w>. Наш защищённый сервер подписывает вместе с вами для мультисиг-безопасности. Совместимо с магазином приложений.',
+    twoDevicesTitle: 'Только ваши устройства',
+    twoDevicesDescription:
+      'Только ваши устройства являются авторизованными подписантами. Подписание транзакций <w>требует 2 устройства</w>. Полное самостоятельное хранение.',
+    threeDevicesTitle: 'Оптимальный баланс',
+    threeDevicesDescription:
+      'Идеальное сочетание удобства и безопасности. Подписание транзакций требует <w>минимум 2 устройства</w>.',
+    fourPlusTitle: 'Максимальная безопасность',
+    fourPlusDescription:
+      'Наивысшая безопасность для казначейств и DAO. Подписание транзакций требует <w>минимум 3 устройства</w>.',
+  },
+  qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
+  qbtc_claim_ready: 'Готово к получению',
+  qbtc_claim_estimated_wait: 'Предполагаемое время ожидания: {{time}}',
+  qbtc_claim_blocks_remaining: 'Осталось биткоин-блоков: {{count}}',
+  qbtc_claim_waiting_index: 'Ожидание индексации QBTC',
+  qbtc_claim_sync_delayed: 'Синхронизация биткоина задерживается',
+  qbtc_claim_not_entitled:
+    'Уже подано заявление или не соответствует требованиям',
+  qbtc_claim_invalid_address: 'Тип адреса не подходит',
+  qbtc_claim_claims_disabled: 'Заявки не принимаются',
+  qbtc_claim_selection_changed:
+    'Некоторые из выбранных UTXO больше недоступны для получения QBTC. Проверьте свой выбор и попробуйте снова.',
 }

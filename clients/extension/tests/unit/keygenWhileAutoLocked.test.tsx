@@ -20,6 +20,7 @@
  * adapters writing through `chrome.storage.local`. Only WalletCore address
  * derivation and presentational chrome are stubbed.
  */
+import { coinsStorage } from '@core/extension/storage/coins'
 import { passcodeEncryptionStorage } from '@core/extension/storage/passcodeEncryption'
 import { vaultsStorage } from '@core/extension/storage/vaults'
 import { KeygenOperationProvider } from '@core/ui/mpc/keygen/state/currentKeygenOperationType'
@@ -106,7 +107,7 @@ const currentVaultIdHolder: { value: string | null } = { value: null }
 coreHolder.value = {
   ...vaultsStorage,
   ...passcodeEncryptionStorage,
-  createCoins: async () => {},
+  ...coinsStorage,
   getIsTonW5Enabled: async () => false,
   setCurrentVaultId: async (value: string | null) => {
     currentVaultIdHolder.value = value

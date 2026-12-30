@@ -35,7 +35,7 @@ export const BackupOverviewScreen = ({
 }: BackupOverviewScreenProps) => {
   const { t } = useTranslation()
 
-  const { RiveComponent, isLoading } = useBackupDeviceAnimation(userDeviceCount)
+  const { RiveComponent } = useBackupDeviceAnimation(userDeviceCount)
 
   return (
     <Container fullHeight>
@@ -101,9 +101,7 @@ export const BackupOverviewScreen = ({
             </>
           )}
         </VStack>
-        <Button onClick={onFinish} loading={isLoading}>
-          {t('continue')}
-        </Button>
+        <Button onClick={onFinish}>{t('continue')}</Button>
       </ContentSection>
     </Container>
   )

@@ -1,4 +1,5 @@
 import { RequestInput } from '@core/inpage-provider/popup/view/resolvers/sendTx/interfaces'
+import { qbtcChainId } from '@core/ui/qbtc/dapp/qbtcDirectConstants'
 import { Chain } from '@vultisig/core-chain/Chain'
 import { NotImplementedError } from '@vultisig/lib-utils/error/NotImplementedError'
 import EventEmitter from 'events'
@@ -44,7 +45,7 @@ const parseSendTransactionParams = (
  * see {@link handleQbtcSignAndBroadcast} for the accepted shape.
  *
  * QBTC is also reachable via the Keplr compatibility route at chainId
- * `qbtc` for dApps that can't be modified; see `xdefiKeplr.ts`.
+ * `qbtc-1` for dApps that can't be modified; see `xdefiKeplr.ts`.
  * Both routes funnel into the same MLDSA keysign pipeline.
  */
 export class Qbtc extends EventEmitter {
@@ -53,7 +54,7 @@ export class Qbtc extends EventEmitter {
 
   constructor() {
     super()
-    this.chainId = 'QBTC_qbtc'
+    this.chainId = `QBTC_${qbtcChainId}`
   }
 
   static getInstance(): Qbtc {

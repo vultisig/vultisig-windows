@@ -293,7 +293,7 @@ export const hr = {
   enable_tss_batching: 'Omogući grupiranje TSS-a',
   post_quantum_keygen: 'Postkvantno generiranje ključeva',
   post_quantum_keygen_description:
-    'Generiraj MLDSA-44 ključ za kvantnu otpornost',
+    'Generiraj MLDSA-65 ključ za kvantnu otpornost',
   enable_token_instruction:
     'Omogućite barem jedan token za pregled stanja i upravljanje pozicijama.',
   enter_address: 'Unesite adresu',
@@ -1380,17 +1380,7 @@ export const hr = {
   qbtc_onboarding_get_started: 'Započnite',
   qbtc_claim_description:
     'QBTC je kvantno otporna verzija BTC. Vaši postojeći BTC UTXOs ispunjavaju uvjete za preuzimanje kao QBTC u omjeru 1:1. Odaberite koji UTXOs želite preuzeti u nastavku.',
-  qbtc_claim_eligible_utxos: 'Prihvatljivi UTXO-i',
   qbtc_claim_pending_confirmation: 'Čeka se potvrda za Bitcoin',
-  qbtc_claim_ready: 'Spremno za preuzimanje QBTC',
-  qbtc_claim_waiting_index: 'Čekanje na indeksiranje QBTC',
-  qbtc_claim_waiting: 'Procijenjeno vrijeme čekanja: {{eta}}',
-  qbtc_claim_blocks_remaining_one: 'Preostali blok Bitcoina {{count}}',
-  qbtc_claim_blocks_remaining_other: 'Preostali blokovi Bitcoina {{count}}',
-  qbtc_claim_sync_delayed: 'Sinkronizacija Bitcoina odgođena',
-  qbtc_claim_snapshot_loading: 'Čekanje snimke genesis UTXO',
-  qbtc_claim_not_entitled: 'Već zatraženo ili ne ispunjava uvjete',
-  qbtc_claim_invalid_address: 'Bitcoin adresa ne ispunjava uvjete',
   qbtc_claim_all: 'Zatraži sve',
   qbtc_claim_count: 'Preuzmi {{count}} od {{total}}',
   raw_message: 'Sirova poruka',
@@ -2161,4 +2151,33 @@ export const hr = {
   output_script: 'Izlazni skript za Bitcoin',
   transaction_inputs: 'Bitcoin unosi',
   transaction_outputs: 'Izlazi Bitcoina',
+  deviceCountPicker: {
+    title: 'Koliko uređaja imate?',
+    decrease: 'Smanji broj uređaja',
+    increase: 'Povećaj broj uređaja',
+    recommended: 'Preporučeno',
+    fastTitle: 'Brzo i jednostavno',
+    fastDescription:
+      'Potpisujte sa <w>samo 1 uređajem</w>. Naš sigurni poslužitelj potpisuje s vama za multisig sigurnost. Kompatibilno s trgovinom aplikacija.',
+    twoDevicesTitle: 'Samo vaši uređaji',
+    twoDevicesDescription:
+      'Samo vaši uređaji su ovlašteni potpisnici. Potpisivanje transakcija <w>zahtijeva 2 uređaja</w>. Potpuna samostalna pohrana nadohvat ruke.',
+    threeDevicesTitle: 'Najbolja ravnoteža',
+    threeDevicesDescription:
+      'Savršena kombinacija praktičnosti i sigurnosti. Potpisivanje transakcija zahtijeva <w>najmanje 2 uređaja</w>.',
+    fourPlusTitle: 'Maksimalna sigurnost',
+    fourPlusDescription:
+      'Najviša sigurnost, savršena za riznice ili DAO-ove. Potpisivanje transakcija zahtijeva <w>najmanje 3 uređaja</w>.',
+  },
+  qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
+  qbtc_claim_ready: 'Spremno za podnošenje zahtjeva',
+  qbtc_claim_estimated_wait: 'Procijenjeno vrijeme čekanja: {{time}}',
+  qbtc_claim_blocks_remaining: 'Preostali Bitcoin blokovi: {{count}}',
+  qbtc_claim_waiting_index: 'Čekanje na indeksiranje QBTC',
+  qbtc_claim_sync_delayed: 'Sinkronizacija Bitcoina odgođena',
+  qbtc_claim_not_entitled: 'Već zatraženo ili ne ispunjava uvjete',
+  qbtc_claim_invalid_address: 'Vrsta adrese nije prihvatljiva',
+  qbtc_claim_claims_disabled: 'Zahtjevi su onemogućeni',
+  qbtc_claim_selection_changed:
+    'Neki odabrani UTXOs više se ne mogu zatražiti. Pregledajte svoj odabir i pokušajte ponovno.',
 }

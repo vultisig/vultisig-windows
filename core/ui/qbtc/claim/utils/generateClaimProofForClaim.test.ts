@@ -13,7 +13,7 @@ const input = {
   bitcoinAddress: 'bc1qatknmeca5p0fy5decdj5704hf7prt47e0e7e9n',
   utxos: [{ txid: 'dd'.repeat(32), vout: 0 }],
   claimerAddress: 'qbtc1claimer',
-  chainId: 'qbtc',
+  chainId: 'qbtc-1',
   baseUrl: 'https://proof.example',
 }
 

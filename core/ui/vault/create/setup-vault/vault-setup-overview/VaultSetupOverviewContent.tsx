@@ -35,8 +35,7 @@ export const VaultSetupOverviewContent = ({
   const { t } = useTranslation()
   const { key, securityType } = getVaultSetupVariant(selectedDeviceCount)
 
-  const { RiveComponent, isLoading } =
-    useVaultSetupAnimation(selectedDeviceCount)
+  const { RiveComponent } = useVaultSetupAnimation(selectedDeviceCount)
 
   return (
     <ScreenLayout
@@ -44,8 +43,8 @@ export const VaultSetupOverviewContent = ({
         <Button
           style={{ width: '100%' }}
           onClick={onGetStarted}
-          disabled={isLoading || isGetStartedLoading}
-          loading={isLoading || isGetStartedLoading}
+          disabled={isGetStartedLoading}
+          loading={isGetStartedLoading}
         >
           {t('get_started')}
         </Button>

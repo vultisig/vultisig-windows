@@ -1,60 +1,33 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { QbtcClaimSnapshot } from '@vultisig/core-chain/chains/cosmos/qbtc/claim/ClaimableUtxo'
+import { useQuery } from '@tanstack/react-query'
 import { getQbtcClaimUtxos } from '@vultisig/core-chain/chains/cosmos/qbtc/claim/getClaimableUtxos'
 
 type ClaimableUtxosQueryKeyInput = {
   btcAddress: string
 }
 
+/** Query key for the QBTC claim status of a Bitcoin address's outputs. */
 export const getClaimableUtxosQueryKey = ({
   btcAddress,
 }: ClaimableUtxosQueryKeyInput) => ['qbtcClaimableUtxos', btcAddress] as const
 
 type UseClaimableUtxosQueryInput = {
   btcAddress: string
+  /** Set to keep the statuses live. Each refresh makes one request per output. */
+  refetchInterval?: number
 }
 
-type ClaimQueryData = QbtcClaimSnapshot & { syncDelayed: boolean }
-
-type IsQbtcSyncDelayedInput = {
-  current: Pick<QbtcClaimSnapshot, 'lastProcessedBlock' | 'bitcoinTip'>
-  previous?: Pick<
-    ClaimQueryData,
-    'lastProcessedBlock' | 'bitcoinTip' | 'syncDelayed'
-  >
-}
-
-export const isQbtcSyncDelayed = ({
-  current,
-  previous,
-}: IsQbtcSyncDelayedInput) =>
-  Boolean(
-    previous &&
-    BigInt(current.lastProcessedBlock) <= BigInt(previous.lastProcessedBlock) &&
-    (previous.syncDelayed ||
-      (current.bitcoinTip !== undefined &&
-        previous.bitcoinTip !== undefined &&
-        current.bitcoinTip > previous.bitcoinTip))
-  )
-
-/** Fetches current Bitcoin outputs and their QBTC claim availability. */
+/**
+ * Fetches every current output of the given Bitcoin address with its QBTC
+ * claim status, not only the ones that can be claimed now.
+ */
 export const useClaimableUtxosQuery = ({
   btcAddress,
+  refetchInterval,
 }: UseClaimableUtxosQueryInput) => {
-  const queryClient = useQueryClient()
-  const queryKey = getClaimableUtxosQueryKey({ btcAddress })
-
   return useQuery({
-    queryKey,
-    queryFn: async (): Promise<ClaimQueryData> => {
-      const current = await getQbtcClaimUtxos({ btcAddress })
-      const previous = queryClient.getQueryData<ClaimQueryData>(queryKey)
-      return {
-        ...current,
-        syncDelayed: isQbtcSyncDelayed({ current, previous }),
-      }
-    },
+    queryKey: getClaimableUtxosQueryKey({ btcAddress }),
+    queryFn: () => getQbtcClaimUtxos({ btcAddress }),
     enabled: btcAddress.length > 0,
-    refetchInterval: 30_000,
+    refetchInterval,
   })
 }

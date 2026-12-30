@@ -3,8 +3,18 @@
  * `sign_and_broadcast` dApp method. Values mirror the SDK's QBTCHelper.ts.
  */
 
-/** Cosmos SDK chain ID used in the SignDoc. */
-export const qbtcChainId = 'qbtc'
+/**
+ * Cosmos SDK chain ID used in the SignDoc and the claim message. Must equal
+ * the SDK's `qbtcChainID`, which signs plain sends; the bech32 prefix and the
+ * fee denom stay `qbtc`.
+ */
+export const qbtcChainId = 'qbtc-1'
+
+/** Chain ID of the network `qbtc-1` replaced. Nothing may sign for it. */
+export const retiredQbtcChainId = 'qbtc'
+
+/** Bech32 prefix of QBTC account addresses. */
+export const qbtcBech32Prefix = 'qbtc'
 
 /** Native fee denom for QBTC. */
 export const qbtcFeeDenom = 'qbtc'

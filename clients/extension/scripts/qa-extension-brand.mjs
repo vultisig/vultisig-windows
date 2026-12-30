@@ -453,12 +453,6 @@ const stationRawVultisigSourcePolicyEntries = [
     reason: 'Relay API endpoint; not surfaced as product copy.',
   },
   {
-    filePath: 'core/ui/qbtc/claim/components/ClaimPreparingTxPhase.tsx',
-    literal: 'https://api.vultisig.com/qbtc-proof',
-    exposure: 'backendEndpoint',
-    reason: 'QBTC proof API endpoint; not surfaced as product copy.',
-  },
-  {
     filePath: 'core/ui/agent/tools/handlers/marketPrice.ts',
     literal: 'api.vultisig.com/coingeicko/api/v3/simple/price',
     exposure: 'backendEndpoint',

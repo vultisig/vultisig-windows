@@ -23,8 +23,6 @@ import {
   getQbtcAccountInfoForClaim,
 } from '../utils/getQbtcAccountInfoForClaim'
 
-const proofServiceBaseUrl = 'https://api.vultisig.com/qbtc-proof'
-
 type ClaimPreparingTxResult = {
   proof: ClaimProofResult
   bodyBytes: Uint8Array
@@ -95,7 +93,6 @@ export const ClaimPreparingTxPhase = ({
         utxos: utxos.map(({ txid, vout }) => ({ txid, vout })),
         claimerAddress: qbtcAddress,
         chainId: qbtcChainId,
-        baseUrl: proofServiceBaseUrl,
         // Secure vaults have no client-side MLDSA round — the proof service
         // signs and broadcasts MsgClaimWithProof for them (matches Android).
         // Fast vaults sign the SignDoc locally unless the account is new.

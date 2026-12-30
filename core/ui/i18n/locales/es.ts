@@ -295,7 +295,7 @@ export const es = {
   enable_tss_batching: 'Activar el procesamiento por lotes de TSS',
   post_quantum_keygen: 'Generación de claves post-cuántica',
   post_quantum_keygen_description:
-    'Genera una clave MLDSA-44 para resistencia cuántica',
+    'Genera una clave MLDSA-65 para resistencia cuántica',
   enable_token_instruction:
     'Activa al menos un token para ver saldos y administrar posiciones.',
   enter_address: 'Ingresa la dirección',
@@ -1380,17 +1380,7 @@ export const es = {
   qbtc_onboarding_get_started: 'Empezar',
   qbtc_claim_description:
     'QBTC es una versión de BTC resistente a la computación cuántica. Tus UTXO de BTC existentes pueden reclamarse como QBTC en una proporción 1:1. Selecciona abajo qué UTXO quieres reclamar.',
-  qbtc_claim_eligible_utxos: 'UTXO elegibles',
   qbtc_claim_pending_confirmation: 'Esperando la confirmación de Bitcoin',
-  qbtc_claim_ready: 'Listo para reclamar QBTC',
-  qbtc_claim_waiting_index: 'Esperando la indexación de QBTC',
-  qbtc_claim_waiting: 'Tiempo de espera estimado: {{eta}}',
-  qbtc_claim_blocks_remaining_one: 'Bloque de Bitcoin restante {{count}}',
-  qbtc_claim_blocks_remaining_other: '{{count}} Bloques de Bitcoin restantes',
-  qbtc_claim_sync_delayed: 'Sincronización de Bitcoin retrasada',
-  qbtc_claim_snapshot_loading: 'Esperando la instantánea de génesis UTXO',
-  qbtc_claim_not_entitled: 'Ya reclamado o no elegible',
-  qbtc_claim_invalid_address: 'La dirección de Bitcoin no es elegible.',
   qbtc_claim_all: 'Reclamar todo',
   qbtc_claim_count: 'Reclamar {{count}} de {{total}}',
   raw_message: 'Mensaje sin formato',
@@ -2178,4 +2168,33 @@ export const es = {
   output_script: 'Script de salida de Bitcoin',
   transaction_inputs: 'Entradas de Bitcoin',
   transaction_outputs: 'Salidas de Bitcoin',
+  deviceCountPicker: {
+    title: '¿Cuántos dispositivos tienes?',
+    decrease: 'Reducir cantidad de dispositivos',
+    increase: 'Aumentar cantidad de dispositivos',
+    recommended: 'Recomendado',
+    fastTitle: 'Rápido y fácil',
+    fastDescription:
+      'Firma con <w>solo 1 dispositivo</w>. Nuestro servidor seguro firma contigo para ofrecer seguridad multifirma. Compatible con la tienda de apps.',
+    twoDevicesTitle: 'Solo tus dispositivos',
+    twoDevicesDescription:
+      'Solo tus dispositivos son firmantes autorizados. Firmar transacciones <w>requiere 2 dispositivos</w>. Autocustodia total al alcance de tu mano.',
+    threeDevicesTitle: 'Mejor equilibrio',
+    threeDevicesDescription:
+      'La combinación perfecta entre comodidad y seguridad. Firmar transacciones requiere <w>al menos 2 dispositivos</w>.',
+    fourPlusTitle: 'Máxima seguridad',
+    fourPlusDescription:
+      'Máxima seguridad, ideal para tesorerías o DAOs. Firmar transacciones requiere <w>al menos 3 dispositivos</w>.',
+  },
+  qbtc_claim_bitcoin_utxos: 'Bitcoin UTXOs',
+  qbtc_claim_ready: 'Listo para reclamar',
+  qbtc_claim_estimated_wait: 'Tiempo de espera estimado: {{time}}',
+  qbtc_claim_blocks_remaining: 'Bloques de Bitcoin restantes: {{count}}',
+  qbtc_claim_waiting_index: 'Esperando la indexación de QBTC',
+  qbtc_claim_sync_delayed: 'Sincronización de Bitcoin retrasada',
+  qbtc_claim_not_entitled: 'Ya reclamado o no elegible',
+  qbtc_claim_invalid_address: 'Tipo de dirección no elegible',
+  qbtc_claim_claims_disabled: 'Las reclamaciones están desactivadas',
+  qbtc_claim_selection_changed:
+    'Algunos UTXOs seleccionados ya no se pueden reclamar. Revise su selección e inténtelo de nuevo.',
 }

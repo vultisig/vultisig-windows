@@ -9,6 +9,7 @@ import {
 import { formatAmount } from '@vultisig/lib-utils/formatAmount'
 import { useTranslation } from 'react-i18next'
 
+import { utxoKey } from '../utils/utxoKey'
 import { ClaimableUtxoItem } from './ClaimableUtxoItem'
 import {
   ActiveTabItem,
@@ -22,13 +23,12 @@ import {
 const btcDecimals = 8
 const maxClaimUtxos = 50
 
-const utxoKey = ({ txid, vout }: ClaimableUtxo) => `${txid}:${vout}`
-
 type ClaimUtxoSelectionProps = {
+  /** Every current output. Only `claimable` ones can be selected. */
   utxos: QbtcClaimUtxo[]
   selected: Set<string>
   onSelectedChange: (next: Set<string>) => void
-  syncDelayed?: boolean
+  isSyncDelayed: boolean
   disabled?: boolean
   onConfirm: (selected: ClaimableUtxo[]) => void
 }
@@ -41,18 +41,20 @@ const formatTotalClaimable = (utxos: ClaimableUtxo[]) => {
 }
 
 /**
- * Header + selectable list of claimable QBTC UTXOs. Selection is controlled
- * by the parent so it survives unmounts (e.g. when retrying after an error).
+ * Header + list of the address's Bitcoin outputs with their claim status.
+ * Selection is controlled by the parent so it survives unmounts (e.g. when
+ * retrying after an error); selected outputs that stop being claimable are
+ * ignored in the total, the CTA and the submitted claim.
  *
- * The CTA label adapts: "Claim All" when every UTXO is selected, "Claim X of
- * Y" otherwise. Disabled when nothing is selected or the parent gate is
+ * The CTA label adapts: "Claim All" when every claimable output is selected,
+ * "Claim X of Y" otherwise. Disabled when nothing is selected or the parent gate is
  * closed.
  */
 export const ClaimUtxoSelection = ({
   utxos,
   selected,
   onSelectedChange,
-  syncDelayed,
+  isSyncDelayed,
   disabled,
   onConfirm,
 }: ClaimUtxoSelectionProps) => {
@@ -68,7 +70,7 @@ export const ClaimUtxoSelection = ({
     )
   }
 
-  const claimableUtxos = utxos.filter(utxo => utxo.state === 'claimable')
+  const claimableUtxos = utxos.filter(({ state }) => state === 'claimable')
   const selectedUtxos = claimableUtxos.filter(utxo =>
     selected.has(utxoKey(utxo))
   )
@@ -122,7 +124,7 @@ export const ClaimUtxoSelection = ({
       </Text>
 
       <Text size={13} weight={500} color="shy">
-        {t('qbtc_claim_eligible_utxos')}
+        {t('qbtc_claim_bitcoin_utxos')}
       </Text>
 
       <List>
@@ -132,11 +134,11 @@ export const ClaimUtxoSelection = ({
             <ClaimableUtxoItem
               key={key}
               value={utxo}
-              isSelected={utxo.state === 'claimable' && selected.has(key)}
+              isSelected={selected.has(key)}
               onToggle={
                 utxo.state === 'claimable' ? () => toggle(key) : undefined
               }
-              syncDelayed={syncDelayed}
+              isSyncDelayed={isSyncDelayed}
             />
           )
         })}
